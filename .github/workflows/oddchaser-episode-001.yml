@@ -1,0 +1,182 @@
+name: ODDCHASER — One-click Episode 001
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: oddchaser-episode-001-production
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Extract, validate and audit Episode 001
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Extract production package
+        run: |
+          test -f ODDCHASER_EP001_PRODUCTION.zip
+          mkdir -p _oddchaser
+          unzip -q ODDCHASER_EP001_PRODUCTION.zip -d _oddchaser
+          test -f _oddchaser/ODDCHASER_EP001_PACKAGE/package.json
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: _oddchaser/ODDCHASER_EP001_PACKAGE/package-lock.json
+      - name: Install FFmpeg and local fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation2 fonts-dejavu-core
+          fc-cache -f
+      - name: Install pinned dependencies
+        working-directory: _oddchaser/ODDCHASER_EP001_PACKAGE
+        run: npm ci
+      - name: Install Remotion browser for QA
+        working-directory: _oddchaser/ODDCHASER_EP001_PACKAGE
+        run: npx remotion browser ensure
+      - name: Regenerate exact timing and validate narration
+        working-directory: _oddchaser/ODDCHASER_EP001_PACKAGE
+        run: |
+          node tools/cloud/timing-from-srt.mjs episode-001 assets/episode-001/subtitles.srt assets/episode-001/voiceover.mp3
+          node tools/cloud/validate-episode.mjs episode-001 assets/episode-001/voiceover.mp3 assets/episode-001/subtitles.srt
+      - name: Typecheck, self-tests and full scene audit
+        working-directory: _oddchaser/ODDCHASER_EP001_PACKAGE
+        run: |
+          npm run typecheck
+          npm test
+          node tools/qa.cjs audit episode-001
+
+  audio:
+    name: Build narration, music, ambience and SFX
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Extract production package
+        run: |
+          mkdir -p _oddchaser
+          unzip -q ODDCHASER_EP001_PRODUCTION.zip -d _oddchaser
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install FFmpeg and audio dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy
+      - name: Build exact-length mix around original voiceover
+        working-directory: _oddchaser/ODDCHASER_EP001_PACKAGE
+        run: python -I tools/sfx/episode_audio.py episode-001
+      - name: Compress mix for transfer between jobs
+        working-directory: _oddchaser/ODDCHASER_EP001_PACKAGE
+        run: ffmpeg -hide_banner -loglevel error -y -i public/episodes/episode-001/mix.wav -c:a flac -compression_level 8 public/episodes/episode-001/mix.flac
+      - name: Upload generated mix
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddchaser-episode-001-mix
+          path: _oddchaser/ODDCHASER_EP001_PACKAGE/public/episodes/episode-001/mix.flac
+          if-no-files-found: error
+          retention-days: 1
+
+  render:
+    name: Render frame shard ${{ matrix.shard }} of 12
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Extract production package
+        run: |
+          mkdir -p _oddchaser
+          unzip -q ODDCHASER_EP001_PRODUCTION.zip -d _oddchaser
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: _oddchaser/ODDCHASER_EP001_PACKAGE/package-lock.json
+      - name: Install FFmpeg and local fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation2 fonts-dejavu-core
+          fc-cache -f
+      - name: Install pinned dependencies
+        working-directory: _oddchaser/ODDCHASER_EP001_PACKAGE
+        run: npm ci
+      - name: Install Remotion browser
+        working-directory: _oddchaser/ODDCHASER_EP001_PACKAGE
+        run: npx remotion browser ensure
+      - name: Render this shard's frame range
+        working-directory: _oddchaser/ODDCHASER_EP001_PACKAGE
+        env:
+          SHARD_INDEX: ${{ matrix.shard }}
+        run: node tools/cloud/render-shard.mjs episode-001 "$SHARD_INDEX" 12
+      - name: Upload rendered shard
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddchaser-episode-001-shard-${{ matrix.shard }}
+          path: _oddchaser/ODDCHASER_EP001_PACKAGE/out/cloud-shards/chunk-${{ matrix.shard }}.mp4
+          if-no-files-found: error
+          retention-days: 1
+
+  assemble:
+    name: Join shards and verify final MP4
+    needs: [audio, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Extract production package
+        run: |
+          mkdir -p _oddchaser
+          unzip -q ODDCHASER_EP001_PRODUCTION.zip -d _oddchaser
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Download all frame shards
+        uses: actions/download-artifact@v4
+        with:
+          pattern: oddchaser-episode-001-shard-*
+          path: _oddchaser/ODDCHASER_EP001_PACKAGE/out/cloud-shards
+          merge-multiple: true
+      - name: Download generated audio mix
+        uses: actions/download-artifact@v4
+        with:
+          name: oddchaser-episode-001-mix
+          path: _oddchaser/ODDCHASER_EP001_PACKAGE/public/episodes/episode-001
+      - name: Assemble and verify duration against original MP3
+        working-directory: _oddchaser/ODDCHASER_EP001_PACKAGE
+        run: node tools/cloud/assemble-shards.mjs episode-001 12 assets/episode-001/voiceover.mp3 public/episodes/episode-001/mix.flac
+      - name: Upload final MP4 and verification report
+        uses: actions/upload-artifact@v4
+        with:
+          name: ODDCHASER-episode-001-FINAL-MP4
+          path: |
+            _oddchaser/ODDCHASER_EP001_PACKAGE/final/episode-001.mp4
+            _oddchaser/ODDCHASER_EP001_PACKAGE/final/episode-001.render-info.json
+          if-no-files-found: error
+          retention-days: 14
