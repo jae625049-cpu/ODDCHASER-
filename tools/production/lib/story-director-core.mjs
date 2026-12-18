@@ -332,6 +332,16 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     if (plan.confidence === 'inherited' && inSceneIdx === 0 && i > 0) notes.push({ shot: i, issue: 'scene change without evidence', text: text.slice(0, 80) });
   });
 
+  // Framing safety: `cut: "flow"` starts the new shot from the previous shot's final camera. When a full/wide shot follows a
+  // tighter one, that inherited lens has the hero's feet out of frame at t=0 (audit: "wide shot but feet are out of frame").
+  // A real cut gives the wide shot its own composition; the quality gates themselves are unchanged.
+  const TIER = { insert: 0, xclose: 0, close: 1, medium: 2, full: 3, wide: 4, establishing: 5 };
+  for (let k = 1; k < shots.length; k++) {
+    const cur = shots[k], prv = shots[k - 1];
+    if (cur.cut !== 'flow' || !['full', 'wide'].includes(cur.camera.shot)) continue;
+    if ((TIER[prv.camera.shot] ?? 2) < TIER[cur.camera.shot]) cur.cut = 'cut';
+  }
+
   // honesty checks: every emitted ID must exist in the runtime registry
   const problems = [];
   for (const [i, s] of shots.entries()) {
