@@ -120,6 +120,16 @@ export function framingDelta(a: CamState, b: CamState, points: THREE.Vector3[]) 
 }
 
 const rot0Cache = new WeakMap<Shot3D, Record<string, number>>();
+// Camera correction samples are deterministic at 0.1 s intervals. Cache them per shot so a
+// 60 FPS frame audit does not repeat the same obstacle/framing search six times per sample.
+type DirectionSample = {
+  raw: CamState;
+  res: ReturnType<typeof directCameraPlacement>;
+  dPos: THREE.Vector3;
+  dLook: THREE.Vector3;
+  dFov: number;
+};
+const directionSampleCache = new WeakMap<Shot3D, Map<number, DirectionSample>>();
 
 /** Actors' facing at t=0 (cached per shot). Cameras orient on this so a swap/turn never flips the camera. */
 function rotAtStart(ctx: ShotCtx, cast: Record<string, CastMember>, now: Record<string, ActorState>, t: number): Record<string, number> {
@@ -215,7 +225,7 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   let camOut = def.room ? keepInRoom(cam, def.room) : 0;
   if (shot.fx?.shake) cam = shake(cam, t, 0.03 * shot.fx.shake, 18, 4);
   const GRID = 0.1;
-  const sampleDirection = (tt: number) => {
+  const sampleDirection = (tt: number): DirectionSample => {
     const { actors: aa } = resolveShotActors(shot, tt, words, setKey, dur);
     const fs: Record<string, ActorState> = {};
     aa.forEach((a, i) => { const k = fs[a.id] ? `${a.id}#${i}` : a.id; fs[k] = evalActor(a, cast[a.id] || cast.hero, tt, seeds[i], undefined, ctx.start + tt); });
@@ -224,9 +234,21 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     const res = directCameraPlacement(raw, def, fs, camSpec);
     return { raw, res, dPos: res.cam.pos.clone().sub(raw.pos), dLook: res.cam.look.clone().sub(raw.look), dFov: res.cam.fov - raw.fov };
   };
+  let directionSamples = directionSampleCache.get(shot);
+  if (!directionSamples) { directionSamples = new Map(); directionSampleCache.set(shot, directionSamples); }
+  const sampleDirectionAt = (tt: number): DirectionSample => {
+    const key = Math.round(tt * 1000);
+    const cached = directionSamples!.get(key);
+    if (cached) return cached;
+    const sample = sampleDirection(tt);
+    directionSamples!.set(key, sample);
+    // Bound memory for unusually long authored shots.
+    if (directionSamples!.size > 2048) directionSamples!.delete(directionSamples!.keys().next().value!);
+    return sample;
+  };
   const smoothedDirection = (current: CamState, tt: number): ReturnType<typeof directCameraPlacement> => {
     const t0 = Math.min(Math.floor(tt / GRID + 1e-9) * GRID, dur), t1 = Math.min(t0 + GRID, dur);
-    const a = sampleDirection(t0), b = t1 > t0 + 1e-9 ? sampleDirection(t1) : a;
+    const a = sampleDirectionAt(t0), b = t1 > t0 + 1e-9 ? sampleDirectionAt(t1) : a;
     if (!a.res.adjusted && !b.res.adjusted) return { cam: current, adjusted: false, correction: 0 };
     const k = t1 > t0 ? ease(Math.min(1, Math.max(0, (tt - t0) / (t1 - t0)))) : 0;
     const out: CamState = { ...current, pos: current.pos.clone().add(a.dPos.clone().lerp(b.dPos, k)), look: current.look.clone().add(a.dLook.clone().lerp(b.dLook, k)), fov: current.fov + a.dFov + (b.dFov - a.dFov) * k };
