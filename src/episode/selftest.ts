@@ -8,7 +8,7 @@ import { place } from './resolve';
 import { resolvePose, idleOffset, talkOffset, POSES, FACES } from '../engine/rig';
 import { SETS } from '../sets';
 import { rng } from '../sets/kit';
-import type { Episode, Shot3D, Timing } from '../types';
+import type { Episode, Shot3D, Timing, Vec3 } from '../types';
 import { auditEpisode } from './audit';
 import { evalShot, flowInfo, type ShotCtx } from './scene';
 import { directCameraPlacement, directActorPerformance, inferNarrativeMood } from './director';
@@ -36,6 +36,28 @@ export function runSelfTests(): TestResult[] {
     const p = place('bedB-0.95,0,0.0', 'hospitalCorridor');
     return Math.abs(p[0]-1.0)<1e-9 && Math.abs(p[1])<1e-9 && Math.abs(p[2]-3.0)<1e-9
       ? true : `negative offset resolved to [${p.join(',')}] instead of [1,0,3]`;
+  }));
+
+  out.push(test('time stop pauses the background, exempts hero, and resumes world time', () => {
+    const shot: Shot3D = {
+      set: 'city',
+      fx: { freeze: 1, resumeAt: 2 },
+      actors: [
+        { id: 'hero', pos: [0, 0.15, -8], path: [{ t: 0, pos: [0, 0.15, -8] }, { t: 3, pos: [3, 0.15, -8], gait: 'walk' }] },
+        { id: 'bestie', pos: [0, 0.15, -7], path: [{ t: 0, pos: [0, 0.15, -7] }, { t: 3, pos: [0, 0.15, -4], gait: 'walk' }] },
+      ],
+      camera: { shot: 'wide', target: ['hero', 'bestie'], move: 'static' },
+    };
+    const a = evalShot(ctx(shot), 1.2, cast);
+    const b = evalShot(ctx(shot), 1.8, cast);
+    const c = evalShot(ctx(shot), 2.25, cast);
+    const distance = (x: Vec3, y: Vec3) => Math.hypot(x[0]-y[0], x[1]-y[1], x[2]-y[2]);
+    if (!a.frozen || !b.frozen || c.frozen) return 'freeze/resume flags are incorrect';
+    if (distance(a.byId.bestie.pos, b.byId.bestie.pos) > 0.001) return 'background actor moved during the pause';
+    if (distance(a.byId.hero.pos, b.byId.hero.pos) < 0.05) return 'hero was incorrectly frozen with the world';
+    if (distance(b.byId.bestie.pos, c.byId.bestie.pos) < 0.05) return 'background actor did not resume';
+    if (!(a.worldClock < b.worldClock && Math.abs(a.worldClock-b.worldClock) < 0.001 && c.worldClock > b.worldClock)) return 'world clock did not stop and resume';
+    return true;
   }));
 
   out.push(test('swap trades both positions', () => {
