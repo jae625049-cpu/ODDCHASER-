@@ -42,7 +42,7 @@ check('freeze/resume markers are globally aligned across cuts', stop.shots.every
 check('wide coverage includes a moving pedestrian crowd', stop.shots.some(s => s.crowd?.activity === 'walk' && s.crowd.count >= 40));
 check('hero has word-timed walk, reach and turn actions', stop.shots.some(s => s.actors[0].path?.length >= 2) && stop.shots.some(s => s.actors[0].poses?.some(p => p.pose === 'reach')) && stop.shots.some(s => s.actors[0].path?.some(p => p.rot === 145)));
 check('rain and a tangible three-dimensional droplet are authored', stop.shots.some(s => s.fx?.particles === 'rain') && stop.shots.some(s => s.props?.some(p => p.type === 'ball' && p.color === '#b9d9f0')));
-check('camera coverage varies deliberately through the sequence', new Set(stop.shots.map(s => s.camera.shot)).size >= 4);
+check('cinematic camera moves vary deliberately through the sequence', new Set(stop.shots.map(s => s.camera.move)).size >= 4);
 
 const bad = (() => { try { directStory({ cues: [], ...ctx }); return false; } catch { return true; } })();
 check('empty input rejected', bad);
