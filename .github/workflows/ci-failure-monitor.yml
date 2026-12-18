@@ -1,0 +1,157 @@
+name: ODDCHASER — CI failure monitor
+
+# Runs on GitHub runners only. When a monitored workflow finishes it:
+#  * on failure caused by a transient infrastructure problem: reruns ONLY the failed jobs (max 2 automatic reruns),
+#  * on any other failure: opens/updates ONE GitHub issue with the failed steps and a redacted log excerpt,
+#  * after the same failure signature has been reported 3 times: stops and labels the issue blocked-needs-human,
+#  * on success: closes the matching open issue.
+# It never edits code. Code fixes are made by an engineer from the issue's evidence and pushed to main.
+
+on:
+  workflow_run:
+    workflows:
+      - "ODDCHASER — Continuous quality gates"
+      - "ODDCHASER — Universal AI Production (60 FPS)"
+      - "ODDCHASER — Bootstrap engine from ZIP"
+    types: [completed]
+
+permissions:
+  actions: write
+  issues: write
+  contents: read
+
+concurrency:
+  group: oddchaser-monitor-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  triage:
+    name: Triage finished run
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Detect, classify and report
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          WF_NAME: ${{ github.event.workflow_run.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.event.workflow_run.html_url }}
+        run: |
+          set -euo pipefail
+
+          ensure_label() { gh label create "$1" --repo "$REPO" --color "$2" --description "$3" --force >/dev/null 2>&1 || true; }
+          ensure_label ci-failure B60205 "Automatically detected CI failure"
+          ensure_label needs-fix D93F0B "Root cause must be fixed in code"
+          ensure_label blocked-needs-human 000000 "Automatic handling stopped; human decision required"
+
+          TITLE="CI failure: ${WF_NAME} on ${BRANCH}"
+
+          find_issue() {
+            gh issue list --repo "$REPO" --label ci-failure --state open --limit 100 --json number,title \
+              | jq -r --arg t "$TITLE" '[.[] | select(.title == $t)][0].number // empty'
+          }
+
+          if [ "$CONCLUSION" = "success" ]; then
+            n=$(find_issue)
+            if [ -n "$n" ]; then
+              gh issue comment "$n" --repo "$REPO" --body "Resolved: run [$RUN_ID]($RUN_URL) of **$WF_NAME** succeeded on commit \`${SHA:0:7}\`."
+              gh issue close "$n" --repo "$REPO" --reason completed
+            fi
+            exit 0
+          fi
+
+          case "$CONCLUSION" in
+            failure|timed_out) ;;
+            *) echo "Conclusion '$CONCLUSION' is not a failure; nothing to do."; exit 0 ;;
+          esac
+
+          gh run view "$RUN_ID" --repo "$REPO" --json jobs > jobs.json
+
+          jq -r '.jobs[]
+                 | select(.conclusion == "failure" or .conclusion == "timed_out")
+                 | .name as $j
+                 | ((.steps // []) | map(select(.conclusion == "failure" or .conclusion == "timed_out")) | map(.name)) as $s
+                 | (if ($s | length) == 0 then ["(no failed step recorded)"] else $s end)[]
+                 | "\($j) :: \(.)"' jobs.json | sort -u > failed-steps.txt
+
+          SHARDS=$(jq -r '[.jobs[]
+                           | select(.conclusion == "failure" or .conclusion == "timed_out")
+                           | .name
+                           | select(test("shard [0-9]+"))
+                           | capture("shard (?<n>[0-9]+)").n | tonumber] | unique | join(",")' jobs.json)
+
+          : > failed.raw
+          for i in 1 2 3; do
+            gh run view "$RUN_ID" --repo "$REPO" --log-failed > failed.raw 2>/dev/null || true
+            if [ -s failed.raw ]; then break; fi
+            sleep 15
+          done
+
+          sed -E 's/\x1b\[[0-9;]*[A-Za-z]//g' failed.raw \
+            | sed -E 's/gh[pousr]_[A-Za-z0-9]{20,}/[REDACTED]/g; s/github_pat_[A-Za-z0-9_]{20,}/[REDACTED]/g; s/sk-ant-[A-Za-z0-9_-]{10,}/[REDACTED]/g; s/(Authorization|Bearer)[: ]+[A-Za-z0-9._-]{12,}/\1 [REDACTED]/Ig' \
+            | tail -n 300 | tail -c 40000 | sed "s/\`\`\`/'''/g" > failed.log
+          if [ ! -s failed.log ]; then echo "(GitHub returned no failed-step log yet; open the run link.)" > failed.log; fi
+
+          # 1) Transient infrastructure failures: bounded automatic rerun of failed jobs only.
+          TRANSIENT_RE='ECONNRESET|ETIMEDOUT|EAI_AGAIN|ENOTFOUND|socket hang up|Connection reset|Could not resolve host|Temporary failure in name resolution|E: Failed to fetch|Unable to connect|Bad Gateway|Service Unavailable|Gateway Time-?out|runner has received a shutdown signal|lost communication with the server|Failed to download action|Unable to resolve action|RPC failed|early EOF'
+          case "$WF_NAME" in *Bootstrap*) CAN_RERUN=no ;; *) CAN_RERUN=yes ;; esac
+          if [ "$CAN_RERUN" = "yes" ] && [ "$RUN_ATTEMPT" -lt 3 ] && grep -qE "$TRANSIENT_RE" failed.log; then
+            echo "Transient failure detected (attempt $RUN_ATTEMPT). Rerunning failed jobs only."
+            gh run rerun "$RUN_ID" --repo "$REPO" --failed
+            exit 0
+          fi
+
+          # 2) Deterministic failure: one issue per workflow+branch, evidence attached, bounded by signature count.
+          SIG=$(sed -E 's/[0-9]+/N/g' failed-steps.txt | sort -u | sha256sum | cut -c1-12)
+
+          {
+            echo "## Failure details"
+            echo
+            echo "- Workflow: **$WF_NAME**"
+            echo "- Run: [$RUN_ID]($RUN_URL) (attempt $RUN_ATTEMPT, conclusion: $CONCLUSION)"
+            echo "- Commit: \`${SHA:0:7}\` on \`$BRANCH\`"
+            echo "- Signature: \`$SIG\`"
+            echo
+            echo "### Failed jobs and steps"
+            sed 's/^/- /' failed-steps.txt
+            echo
+            if [ -n "$SHARDS" ]; then
+              echo "### Resume hint (production render)"
+              echo "After the fix is pushed, start the production workflow again with \`shards\` = \`$SHARDS\` and \`reuse_run_id\` = \`$RUN_ID\`."
+              echo
+            fi
+            echo "### Log excerpt (last lines of the failed steps, secrets redacted)"
+            echo '```'
+            cat failed.log
+            echo '```'
+          } > body.md
+
+          n=$(find_issue)
+          if [ -z "$n" ]; then
+            url=$(gh issue create --repo "$REPO" --title "$TITLE" --body-file body.md --label ci-failure --label needs-fix)
+            echo "Created $url"
+            exit 0
+          fi
+
+          view=$(gh issue view "$n" --repo "$REPO" --json body,comments,labels)
+          seen=$(echo "$view" | jq -r --arg s "Signature: \`$SIG\`" '[.body, (.comments[].body)] | map(select(contains($s))) | length')
+          blocked=$(echo "$view" | jq -r '[.labels[].name] | index("blocked-needs-human") != null')
+
+          if [ "$blocked" = "true" ] && [ "$seen" -ge 3 ]; then
+            echo "Issue #$n is already blocked for this signature; not adding more noise."
+            exit 0
+          fi
+
+          gh issue comment "$n" --repo "$REPO" --body-file body.md
+
+          if [ "$seen" -ge 2 ]; then
+            gh issue edit "$n" --repo "$REPO" --add-label blocked-needs-human --remove-label needs-fix
+            gh issue comment "$n" --repo "$REPO" --body "Stopped: this exact failure signature (\`$SIG\`) has now been reported 3 times. Automatic handling is paused; a human decision is needed instead of another blind repair attempt."
+          else
+            gh issue edit "$n" --repo "$REPO" --add-label needs-fix
+          fi
