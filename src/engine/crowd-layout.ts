@@ -60,7 +60,7 @@ export function createCrowdLayout(input?: CrowdSpec): CrowdPerson[] {
     people.push({
       x: spec.center[0] + (random() - 0.5) * spec.width,
       z: spec.center[2] + (random() - 0.5) * spec.depth,
-      height: (0.76 + random() * 0.30) * spec.scale,
+      height: (0.92 + random() * 0.16) * spec.scale,
       yaw: (random() - 0.5) * Math.PI * 2,
       phase: random() * Math.PI * 2,
       color: spec.palette[Math.floor(random() * spec.palette.length)],
