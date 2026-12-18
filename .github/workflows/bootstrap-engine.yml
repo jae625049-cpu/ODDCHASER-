@@ -1,0 +1,65 @@
+name: ODDCHASER — Bootstrap engine from ZIP
+
+# One-time, idempotent: unpacks the engine ZIP into the repository root on a GitHub runner.
+# .github/ from the ZIP is intentionally NOT copied (GITHUB_TOKEN may not write workflow files).
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - ".github/workflows/bootstrap-engine.yml"
+  workflow_dispatch:
+    inputs:
+      zip_path:
+        description: "Repository-relative engine ZIP"
+        required: true
+        default: "ODDCHASER_UNIVERSAL_ENGINE_V11.1_AI_REPAIR_LOOP.zip"
+        type: string
+      force:
+        description: "Overwrite existing engine files even if package.json already exists"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oddchaser-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    name: Extract engine ZIP into repository root
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Extract and commit
+        env:
+          ZIP_PATH: ${{ inputs.zip_path || 'ODDCHASER_UNIVERSAL_ENGINE_V11.1_AI_REPAIR_LOOP.zip' }}
+          FORCE: ${{ inputs.force || 'false' }}
+        run: |
+          set -euo pipefail
+          if [ -f package.json ] && [ "$FORCE" != "true" ]; then
+            echo "Engine already extracted (package.json present). Nothing to do."
+            exit 0
+          fi
+          test -f "$ZIP_PATH" || { echo "::error::ZIP not found: $ZIP_PATH"; exit 1; }
+          TMP="$RUNNER_TEMP/engine"
+          rm -rf "$TMP"; mkdir -p "$TMP"
+          unzip -q "$ZIP_PATH" -d "$TMP"
+          SRC=$(find "$TMP" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+          test -f "$SRC/package.json" || { echo "::error::package.json not found in ZIP root folder"; exit 1; }
+          if [ "$FORCE" = "true" ]; then
+            rsync -a --exclude='/.github/' "$SRC"/ ./
+          else
+            rsync -a --ignore-existing --exclude='/.github/' "$SRC"/ ./
+          fi
+          git config user.name "oddchaser-bootstrap[bot]"
+          git config user.email "oddchaser-bootstrap@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes to commit."; exit 0; fi
+          git commit -m "chore(engine): extract ODDCHASER V11.1 engine from ZIP into repository root"
+          git push
