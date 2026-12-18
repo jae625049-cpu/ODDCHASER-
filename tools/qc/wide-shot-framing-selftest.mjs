@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Regression: a wide/full-body camera must keep both the hero's head and feet inside the safe frame.
 // This test runs in the same Chromium-free Node gate as the other deterministic camera checks.
+// Keep the head/feet bounds strict: clipping either endpoint is a production blocker.
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
