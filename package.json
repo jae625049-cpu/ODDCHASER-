@@ -44,7 +44,6 @@
     "ai:apply-shot-repair": "node tools/ai/apply-shot-repair.mjs"
   },
   "dependencies": {
-    "@huggingface/transformers": "^3.1.2",
     "@react-three/fiber": "9.8.2",
     "@remotion/cli": "4.0.539",
     "@remotion/media-utils": "4.0.539",
@@ -61,5 +60,9 @@
     "@types/three": "0.180.0",
     "typescript": "5.9.3",
     "@types/node": "26.6.5"
+  },
+  "overrides": {
+    "ws": "8.23.3",
+    "zod": "4.6.7"
   }
 }
