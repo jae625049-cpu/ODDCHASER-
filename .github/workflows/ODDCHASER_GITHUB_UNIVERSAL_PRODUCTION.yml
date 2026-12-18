@@ -26,6 +26,7 @@ on:
     branches: [fix/wide-shot-auto-framing]
     paths:
       - "src/episode/director.ts"
+      - "src/episode/scene.ts"
       - "tools/qc/wide-shot-framing-selftest.mjs"
       - ".github/workflows/ODDCHASER_GITHUB_UNIVERSAL_PRODUCTION.yml"
 
