@@ -196,6 +196,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
   const sfxOK = id => registry.sfx.includes(id);
 
   const shots = [], notes = [];
+  let stopTimeHeroPos = null; // carry protagonist blocking across cuts in a continuous time-stop sequence
   const lastMention = {}; // cast id → beat index
   let prevMood, prevSize, prevMove, prevPose, sceneStartIdx = 0, sinceXclose = 99, sinceStat = 99, sinceSfx = 99, seated = null;
   const sizeCounts = {};
@@ -221,7 +222,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     const hp = set.marks[heroMark];
     const spare = markNames.filter(m => m !== heroMark).map(m => ({ m, d: Math.hypot(set.marks[m][0] - hp[0], set.marks[m][2] - hp[2]) })).sort((a, b) => Math.abs(a.d - 2.4) - Math.abs(b.d - 2.4) || a.m.localeCompare(b.m));
     const actors = [];
-    const hero = { id: 'hero', pos: heroMark };
+    const hero = { id: 'hero', pos: timeStop && setId === 'city' && stopTimeHeroPos ? stopTimeHeroPos : heroMark };
 
     // seated staging only where the runtime set really has seating furniture, and only when the script says so
     const seatFurn = Object.entries(set.furniture || {}).find(([, f]) => ['sofa', 'chair', 'aircraft-seat'].includes(f.kind) && f.exit);
@@ -269,6 +270,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
           { t: cueFor(toks, walkIdx), pos: `${heroMark}+0,0,1.8`, gait: 'walk' },
           ...(laterIdx > walkIdx ? [{ t: cueFor(toks, laterIdx), pos: `${heroMark}+1.25,0,3.6`, gait: 'walk' }] : []),
         ];
+        stopTimeHeroPos = hero.path[hero.path.length - 1].pos;
       }
       const reachIdx = toks.findIndex(w => ['reach', 'touch'].includes(w));
       if (reachIdx >= 0) {
