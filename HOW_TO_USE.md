@@ -1,16 +1,29 @@
-# How to use ODDCHASER V7
+# ODDCHASER — mobile-first GitHub production
 
-ODDCHASER V7 is an episode-independent production engine. It ships without a publishable story, voiceover, subtitle file, episode timeline, or final video.
+The production route is GitHub Actions. You can manage it from a phone; no local computer, Colab, GPU or paid AI API is required.
 
-1. Install dependencies: `npm ci`.
-2. Create a clean workspace: `npm run episode:new -- <episode-slug>`.
-3. Add your narration as `assets/<slug>/voiceover.mp3` and matching subtitles as `assets/<slug>/subtitles.srt`.
-4. Generate a first-pass shot plan: `node tools/production/auto-director.mjs <slug> assets/<slug>/subtitles.srt --title "Your title"`.
-5. Generate timing: `node tools/cloud/timing-from-srt.mjs <slug> assets/<slug>/subtitles.srt assets/<slug>/voiceover.mp3`.
-6. Validate: `node tools/cloud/validate-episode.mjs <slug> assets/<slug>/voiceover.mp3 assets/<slug>/subtitles.srt`.
-7. Run engine checks: `npm run typecheck && npm test`.
-8. Run pre-render QC: `npm run episode:preflight -- <slug>`.
-9. Render a preview: `npm run episode:preview -- <slug>`; watch the entire preview and review its QC outputs.
-10. Only after approval, render the final: `npm run episode:build -- <slug>`.
+## Prepare the episode
 
-See [V7_START_HERE.md](V7_START_HERE.md) for the complete input/output workflow. The `tests/fixtures/engine-validation/` files are synthetic QA data only; they contain no publishable story or original narration.
+1. Upload the final master voiceover MP3 and its matching SRT subtitle file to the repository (root or an assets folder). Keep both repository-relative paths.
+2. Do not replace or regenerate the narration. The MP3 is the audio master; the SRT is used for shot timing and transcript validation.
+3. Open the repository's **Actions** tab and select **ODDCHASER — Universal AI Production (60 FPS)**.
+4. Tap **Run workflow** and enter:
+   - Episode slug (lowercase letters, numbers and hyphens).
+   - Master voiceover MP3 path.
+   - Matching SRT path.
+5. The workflow creates a deterministic first-pass shot plan, derives exact timing, validates the transcript and assets, runs every existing quality gate, then starts 12 parallel frame shards.
+
+## What the workflow checks
+
+- TypeScript typecheck and the complete engine self-test suite.
+- Camera, full-body framing, furniture, grounding, overlays and cinematic scene audit.
+- Real Chromium 1920×1080 / 60 FPS smoke render.
+- Audio mix validation at 48 kHz stereo.
+- Every one of the 12 contiguous frame shards, including frame count, resolution, frame rate and SHA-256 manifest.
+- Final MP4 assembly, full-frame media QC, visual-signal checks and technical video inspection.
+
+## Download and approve
+
+After a successful run, download the artifact named `ODDCHASER-<slug>-REVIEW-CANDIDATE`. It contains the MP4 and QC evidence. Automated checks do not replace human visual/audio review; do not publish until the candidate has been watched and approved.
+
+**Important:** the default workflow inputs point to a 37-second technical fixture only. They are not the intended six-minute episode. For a real episode, upload its actual MP3 and matching SRT, then enter their paths when starting the workflow.
