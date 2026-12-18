@@ -289,9 +289,15 @@ export function directCameraPlacement(base: CamState, def: SetDef, states: Recor
   // A coarse deterministic search is enough to find a safe alternate view. The original
   // 450-candidate grid was unnecessarily expensive when evaluated on every rendered frame.
   const yawOffsets = [0, -18, 18, -36, 36, -58, 58, -80, 80];
-  const radii = [1.0, 1.18, 1.42, 1.75];
-  const heights = [0, 0.18, -0.18];
-  const lookOffsets = [new THREE.Vector3(), new THREE.Vector3(0, 0.12, 0)];
+  // Full-body coverage needs a wider deterministic search. A lower look point moves the
+  // complete actor silhouette upward in frame; larger radii create breathing room without
+  // changing the actor's scale or identity.
+  const fullBody = spec?.shot === 'full' || spec?.shot === 'wide' || spec?.shot === 'establishing';
+  const radii = fullBody ? [1.0, 1.18, 1.42, 1.75, 2.05, 2.4, 2.8] : [1.0, 1.18, 1.42, 1.75];
+  const heights = fullBody ? [0, 0.18, -0.18, -0.35] : [0, 0.18, -0.18];
+  const lookOffsets = fullBody
+    ? [-0.65, -0.45, -0.25, 0, 0.12].map(y => new THREE.Vector3(0, y, 0))
+    : [new THREE.Vector3(), new THREE.Vector3(0, 0.12, 0)];
   let best: { cam: CamState; score: number; framePenalty: number } | undefined;
   for (const yaw of yawOffsets) for (const rs of radii) for (const dy of heights) for (const lookOffset of lookOffsets) {
     const candidate = cameraCandidate(base, yaw, rs, dy, lookOffset);
@@ -299,7 +305,8 @@ export function directCameraPlacement(base: CamState, def: SetDef, states: Recor
     const shift = candidate.pos.distanceTo(base.pos);
     const lookShift = candidate.look.distanceTo(base.look);
     const compositionPenalty = framePenalty(candidate, states, spec);
-    const score = shift + lookShift * 0.75 + Math.abs(yaw) * 0.003 + Math.abs(rs - 1) * 1.2 + compositionPenalty;
+    // Prioritize a complete head-to-feet safe frame over a marginally smaller camera correction.
+    const score = shift + lookShift * 0.75 + Math.abs(yaw) * 0.003 + Math.abs(rs - 1) * 1.2 + compositionPenalty * 4;
     if (!best || score < best.score) best = { cam: candidate, score, framePenalty: compositionPenalty };
   }
   if (best) return {
