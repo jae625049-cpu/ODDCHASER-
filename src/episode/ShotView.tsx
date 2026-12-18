@@ -36,16 +36,16 @@ const GRADES: Record<string, string> = {
 const moteGeo = new THREE.SphereGeometry(1, 6, 4);
 
 /** Floating motes for time-freeze and atmosphere (static in the air when frozen). */
-const Motes: React.FC<{ t: number; center: THREE.Vector3; kind: string; frozen?: boolean }> = ({ t, center, kind, frozen }) => {
+const Motes: React.FC<{ t: number; center: THREE.Vector3; kind: string }> = ({ t, center, kind }) => {
   const r = rand(kind.length * 31 + 7);
-  const n = kind === 'snow' ? 90 : kind === 'rain' ? 140 : 60;
+  const n = kind === 'snow' ? 110 : kind === 'rain' ? 190 : 60;
   const col = kind === 'embers' ? '#ffb15c' : kind === 'sparks' ? '#d2b2ff' : kind === 'rain' ? '#bcd3f0' : '#fbf6ec';
   const out: React.ReactNode[] = [];
   for (let i = 0; i < n; i++) {
     const x = center.x + (r() - 0.5) * 9, z = center.z + (r() - 0.5) * 7;
     const fall = kind === 'rain' ? 9 : kind === 'snow' ? 0.6 : kind === 'embers' || kind === 'sparks' ? -0.5 : 0.08;
     const y0 = r() * 4;
-    const tt = frozen ? 0 : t;
+    const tt = t;
     const y = (((y0 - fall * tt) % 4) + 4) % 4;
     const wob = frozen ? 0 : Math.sin(tt * 1.3 + i) * 0.05;
     const s = kind === 'rain' ? [0.006, 0.16, 0.006] : [1, 1, 1].map(() => (kind === 'dust' ? 0.012 : 0.02) * (0.5 + r()));
@@ -64,7 +64,7 @@ const Scene3D: React.FC<{ ctx: ShotCtx; t: number; cast: Record<string, CastMemb
   // Layout is locked from three representative moments so overlays do not jump between
   // corners from frame to frame as a character crosses the composition.
   const layoutSamples = useMemo(() => [0, 0.5, 0.98].map(k => evalShot(ctx, Math.min(dur, dur * k), cast, prev)), [shot, dur, cast, prev, words, ctx.start]);
-  const { def, palKey, states, cam, swap: sw, frozen, props } = sc;
+  const { def, palKey, states, cam, swap: sw, frozen, worldTime, worldClock, props } = sc;
   const pal = PALETTES[palKey] || PALETTES.afternoon;
   LOOK.uDesat.value = frozen ? 0.55 : 0;
   setRim();
@@ -74,17 +74,17 @@ const Scene3D: React.FC<{ ctx: ShotCtx; t: number; cast: Record<string, CastMemb
   return (
     <AbsoluteFill style={{ filter: grade }}>
       <Stage cam={cam}>
-        <Lighting p={pal} center={def.shadowCenter || look} shadowBox={def.shadowBox ?? 14} sky={!def.interior} desat={frozen ? 0.55 : 0} cinematic t={t} />
-        <S t={frozen ? 0 : t} center={look} variant={shot.variant ?? 0} time={palKey} />
-        <CrowdField spec={shot.crowd} t={frozen ? 0 : t} />
-        {props.map((p, i) => <WorldProp key={i} spec={p} t={frozen ? 0 : t} />)}
+        <Lighting p={pal} center={def.shadowCenter || look} shadowBox={def.shadowBox ?? 14} sky={!def.interior} desat={frozen ? 0.55 : 0} cinematic t={worldClock} />
+        <S t={worldClock} center={look} variant={shot.variant ?? 0} time={palKey} />
+        <CrowdField spec={shot.crowd} t={worldClock} />
+        {props.map((p, i) => <WorldProp key={i} spec={p} t={worldTime} />)}
         {states.map((s, i) => (
           <React.Fragment key={i}>
             <Stickman s={s} faceGlow={s.spec.glow} />
             {s.spec.glow && <Sparks t={t} center={s.anchors.chest} color={s.spec.glow} n={20} />}
           </React.Fragment>
         ))}
-        {(shot.fx?.particles || frozen) && <Motes t={t} center={cam.look} kind={shot.fx?.particles || 'dust'} frozen={frozen} />}
+        {(shot.fx?.particles || frozen) && <Motes t={worldClock} center={cam.look} kind={shot.fx?.particles || 'dust'} />}
         {sw && t >= sw.t && t < sw.t + 0.6 && sw.pre.map((a, i) => (
           <React.Fragment key={'sw' + i}>
             <Stickman s={evalActor(a, cast[a.id] || cast.hero, sw.t - 0.01, seedOf(a.id), undefined, ctx.start + sw.t - 0.01)} ghostOpacity={0.5 * (1 - (t - sw.t) / 0.6)} ghostColor="#b07cff" ghostOrder={40 + i * 2} shadowBlob={false} />
