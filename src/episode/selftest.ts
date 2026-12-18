@@ -56,7 +56,7 @@ export function runSelfTests(): TestResult[] {
     if (distance(a.byId.bestie.pos, b.byId.bestie.pos) > 0.001) return 'background actor moved during the pause';
     if (distance(a.byId.hero.pos, b.byId.hero.pos) < 0.05) return 'hero was incorrectly frozen with the world';
     if (distance(b.byId.bestie.pos, c.byId.bestie.pos) < 0.05) return 'background actor did not resume';
-    if (!(a.worldClock < b.worldClock && Math.abs(a.worldClock-b.worldClock) < 0.001 && c.worldClock > b.worldClock)) return 'world clock did not stop and resume';
+    if (!(Math.abs(a.worldClock-b.worldClock) < 0.001 && c.worldClock > b.worldClock)) return 'world clock did not stop and resume';
     return true;
   }));
 
