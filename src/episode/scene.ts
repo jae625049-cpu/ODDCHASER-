@@ -210,12 +210,6 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   const fx = shot.fx;
   const freezeLocalAt = fx?.freeze === undefined || fx.freeze === false ? undefined : typeof fx.freeze === 'number' ? fx.freeze : 0;
   const resumeLocalAt = typeof fx?.resumeAt === 'number' && freezeLocalAt !== undefined && fx.resumeAt > freezeLocalAt ? fx.resumeAt : undefined;
-  const localWorldTimeAt = (at: number) => freezeLocalAt === undefined || at < freezeLocalAt
-    ? at
-    : resumeLocalAt !== undefined && at >= resumeLocalAt
-      ? at - (resumeLocalAt - freezeLocalAt)
-      : freezeLocalAt;
-  const worldTime = localWorldTimeAt(t);
   const globalNow = ctx.start + t;
   const freezeAtGlobal = typeof fx?.freezeAtGlobal === 'number' ? fx.freezeAtGlobal : freezeLocalAt === undefined ? undefined : ctx.start + freezeLocalAt;
   const resumeAtGlobal = typeof fx?.resumeAtGlobal === 'number' ? fx.resumeAtGlobal : resumeLocalAt === undefined ? undefined : ctx.start + resumeLocalAt;
@@ -225,7 +219,19 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     : resumeAtGlobal !== undefined && globalNow >= resumeAtGlobal
       ? globalNow - (resumeAtGlobal - freezeAtGlobal)
       : freezeAtGlobal;
-  const actorTime = (a: ActorInShot, at: number) => a.id === 'hero' ? at : localWorldTimeAt(at);
+  // Convert episode-wide pause coordinates back into this shot's local animation time.
+  // This also handles shots that begin while the world is already frozen.
+  const worldTimeAt = (at: number) => {
+    if (freezeAtGlobal === undefined) return at;
+    const globalAt = ctx.start + at;
+    if (globalAt < freezeAtGlobal) return at;
+    const pauseStartInShot = Math.max(ctx.start, freezeAtGlobal);
+    const pauseEndInShot = resumeAtGlobal === undefined ? globalAt : Math.min(globalAt, resumeAtGlobal);
+    const pausedDuration = Math.max(0, pauseEndInShot - pauseStartInShot);
+    return Math.max(0, at - pausedDuration);
+  };
+  const worldTime = worldTimeAt(t);
+  const actorTime = (a: ActorInShot, at: number) => a.id === 'hero' ? at : worldTimeAt(at);
   const { actors, swap } = resolveShotActors(shot, t, words, setKey, dur);
   const dup: Record<string, number> = {};
   const seeds = actors.map(a => { const n = dup[a.id] = (dup[a.id] ?? -1) + 1; return seedOf(a.id, n); });
