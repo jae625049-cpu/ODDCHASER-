@@ -1,0 +1,110 @@
+name: ODDCHASER — Continuous quality gates
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oddchaser-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  source-and-engine-checks:
+    name: Source integrity, types, engine tests and dependency security
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Locate extracted project or unpack source ZIP
+        id: project
+        shell: bash
+        run: |
+          if [ -f package.json ] && [ -f tools/qc/asset-integrity.mjs ]; then
+            project_dir="."
+          elif [ -f ODDCHASER_UNIVERSAL_ENGINE_V4_ZERO_COST.zip ]; then
+            mkdir -p _oddchaser
+            unzip -q ODDCHASER_UNIVERSAL_ENGINE_V4_ZERO_COST.zip -d _oddchaser
+            project_dir="_oddchaser/ODDCHASER_EP001_PACKAGE"
+          elif [ -f ODDCHASER_EP001_PRODUCTION.zip ]; then
+            mkdir -p _oddchaser
+            unzip -q ODDCHASER_EP001_PRODUCTION.zip -d _oddchaser
+            project_dir="_oddchaser/ODDCHASER_EP001_PACKAGE"
+          else
+            echo "Could not find an extracted ODDCHASER project or a supported project ZIP." >&2
+            exit 1
+          fi
+          echo "project_dir=$project_dir" >> "$GITHUB_OUTPUT"
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install exact locked Node dependencies
+        env:
+          PROJECT_DIR: ${{ steps.project.outputs.project_dir }}
+        run: cd "$PROJECT_DIR" && npm ci
+      - name: Verify dependency manifest, lockfile and installed versions
+        env:
+          PROJECT_DIR: ${{ steps.project.outputs.project_dir }}
+        run: cd "$PROJECT_DIR" && npm run deps:verify
+      - name: Install Remotion Chromium for browser-backed engine tests
+        env:
+          PROJECT_DIR: ${{ steps.project.outputs.project_dir }}
+        run: cd "$PROJECT_DIR" && npx remotion browser ensure
+      - name: Run TypeScript semantic typecheck
+        env:
+          PROJECT_DIR: ${{ steps.project.outputs.project_dir }}
+        run: cd "$PROJECT_DIR" && npm run typecheck
+      - name: Run all engine self-tests
+        env:
+          PROJECT_DIR: ${{ steps.project.outputs.project_dir }}
+        run: cd "$PROJECT_DIR" && npm test
+      - name: Verify generic cloud shard invariants
+        env:
+          PROJECT_DIR: ${{ steps.project.outputs.project_dir }}
+        run: |
+          cd "$PROJECT_DIR"
+          node tools/cloud/shard-manifest-selftest.mjs
+          node tools/cloud/shard-pool-selftest.mjs
+          node tools/cloud/assemble-shards-selftest.mjs
+          node tools/cloud/validate-shard-selection.mjs '0,1,2,3,4,5,6,7,8,9,10,11' '' 12 false
+      - name: Run layout, furniture, motion and camera regression tests
+        env:
+          PROJECT_DIR: ${{ steps.project.outputs.project_dir }}
+        run: |
+          cd "$PROJECT_DIR"
+          node tools/qc/furniture-layout-selftest.cjs
+          node tools/qc/smart-layout-selftest.cjs
+          node tools/qc/scene-repair-selftest.cjs
+      - name: Compile-check Python tools
+        env:
+          PROJECT_DIR: ${{ steps.project.outputs.project_dir }}
+        run: cd "$PROJECT_DIR" && python -m compileall -q tools
+      - name: Fail on high or critical production dependency advisories
+        env:
+          PROJECT_DIR: ${{ steps.project.outputs.project_dir }}
+        run: cd "$PROJECT_DIR" && npm audit --omit=dev --audit-level=high
+      - name: Upload machine-readable quality reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddchaser-quality-reports-${{ github.run_id }}
+          path: |
+            ${{ steps.project.outputs.project_dir }}/out/universal-library-qc.json
+            ${{ steps.project.outputs.project_dir }}/out/world-pack-selftest.json
+          if-no-files-found: warn
+          retention-days: 7
