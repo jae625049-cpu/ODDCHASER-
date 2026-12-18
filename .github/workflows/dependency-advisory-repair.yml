@@ -52,19 +52,21 @@ jobs:
           node "$RUNNER_TEMP/audit-summary.cjs" "$RUNNER_TEMP/audit-before.json"
       - name: Semver-compatible audit fix (never --force)
         run: npm audit fix --omit=dev --ignore-scripts || true
-      - name: Override transitive ws and zod to newest same-major release
+      - name: Override transitive ws, zod and sharp to the newest stable release of their current line
         run: |
           latest() { npm view "$1@$2" version --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const v=[].concat(JSON.parse(s)).filter(x=>!x.includes('-'));console.log(v[v.length-1])})"; }
           WS=$(latest ws 8)
           ZOD=$(latest zod 4)
-          echo "ws=$WS zod=$ZOD"
-          test -n "$WS" && test -n "$ZOD"
+          SHARP=$(latest sharp 0)
+          echo "ws=$WS zod=$ZOD sharp=$SHARP"
+          test -n "$WS" && test -n "$ZOD" && test -n "$SHARP"
           node -e "
             const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));
-            p.overrides={...(p.overrides||{}),ws:'$WS',zod:'$ZOD'};
+            p.overrides={...(p.overrides||{}),ws:'$WS',zod:'$ZOD',sharp:'$SHARP'};
             fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
           "
           npm install --package-lock-only --ignore-scripts
+          npm audit fix --omit=dev --ignore-scripts || true
       - name: Clean install from the regenerated lockfile
         run: npm ci
       - name: Verify direct pins, lockfile and installed versions
@@ -85,7 +87,7 @@ jobs:
           git config user.email "oddchaser-deps-repair@users.noreply.github.com"
           git add package.json package-lock.json
           if git diff --cached --quiet; then echo "No dependency changes needed."; exit 0; fi
-          git commit -m "fix(deps): resolve high/critical production advisories (audit fix + ws/zod overrides), verified by typecheck, tests and audit"
+          git commit -m "fix(deps): resolve high/critical production advisories (audit fix + ws/zod/sharp overrides), verified by typecheck, tests and audit"
           git push
       - name: Dispatch quality gates on the repaired main
         env:
