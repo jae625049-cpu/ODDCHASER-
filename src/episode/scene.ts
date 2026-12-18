@@ -29,6 +29,8 @@ export type SceneState = {
   cam: CamState;
   swap?: SwapInfo;
   frozen: boolean;
+  worldTime: number;
+  worldClock: number;
   props: PropSpec[];
   flow?: FlowInfo;
   camOut: number; // metres camera was pulled in from room bounds
@@ -205,13 +207,31 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   const def = SETS[shot.set] || SETS.suburb;
   const setKey = SETS[shot.set] ? shot.set : 'suburb';
   const palKey = shot.time || def.palette;
-  const clock = ctx.start + t;
+  const fx = shot.fx;
+  const freezeLocalAt = fx?.freeze === undefined || fx.freeze === false ? undefined : typeof fx.freeze === 'number' ? fx.freeze : 0;
+  const resumeLocalAt = typeof fx?.resumeAt === 'number' && freezeLocalAt !== undefined && fx.resumeAt > freezeLocalAt ? fx.resumeAt : undefined;
+  const localWorldTimeAt = (at: number) => freezeLocalAt === undefined || at < freezeLocalAt
+    ? at
+    : resumeLocalAt !== undefined && at >= resumeLocalAt
+      ? at - (resumeLocalAt - freezeLocalAt)
+      : freezeLocalAt;
+  const worldTime = localWorldTimeAt(t);
+  const globalNow = ctx.start + t;
+  const freezeAtGlobal = typeof fx?.freezeAtGlobal === 'number' ? fx.freezeAtGlobal : freezeLocalAt === undefined ? undefined : ctx.start + freezeLocalAt;
+  const resumeAtGlobal = typeof fx?.resumeAtGlobal === 'number' ? fx.resumeAtGlobal : resumeLocalAt === undefined ? undefined : ctx.start + resumeLocalAt;
+  const frozen = freezeAtGlobal !== undefined && globalNow >= freezeAtGlobal && (resumeAtGlobal === undefined || globalNow < resumeAtGlobal);
+  const worldClock = freezeAtGlobal === undefined || globalNow < freezeAtGlobal
+    ? globalNow
+    : resumeAtGlobal !== undefined && globalNow >= resumeAtGlobal
+      ? globalNow - (resumeAtGlobal - freezeAtGlobal)
+      : freezeAtGlobal;
+  const actorTime = (a: ActorInShot, at: number) => a.id === 'hero' ? at : localWorldTimeAt(at);
   const { actors, swap } = resolveShotActors(shot, t, words, setKey, dur);
   const dup: Record<string, number> = {};
   const seeds = actors.map(a => { const n = dup[a.id] = (dup[a.id] ?? -1) + 1; return seedOf(a.id, n); });
   // pass 1: bodies without head look-at, so the camera can frame them
   const first: Record<string, ActorState> = {};
-  actors.forEach((a, i) => { const k = first[a.id] ? `${a.id}#${i}` : a.id; first[k] = evalActor(a, cast[a.id] || cast.hero, t, seeds[i], undefined, clock); });
+  actors.forEach((a, i) => { const k = first[a.id] ? `${a.id}#${i}` : a.id; const at = actorTime(a, t); first[k] = evalActor(a, cast[a.id] || cast.hero, at, seeds[i], undefined, ctx.start + at); });
   const fallback: Vec3 = def.marks.center || Object.values(def.marks)[0] || [0, 0, 0];
   const camSpec = shot.camera && (shot.camera.moveAt || shot.camera.path) ? {
     ...shot.camera,
@@ -228,7 +248,7 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   const sampleDirection = (tt: number): DirectionSample => {
     const { actors: aa } = resolveShotActors(shot, tt, words, setKey, dur);
     const fs: Record<string, ActorState> = {};
-    aa.forEach((a, i) => { const k = fs[a.id] ? `${a.id}#${i}` : a.id; fs[k] = evalActor(a, cast[a.id] || cast.hero, tt, seeds[i], undefined, ctx.start + tt); });
+    aa.forEach((a, i) => { const k = fs[a.id] ? `${a.id}#${i}` : a.id; const at = actorTime(a, tt); fs[k] = evalActor(a, cast[a.id] || cast.hero, at, seeds[i], undefined, ctx.start + at); });
     const raw = solveCamera(camSpec, tt, dur, fs, fallback, rotAtStart(ctx, cast, fs, tt), shot.id || `shot-${ctx.start}`, previousCameraMove);
     if (def.room) keepInRoom(raw, def.room);
     const res = directCameraPlacement(raw, def, fs, camSpec);
@@ -272,23 +292,23 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   cam = directedCamera.cam;
   if (def.room) camOut += keepInRoom(cam, def.room);
   // pass 2: with look-at targets (other actors' heads, points, or the camera)
-  let states = actors.map((a, i) =>
-    evalActor(a, cast[a.id] || cast.hero, t, seeds[i], target =>
-      target === 'camera' ? cam.pos : typeof target === 'string' ? first[target]?.anchors.head : new THREE.Vector3(...target), clock),
-  );
+  let states = actors.map((a, i) => {
+    const at = actorTime(a, t);
+    return evalActor(a, cast[a.id] || cast.hero, at, seeds[i], target =>
+      target === 'camera' ? cam.pos : typeof target === 'string' ? first[target]?.anchors.head : new THREE.Vector3(...target), ctx.start + at);
+  });
   if (flow?.on && prevEnd && t < flow.actorBlend) {
     const k = ease(t / flow.actorBlend);
     states = states.map(s => (prevEnd!.byId[s.spec.id] ? blendStates(prevEnd!.byId[s.spec.id], s, k) : s));
   }
   const byId: Record<string, ActorState> = {};
   states.forEach(s => { if (!byId[s.spec.id]) byId[s.spec.id] = s; });
-  const frozen = shot.fx?.freeze !== undefined && shot.fx.freeze !== false && t >= (typeof shot.fx.freeze === 'number' ? shot.fx.freeze : 0);
   const props = (shot.props || []).map(p => {
     let pos = place(p.pos, setKey);
     if (p.follow) {
       // ride along under an actor (e.g. a skateboard), optionally switching actor at given times
       const keys = typeof p.follow === 'string' ? [{ t: 0, id: p.follow }] : p.follow.map(k => ({ ...k, t: cue(k.t as number | string, words, 0) }));
-      const cur = [...keys].reverse().find(k => t >= k.t) || keys[0];
+      const cur = [...keys].reverse().find(k => worldTime >= k.t) || keys[0];
       const st = byId[cur.id];
       if (st) pos = [st.pos[0], st.pos[1] - 0.1, st.pos[2]];
     }
@@ -297,5 +317,5 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     const path = p.follow || !p.path ? undefined : p.path.map(k => ({ ...k, t: cue(k.t as number | string, words, 0) }));
     return { ...p, pos, path, ...(ignite !== undefined ? { ignite: cue(ignite, words, 0) } : {}) } as PropSpec;
   });
-  return { setKey, def, palKey, actors, states, byId, cam, swap, frozen, props, flow, camOut, cameraAdjusted: directedCamera.adjusted, cameraCorrection: directedCamera.correction, cameraBlocker: directedCamera.unresolved };
+  return { setKey, def, palKey, actors, states, byId, cam, swap, frozen, worldTime, worldClock, props, flow, camOut, cameraAdjusted: directedCamera.adjusted, cameraCorrection: directedCamera.correction, cameraBlocker: directedCamera.unresolved };
 }

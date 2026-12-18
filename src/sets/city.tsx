@@ -300,7 +300,6 @@ const Block: React.FC<{ k: number; time: string }> = React.memo(({ k, time }) =>
       if (rand() < 0.55) parked.push(<Car key={`${sd}${i}`} p={[x, 0, sd * 4.35]} r={sd < 0 ? Math.PI / 2 : -Math.PI / 2} c={CARS[Math.floor(rand() * CARS.length)]} />);
     }
   });
-  const moving = k !== 0 && rand() < 0.4 ? <Car p={[x0 + (rand() - 0.5) * 20, 0, rand() < 0.5 ? -1.5 : 1.5]} r={Math.PI / 2} c={CARS[Math.floor(rand() * CARS.length)]} /> : null;
   return (
     <group>
       <Instances geo={G.box} mat={decalMaterial('#f1eee6')} items={() => marks} k={`m${k}`} />
@@ -328,7 +327,6 @@ const Block: React.FC<{ k: number; time: string }> = React.memo(({ k, time }) =>
       <PlanterTree p={[x0 - 14, WALK_Y, 7.1]} s={0.95} />
       <TrafficLight p={[cx + 2.6, WALK_Y, 6.5]} r={Math.PI} state="green" />
       {parked}
-      {moving}
       <BlockSide k={k} side={-1} time={time} />
       <BlockSide k={k} side={1} time={time} lot={k === 0} />
       {k === 0 && <ParkingLot night={night} />}
@@ -336,20 +334,37 @@ const Block: React.FC<{ k: number; time: string }> = React.memo(({ k, time }) =>
   );
 });
 
-export const City: React.FC<{ centerX?: number; behind?: number; ahead?: number; time: string }> = ({ centerX = 0, behind = 90, ahead = 110, time }) => {
+const MovingTraffic: React.FC<{ centerX: number; behind: number; ahead: number; t: number }> = ({ centerX, behind, ahead, t }) => {
+  const k0 = Math.round((centerX - behind) / CITY_SEG), k1 = Math.round((centerX + ahead) / CITY_SEG);
+  const cars: React.ReactNode[] = [];
+  for (let k = k0; k <= k1; k++) {
+    const rand = rng(Math.abs(k * 131 + 17));
+    const hasTraffic = rand() < (k === 0 ? 0.72 : 0.4);
+    if (!hasTraffic) continue;
+    const lane = rand() < 0.5 ? -1.5 : 1.5;
+    const phase = (((t * 4.6 + Math.abs(k * 11)) % CITY_SEG) + CITY_SEG) % CITY_SEG;
+    const x = k * CITY_SEG - CITY_SEG / 2 + phase;
+    const color = CARS[Math.floor(rand() * CARS.length)];
+    cars.push(<Car key={`traffic-${k}`} p={[x, 0, lane]} r={Math.PI / 2} c={color} />);
+  }
+  return <group>{cars}</group>;
+};
+
+export const City: React.FC<{ centerX?: number; behind?: number; ahead?: number; time: string; t?: number }> = ({ centerX = 0, behind = 90, ahead = 110, time, t = 0 }) => {
   const k0 = Math.round((centerX - behind) / CITY_SEG), k1 = Math.round((centerX + ahead) / CITY_SEG);
   const blocks: React.ReactNode[] = [];
   for (let k = k0; k <= k1; k++) blocks.push(<Block key={k} k={k} time={time} />);
   return (
     <group>
       {blocks}
+      <MovingTraffic centerX={centerX} behind={behind} ahead={ahead} t={t} />
       {/* asphalt ground under everything (road + lot) */}
       <mesh geometry={G.plane} material={envMaterial('#3f4350')} rotation={[-Math.PI / 2, 0, 0]} position={[centerX, 0, 0]} scale={[1200, 600, 1]} receiveShadow />
     </group>
   );
 };
 
-export const CitySet: React.FC<SetProps> = ({ center, time }) => <City centerX={center[0]} time={time} />;
+export const CitySet: React.FC<SetProps> = ({ center, time, t }) => <City centerX={center[0]} time={time} t={t} />;
 
 export const CITY_MARKS: Record<string, Vec3> = {
   center: [0, WALK_Y, -8], // back sidewalk in front of the shops, facing the road (+z)

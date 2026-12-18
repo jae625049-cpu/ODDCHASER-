@@ -174,7 +174,10 @@ export type Overlay =
 
 export type ShotFx = {
   swap?: { t: number | string; ids: [string, string]; keepPaths?: boolean }; // the two actors trade places at t (blink-blink, flash, afterimages). keepPaths: their paths already encode the jump (momentum gags)
-  freeze?: boolean | number; // time-freeze grade (number = start time)
+  freeze?: boolean | number; // local shot time at which world motion stops
+  resumeAt?: number; // local shot time at which paused world motion resumes
+  freezeAtGlobal?: number; // episode time shared by all shots in a time-stop sequence
+  resumeAtGlobal?: number; // episode time shared by all shots in a time-stop sequence
   speedLines?: string; // actor id
   trail?: string; // afterimage trail behind actor id
   particles?: 'dust' | 'snow' | 'rain' | 'sparks' | 'embers' | 'stars';
