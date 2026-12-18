@@ -11,7 +11,7 @@
     "scientist": ["doctor", "nurse", "scientist", "surgeon", "researcher", "medic", "professor", "دكتور", "طبيب", "ممرضة"],
     "teacher": ["teacher", "manager", "banker", "lawyer", "judge", "boss", "director", "executive", "agent", "officer", "مدير", "معلم"],
     "coach": ["coach", "captain", "trainer", "commander", "sergeant", "guard"],
-    "rival": ["rival", "enemy", "stranger", "villain", "thief", "robber", "intruder", "man in", "عدو"]
+    "rival": ["rival", "enemy", "a stranger", "the stranger", "strange man", "villain", "thief", "robber", "intruder", "man in", "عدو"]
   },
   "moods": {
     "shock":   { "face": "shocked",    "poses": ["shocked", "scared"],                 "move": ["crashIn", "pushIn"], "size": ["close", "xclose"], "grade": "none",   "words": ["suddenly", "shocked", "impossible", "unbelievable", "screamed", "gasped", "realized", "wait", "no way", "what", "billion", "million", "vanished", "disappeared", "exploded", "المفاجأة", "فجأة"] },
