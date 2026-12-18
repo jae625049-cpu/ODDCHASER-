@@ -52,19 +52,24 @@ jobs:
           node "$RUNNER_TEMP/audit-summary.cjs" "$RUNNER_TEMP/audit-before.json"
       - name: Semver-compatible audit fix (never --force)
         run: npm audit fix --omit=dev --ignore-scripts || true
-      - name: Override transitive ws, zod, sharp and tar to the newest stable release of their current line
+      - name: Remove unused heavy ML dependency (only referenced by the legacy local `align` command)
+        run: |
+          node -e "
+            const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));
+            delete p.dependencies['@huggingface/transformers'];
+            fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n');
+          "
+      - name: Override transitive ws and zod to the newest stable release of their current line
         run: |
           latest() { npm view "$1@$2" version --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const v=[].concat(JSON.parse(s)).filter(x=>!x.includes('-'));console.log(v[v.length-1])})"; }
           WS=$(latest ws 8)
           ZOD=$(latest zod 4)
-          SHARP=$(latest sharp 0)
-          TAR=$(npm view tar versions --json | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{const v=JSON.parse(s).filter(x=>/^[0-9]+\\.[0-9]+\\.[0-9]+$/.test(x));console.log(v[v.length-1])})")
-          echo "ws=$WS zod=$ZOD sharp=$SHARP tar=$TAR"
-          test -n "$WS" && test -n "$ZOD" && test -n "$SHARP" && test -n "$TAR"
+          echo "ws=$WS zod=$ZOD"
+          test -n "$WS" && test -n "$ZOD"
           node -e "
             const fs=require('fs');const p=JSON.parse(fs.readFileSync('package.json','utf8'));
-            p.overrides={...(p.overrides||{}),ws:'$WS',zod:'$ZOD',sharp:'$SHARP',tar:'$TAR'};
-            fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\n');
+            p.overrides={...(p.overrides||{}),ws:'$WS',zod:'$ZOD'};
+            fs.writeFileSync('package.json',JSON.stringify(p,null,2)+'\\n');
           "
           npm install --package-lock-only --ignore-scripts
           npm audit fix --omit=dev --ignore-scripts || true
@@ -88,7 +93,7 @@ jobs:
           git config user.email "oddchaser-deps-repair@users.noreply.github.com"
           git add package.json package-lock.json
           if git diff --cached --quiet; then echo "No dependency changes needed."; exit 0; fi
-          git commit -m "fix(deps): resolve high/critical production advisories (audit fix + ws/zod/sharp/tar overrides), verified by typecheck, tests and audit"
+          git commit -m "fix(deps): resolve high/critical production advisories (drop unused @huggingface/transformers, ws/zod overrides, audit fix), verified by typecheck, tests and audit"
           git push
       - name: Dispatch quality gates on the repaired main
         env:
