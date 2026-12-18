@@ -60,6 +60,27 @@ export function runSelfTests(): TestResult[] {
     return true;
   }));
 
+  out.push(test('episode-wide freeze pauses actors even when a shot starts mid-freeze', () => {
+    const shot: Shot3D = {
+      set: 'city',
+      fx: { freezeAtGlobal: 5, resumeAtGlobal: 20 },
+      actors: [
+        { id: 'hero', pos: [0, 0.15, -8], path: [{ t: 0, pos: [0, 0.15, -8] }, { t: 12, pos: [12, 0.15, -8], gait: 'walk' }] },
+        { id: 'bestie', pos: [0, 0.15, -7], path: [{ t: 0, pos: [0, 0.15, -7] }, { t: 12, pos: [0, 0.15, 5], gait: 'walk' }] },
+      ],
+      camera: { shot: 'wide', target: ['hero', 'bestie'], move: 'static' },
+    };
+    const duringA = evalShot(ctx(shot, 12, 10), 1, cast);
+    const duringB = evalShot(ctx(shot, 12, 10), 5, cast);
+    const resumed = evalShot(ctx(shot, 12, 10), 12, cast);
+    const distance = (x: Vec3, y: Vec3) => Math.hypot(x[0]-y[0], x[1]-y[1], x[2]-y[2]);
+    if (!duringA.frozen || !duringB.frozen || resumed.frozen) return 'global pause state is incorrect';
+    if (distance(duringA.byId.bestie.pos, duringB.byId.bestie.pos) > 0.001) return 'background actor moved in a shot that began during the freeze';
+    if (distance(duringA.byId.hero.pos, duringB.byId.hero.pos) < 0.05) return 'hero was incorrectly frozen';
+    if (distance(duringB.byId.bestie.pos, resumed.byId.bestie.pos) < 0.05) return 'background actor did not resume after global time restarted';
+    return true;
+  }));
+
   out.push(test('swap trades both positions', () => {
     const shot: Shot3D = { set: 'void', vo: 'x', actors: [{ id: 'hero', pos: 'left' }, { id: 'bestie', pos: 'right' }], fx: { swap: { t: 1, ids: ['hero', 'bestie'] } } };
     const before = evalShot(ctx(shot), 0.9, cast), after = evalShot(ctx(shot), 1.05, cast);
