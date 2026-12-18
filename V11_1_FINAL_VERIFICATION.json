@@ -1,0 +1,32 @@
+{
+  "engine": "ODDCHASER UNIVERSAL ENGINE",
+  "version": "11.1.0",
+  "status": "ENGINEERING_CANDIDATE_NOT_PRODUCTION_APPROVED",
+  "passed": [
+    "AI inspection and full video decoder scan synthetic integration",
+    "Long audio silence detection",
+    "Human approval gate and critical technical blocking",
+    "Low resolution master-spec blocking",
+    "Timestamp-to-shot mapping",
+    "Targeted rerender dry-run command generation",
+    "Frame-accurate shot replacement synthetic integration",
+    "Original master audio preservation",
+    "66 JavaScript/MJS/CJS syntax checks",
+    "83 TypeScript/TSX syntax transpile checks (not semantic typecheck)",
+    "Python compileall",
+    "35 JSON files parsed",
+    "13 independent Node QC suites",
+    "All 28 cinematic environment geometry/navigation checks",
+    "83 environment IDs aligned across runtime, universal catalogue, asset catalogue and presets",
+    "Dependency manifest and lock synchronization"
+  ],
+  "not_completed": [
+    "npm ci timed out in the current environment; dependencies are not bundled",
+    "Semantic TypeScript project typecheck blocked by unavailable React/Remotion dependencies",
+    "Full Remotion-dependent npm test suite blocked by missing installed dependencies",
+    "Full browser-backed scene audit and full episode render not run",
+    "Claude API review not called because no API key was supplied and API use may incur cost",
+    "No real episode master supplied for actual scene replacement and full playback review"
+  ],
+  "release_policy": "A technical pass never auto-approves publication. Full video/audio playback and human review are required."
+}

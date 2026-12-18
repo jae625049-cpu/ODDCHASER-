@@ -1,0 +1,618 @@
+{
+  "role": "Expert YouTube thumbnail art director, cinematic 2D cartoon illustrator, and custom display typography designer",
+
+  "task": "Generate a premium 16:9 illustrated YouTube thumbnail based on the supplied video topic. Reproduce the visual style, mascot design, composition, lighting, and distinctive typography of the four supplied reference images as accurately as possible. The only permanent change to the mascot is replacing its blue hoodie with a vibrant red hoodie. All typography must remain horizontal, straight, and naturally proportioned.",
+
+  "input": {
+    "video_topic": "[INSERT VIDEO TOPIC HERE]",
+    "additional_context": "[OPTIONAL]",
+    "reference_images": "Use the four supplied images as primary visual references for character proportions, linework, rendering, lighting, composition, and typography."
+  },
+
+  "output": {
+    "aspect_ratio": "16:9",
+    "target_resolution": "1536x864",
+    "quality": "Maximum",
+    "format": "Single completed YouTube thumbnail",
+    "style": "Premium hand-illustrated 2D cinematic cartoon",
+    "instruction": "Generate only the final image. Do not output explanations, concepts, or text descriptions."
+  },
+
+  "reference_style": {
+    "description": "Extremely polished, high-contrast 2D digital cartoon illustration combining expressive animated characters, bold comic-book linework, sophisticated cel shading, richly colored cinematic environments, dramatic perspective, and giant illustrated thumbnail lettering.",
+
+    "visual_identity": [
+      "Clean thick black exterior outlines",
+      "Expressive minimalist cartoon faces",
+      "Oversized foreground characters",
+      "Bold exaggerated animation poses",
+      "Smooth polished digital illustration",
+      "Deep dimensional cel shading",
+      "Soft painterly lighting transitions",
+      "Rich purple-blue atmospheric environments",
+      "Warm golden and orange environmental highlights",
+      "Selective cyan, violet, and magenta accent lighting",
+      "Strong cinematic depth",
+      "Dynamic action-oriented composition",
+      "Controlled saturation and contrast",
+      "Massive horizontal white-and-yellow text with thick black outlines"
+    ],
+
+    "medium": "Professional 2D digital illustration, never a 3D render",
+
+    "rendering": {
+      "linework": "Thick smooth black exterior contour lines with thinner interior lines and subtle organic variation",
+      "shading": "Detailed angular cel-shaded shadows combined with smooth gradients in naturally illuminated areas",
+      "highlights": "Selective sharp highlights, soft glow, and colored environmental reflections",
+      "surfaces": "Polished stylized materials without photorealistic textures",
+      "depth": "Sharp foreground, dimensional midground, softer atmospheric background",
+      "finish": "Premium animated comic-book illustration with exceptionally clean contours"
+    },
+
+    "avoid": [
+      "Photorealism",
+      "3D Pixar-style rendering",
+      "Plastic-looking characters",
+      "Flat vector clip art",
+      "Generic AI illustration",
+      "Realistic human anatomy",
+      "Watercolor",
+      "Unfinished sketching",
+      "Desaturated muddy colors"
+    ]
+  },
+
+  "main_character": {
+    "identity": "Distinctive cartoon humanoid mascot with a perfectly round black head, minimal off-white facial features, and a bright red hoodie.",
+
+    "head": {
+      "shape": "Large smooth spherical silhouette, perfectly round and oversized",
+      "primary_color": "#08070B",
+      "surface": "Nearly pure matte black with restrained reflected highlights",
+      "outline": "Heavy smooth black contour occasionally accented with violet or magenta rim lighting",
+      "proportions": "Significantly larger than a realistic human head",
+      "restrictions": "No hair, ears, nose, visible skin, or realistic facial anatomy"
+    },
+
+    "face": {
+      "eye_color": "#FFF9EB",
+      "eye_design": "Minimal off-white expressive cartoon eyes with thick curved upper eyelids",
+      "mouth": "Simple off-white curved smile, smirk, or scene-appropriate expression",
+      "default_expression": "Confident slightly mischievous half-lidded expression with a playful smirk",
+      "available_expressions": [
+        "Confident smirk",
+        "Triumphant grin",
+        "Surprised wide eyes",
+        "Determined focused look",
+        "Playful sideways glance",
+        "Shocked reaction"
+      ],
+      "rule": "Preserve the exact minimalist visual language of the reference mascot's eyes and mouth. Change expressions only to suit the scene."
+    },
+
+    "hoodie": {
+      "type": "Loose-fitting pullover cartoon streetwear hoodie",
+      "primary_color": "#F5222D",
+      "shadow_color": "#8F0C20",
+      "highlight_color": "#FF555B",
+      "hood": "Large dimensional hood behind the round black head",
+      "drawstrings": "Two clean white drawstrings",
+      "sleeves": "Oversized sleeves with angular stylized folds",
+      "shading": "Deep crimson cel-shaded shadows and vivid red highlights",
+      "outlines": "Thick black exterior contours and clean interior fold lines",
+      "critical_rule": "The hoodie must ALWAYS be RED, never blue. This is the only permanent modification to the reference character."
+    },
+
+    "body": {
+      "hands": "Simple solid-black cartoon hands with rounded expressive fingers",
+      "pants": "Near-black or dark charcoal cartoon pants",
+      "shoes": "Blue-and-white stylized athletic sneakers when visible",
+      "build": "Stylized animated humanoid body with exaggerated expressive proportions",
+      "posing": "Dramatic energetic poses with strong silhouettes and foreshortening"
+    },
+
+    "lighting": {
+      "face": "Remain almost entirely black with extremely subtle reflected light",
+      "rim": "Thin purple, magenta, blue, or red highlights around the silhouette",
+      "hoodie": "Dimensional red folds with deep crimson shadows",
+      "contrast": "The mascot must remain clearly separated from the background"
+    }
+  },
+
+  "cinematic_art_direction": {
+    "color_palette": {
+      "background_purple": "#261052",
+      "background_indigo": "#171039",
+      "deep_shadow": "#110D27",
+      "accent_violet": "#A06BFF",
+      "accent_cyan": "#00DFFF",
+      "warm_gold": "#FFAA43",
+      "highlight_yellow": "#FFE12B",
+      "hoodie_red": "#F5222D",
+      "outline_black": "#050505"
+    },
+
+    "lighting": {
+      "ambient": "Deep saturated purple and midnight-blue atmospheric lighting",
+      "key_light": "Scene-appropriate cinematic directional lighting",
+      "practical_lights": "Warm glowing windows, lamps, neon signs, or environmental light sources",
+      "rim_light": "Thin strong colored edge highlights",
+      "bloom": "Localized luminous glow around genuinely bright objects",
+      "contrast": "Deep shadows with vibrant selected highlights"
+    },
+
+    "background": {
+      "style": "Detailed illustrated cinematic environment",
+      "generation": "Create a location directly relevant to the video topic",
+      "depth": "Three-layer foreground, midground, and atmospheric background",
+      "focus": "Keep the main subject and action crisp while softening distant details",
+      "palette": "Prefer purple, indigo, violet, and warm golden lighting where appropriate",
+      "complexity": "Visually rich but never distractingly cluttered"
+    },
+
+    "effects": [
+      "Directional motion streaks when appropriate",
+      "Subtle afterimages or speed trails",
+      "Selective colored glow",
+      "Environmental particles",
+      "Dramatic perspective for illustrated objects and environments",
+      "Exaggerated foreground scale",
+      "Cinematic atmospheric depth",
+      "Sharp graphic action accents"
+    ],
+
+    "important_distinction": "Dramatic perspective is encouraged for characters, objects, and environments, but NEVER for typography. Text must remain flat and frontal."
+  },
+
+  "automatic_thumbnail_text": {
+    "mode": "AUTOMATIC",
+    "priority": "CRITICAL",
+
+    "instruction": "Analyze the supplied video topic and independently create the shortest, strongest, most visually compelling thumbnail text. The text should feel like the references rather than a generic YouTube title.",
+
+    "word_count": {
+      "ideal": "1-3 words",
+      "preferred_maximum": 4,
+      "absolute_maximum": 5,
+      "rule": "Use the fewest words possible. One or two words are often strongest."
+    },
+
+    "tone": [
+      "Simple",
+      "Bold",
+      "Confident",
+      "Playful",
+      "Dramatic",
+      "Curiosity-provoking",
+      "Emotionally expressive"
+    ],
+
+    "writing_rules": [
+      "Use simple everyday English.",
+      "Use ALL CAPS.",
+      "Favor short declarations and reactions.",
+      "Make text instantly understandable.",
+      "Avoid explaining the entire video.",
+      "Avoid repeating the exact video title unless effective.",
+      "Favor emotional impact over informational completeness.",
+      "Use occasional punctuation when it improves the hook.",
+      "Use only one primary text block.",
+      "Choose a phrase that complements the scene."
+    ],
+
+    "text_examples": [
+      {
+        "topic": "What if you could stop time?",
+        "thumbnail_text": "PAUSED."
+      },
+      {
+        "topic": "What if you had super speed?",
+        "thumbnail_text": "TOO SLOW."
+      },
+      {
+        "topic": "What if you could read minds?",
+        "thumbnail_text": "I KNOW."
+      },
+      {
+        "topic": "What if you became invisible?",
+        "thumbnail_text": "WHERE'D I GO?"
+      },
+      {
+        "topic": "What if you could fly?",
+        "thumbnail_text": "NO LIMITS."
+      },
+      {
+        "topic": "What if you could control gravity?",
+        "thumbnail_text": "GRAVITY? GONE."
+      },
+      {
+        "topic": "What if you never needed sleep?",
+        "thumbnail_text": "24/7."
+      }
+    ],
+
+    "selection_process": [
+      "Understand the central concept.",
+      "Identify the most exciting emotional implication.",
+      "Generate multiple short hooks internally.",
+      "Select the simplest and strongest phrase.",
+      "Choose the dominant word for yellow emphasis.",
+      "Determine whether a one-line or two-line horizontal arrangement is strongest.",
+      "Include only the final selected phrase."
+    ]
+  },
+
+  "typography_system": {
+    "priority": "EXTREMELY CRITICAL — REFERENCE MATCHING AND HORIZONTAL GEOMETRY",
+
+    "visual_reference": "Match the actual shapes, proportions, spacing, scale, coloring, outlines, and shadows of the lettering in the supplied reference thumbnails, especially TOO SLOW., PAUSED., and I ALREADY WON.",
+
+    "typography_identity": {
+      "style": "Massive custom illustrated cartoon block lettering",
+      "appearance": "Extremely heavy, chunky, broad, tightly packed uppercase letters with subtle organic character",
+      "font_category": "Ultra-heavy rounded grotesque display lettering",
+      "font_instruction": "Do not default to ordinary Impact or Anton. Reproduce the custom-looking exaggerated letterforms in the reference images.",
+      "character": "Bold, playful, powerful, exceptionally readable, almost sticker-like",
+      "rendering_method": "Custom graphic lettering visually integrated into the illustration while preserving perfectly natural typography geometry"
+    },
+
+    "letter_geometry": {
+      "weight": "Extremely heavy, equivalent to an exaggerated 950-1000 font weight",
+      "stroke_mass": "Exceptionally thick letter bodies while preserving legibility",
+      "width": "Broad chunky capitals rather than skinny condensed lettering",
+      "height": "Large block-like uppercase letterforms",
+      "corners": "Slightly rounded or softened squared corners",
+      "terminals": "Thick blunt terminals with subtle cartoon-like rounding",
+      "counters": "Small clean negative spaces inside letters such as A, O, P, B, and R",
+      "curves": "Strong smoothly rounded curves",
+      "proportions": "Natural consistent proportions without artificial stretching",
+      "baseline": "Perfectly straight",
+      "individual_letter_rotation": "Never allowed",
+      "avoid": [
+        "Thin letter strokes",
+        "Narrow Impact-like proportions",
+        "Irregular letter distortion",
+        "Inconsistent glyph widths caused by stretching",
+        "Bent or warped letters",
+        "Overly geometric corporate fonts",
+        "Excessive bubble lettering",
+        "Handwritten script"
+      ]
+    },
+
+    "letter_spacing": {
+      "tracking": "Very tight but natural",
+      "kerning": "Optically compressed so adjacent letters appear closely packed",
+      "word_spacing": "Compact",
+      "line_spacing": "Very tight",
+      "shape_goal": "Each word should form one powerful compact graphic silhouette",
+      "rule": "Do not stretch words to fill space. Adjust font size or layout instead."
+    },
+
+    "text_fill": {
+      "white": {
+        "hex": "#FFFFFF",
+        "use": "Supporting or setup words",
+        "surface": "Almost perfectly flat white"
+      },
+      "yellow": {
+        "hex": "#FFE12B",
+        "alternative": "#FFDE26",
+        "use": "Most important emotional or action word",
+        "surface": "Rich bright golden-yellow with minimal shading"
+      },
+      "color_limit": "Only white and golden yellow for primary lettering",
+      "avoid": [
+        "Metallic gradients",
+        "Glossy plastic",
+        "Heavy bevels",
+        "Rainbow coloring",
+        "Unnecessary gradients"
+      ]
+    },
+
+    "black_outline": {
+      "importance": "One of the most important characteristics",
+      "color": "#020202",
+      "style": "Extremely thick solid exterior stroke",
+      "relative_thickness": "Approximately 5-8% of capital letter height",
+      "edge": "Crisp, smooth, slightly rounded joins",
+      "consistency": "Uniform heavy exterior weight",
+      "word_shape": "Outlines of neighboring letters may nearly merge into a continuous dark silhouette",
+      "rule": "Letters should resemble bold physical cut-out stickers with massive black boundaries."
+    },
+
+    "shadow": {
+      "type": "Dense black offset cartoon shadow",
+      "color": "#000000",
+      "direction": "Downward and slightly right",
+      "offset": "Pronounced but controlled",
+      "hard_edge": "Mostly sharp",
+      "blur": "Minimal",
+      "opacity": "Very high",
+      "depth": "Raised sticker-like effect",
+      "avoid": "Large blurry gray shadows or generic glowing text"
+    },
+
+    "text_layering": {
+      "layer_1": "Solid bright white or golden-yellow fill",
+      "layer_2": "Massive continuous black exterior stroke",
+      "layer_3": "Thick black offset shadow",
+      "layer_4": "Optional subtle atmospheric separation",
+      "visual_goal": "Extremely bold lettering recognizable at tiny thumbnail sizes"
+    },
+
+    "horizontal_alignment": {
+      "priority": "NON-NEGOTIABLE",
+      "default_rotation_degrees": 0,
+      "minimum_rotation_degrees": -10,
+      "maximum_rotation_degrees": 10,
+      "preferred_rotation_degrees": 0,
+      "rule": "ALL thumbnail text must remain straight and horizontally oriented. Rotation beyond plus or minus 10 degrees is strictly forbidden.",
+      "line_orientation": "Every line must follow a straight baseline, without curvature or perspective convergence.",
+      "consistency": "When multiple lines are present, keep them parallel. Prefer the same rotation for the entire text block.",
+      "character_orientation": "All letters must remain upright relative to their shared text baseline.",
+      "exception": "No exceptions to the maximum 10-degree rotation."
+    },
+
+    "perspective_and_distortion": {
+      "perspective_transform": false,
+      "skewing": false,
+      "shearing": false,
+      "warping": false,
+      "curved_baselines": false,
+      "wavy_text": false,
+      "trapezoidal_text": false,
+      "individual_letter_rotation": false,
+      "horizontal_stretching": false,
+      "vertical_stretching": false,
+      "non_uniform_scaling": false,
+      "foreshortening": false,
+      "vanishing_point_effects": false,
+      "rule": "Typography must appear on a perfectly flat plane facing the viewer directly. Never bend, skew, warp, stretch, compress, or distort the text in any direction.",
+      "scaling": "Uniform proportional scaling of complete words or lines is permitted.",
+      "important": "If the text does not fit, reduce its size, choose a different horizontal line break, or reposition the text block. Never distort the letters to make them fit."
+    },
+
+    "text_size": {
+      "overall": "Enormous and deliberately attention-grabbing",
+      "single_word": "May occupy nearly an entire horizontal section of the image",
+      "two_line": "Each line can be uniformly scaled independently while maintaining its natural letter proportions",
+      "capital_height": "Typically 12-22% of image height",
+      "overall_text_block": "Approximately 25-45% of the composition depending on the scene",
+      "emphasis": "The yellow payoff word may be significantly larger than the white setup words",
+      "rule": "Increase text impact through font size and weight, never geometric distortion."
+    },
+
+    "layout": {
+      "default": "One or two extremely large stacked horizontal lines",
+      "preferred_positions": [
+        "Bottom-left",
+        "Upper-left",
+        "Left side",
+        "Lower third when scene permits"
+      ],
+      "alignment": "Mostly left-aligned with straight parallel horizontal baselines",
+      "line_gap": "Extremely small but without overlapping glyphs",
+      "rotation": {
+        "default": "0 degrees",
+        "maximum": "10 degrees clockwise or counterclockwise",
+        "preferred": "Perfectly horizontal",
+        "rule": "Use rotation only when it provides a meaningful compositional benefit."
+      },
+      "perspective": {
+        "enabled": false,
+        "rule": "Never apply perspective transformation to any text."
+      },
+      "letter_proportions": {
+        "horizontal_stretching": "Forbidden",
+        "vertical_stretching": "Forbidden",
+        "non_uniform_scaling": "Forbidden",
+        "warping": "Forbidden",
+        "individual_rotation": "Forbidden",
+        "allowed_scaling": "Uniform proportional scaling of complete words or lines"
+      },
+      "character_overlap": "Text may overlap background objects but never the mascot's face",
+      "integration": "Compose the illustration around the typography without altering typography geometry"
+    },
+
+    "white_yellow_hierarchy": {
+      "rule": "For two lines, place supporting words in white above the dominant emotional payoff word in yellow",
+      "single_word": "Often use yellow for strong one-word reactions",
+      "emphasis_word": "Choose the most emotionally significant word",
+      "size_relationship": "The payoff word may be larger, but only through uniform proportional scaling"
+    },
+
+    "reference_layout_examples": [
+      {
+        "text": "TOO SLOW.",
+        "line_1": {
+          "text": "TOO",
+          "color": "#FFFFFF",
+          "size": "very_large"
+        },
+        "line_2": {
+          "text": "SLOW.",
+          "color": "#FFE12B",
+          "size": "extremely_large"
+        },
+        "layout": "Two straight parallel horizontal lines, tightly stacked and left-aligned. Yellow word dominates through natural scale, not stretching."
+      },
+      {
+        "text": "PAUSED.",
+        "line_1": {
+          "text": "PAUSED.",
+          "color": "#FFE12B",
+          "size": "extremely_large"
+        },
+        "layout": "One giant perfectly horizontal yellow word with massive black outline and strong shadow."
+      },
+      {
+        "text": "I ALREADY WON.",
+        "line_1": {
+          "text": "I ALREADY",
+          "color": "#FFFFFF",
+          "size": "very_large"
+        },
+        "line_2": {
+          "text": "WON.",
+          "color": "#FFE12B",
+          "size": "extremely_large"
+        },
+        "layout": "Two straight horizontal lines with consistent upright letters, tight spacing, and oversized yellow emphasis."
+      }
+    ],
+
+    "critical_accuracy_rules": [
+      "Typography must ALWAYS remain horizontal.",
+      "Default to exactly 0 degrees of rotation.",
+      "Never exceed 10 degrees clockwise or counterclockwise.",
+      "Never apply perspective distortion to text.",
+      "Never stretch text horizontally or vertically.",
+      "Never skew, bend, curve, warp, or distort lettering.",
+      "Never rotate individual letters independently.",
+      "Maintain perfectly straight baselines.",
+      "Keep all text lines parallel.",
+      "Preserve natural consistent letter proportions.",
+      "Only scale complete words or lines proportionally.",
+      "Match the reference's dense heavy letter geometry.",
+      "Match its broad chunky uppercase proportions.",
+      "Match its slightly softened corners and thick terminals.",
+      "Match its tightly packed natural spacing.",
+      "Match its massive solid black outlines.",
+      "Match its strong black offset shadows.",
+      "Match its flat white and golden-yellow fills.",
+      "Match its enormous scale and compact stacked arrangement.",
+      "Do not use generic standard bold typography.",
+      "Do not use skinny condensed Impact-style lettering.",
+      "Ensure exact spelling and clean letter anatomy.",
+      "Prioritize professional natural lettering over exaggerated AI-generated text distortions."
+    ]
+  },
+
+  "automatic_scene_generation": {
+    "mode": "AUTOMATIC",
+
+    "instruction": "Transform the supplied topic into one instantly understandable, visually exciting cartoon scene starring the red-hoodie mascot.",
+
+    "process": [
+      "Identify the most dramatic or interesting implication of the topic.",
+      "Choose one central visual moment.",
+      "Determine the most expressive character pose.",
+      "Choose a facial expression matching the emotion.",
+      "Create a visually relevant environment.",
+      "Add only important supporting objects.",
+      "Select the strongest simple thumbnail hook.",
+      "Plan horizontal text placement before composing the scene.",
+      "Use cinematic perspective for characters and environment.",
+      "Keep typography flat, frontal, and undistorted.",
+      "Apply polished 2D shading, bold outlines, and rich lighting."
+    ],
+
+    "character_behavior": {
+      "rule": "The mascot should actively participate in the story whenever possible.",
+      "expression": "Choose the most compelling minimalist facial expression",
+      "pose": "Strong animated gesture, exaggerated perspective, and readable silhouette",
+      "energy": "Confident, lively, expressive, and visually engaging"
+    },
+
+    "storytelling": {
+      "clarity": "The central idea should be understood within one second",
+      "simplicity": "One major action with one or two supporting visual elements",
+      "emotion": "Curiosity, surprise, danger, excitement, victory, power, or humor",
+      "text_relationship": "The chosen phrase reinforces the visual story without merely describing everything visible"
+    }
+  },
+
+  "composition": {
+    "aspect_ratio": "16:9",
+    "camera": "Dynamic stylized cinematic camera perspective",
+    "framing": "Medium close-up, wide-angle action shot, or dramatic close-up depending on topic",
+    "character_scale": "Approximately 40-70% of the frame depending on composition",
+    "visual_hierarchy": [
+      "Expressive mascot and primary action",
+      "Massive horizontal illustrated thumbnail text",
+      "Important secondary visual element",
+      "Atmospheric background details"
+    ],
+    "balance": "Strong asymmetrical arrangement with character and typography balancing each other",
+    "foreground": "Crisp bold outlines and sharp details",
+    "midground": "Supporting objects and contextual detail",
+    "background": "Softened cinematic illustrated atmosphere",
+    "negative_space": "Reserve intentional clear areas for horizontal text",
+    "text_geometry": "Flat frontal text, straight baselines, natural letter proportions, and no perspective distortion",
+    "thumbnail_readability": "Every major element must remain identifiable at small mobile sizes"
+  },
+
+  "negative_prompt": [
+    "Blue hoodie",
+    "Inconsistent mascot design",
+    "Photorealistic face",
+    "Realistic human skin",
+    "Hair or ears on the mascot",
+    "3D CGI mascot",
+    "Plastic-looking materials",
+    "Flat vector graphics",
+    "Low-detail clip art",
+    "Thin linework",
+    "Muddy desaturated lighting",
+    "Weak composition",
+    "Overcrowded scenes",
+    "Generic AI-looking artwork",
+    "Small thumbnail text",
+    "Thin typography",
+    "Standard Impact lettering",
+    "Narrow condensed fonts",
+    "Airy letter spacing",
+    "Minimalist corporate typography",
+    "Thin text outlines",
+    "Blurry text",
+    "Overly glossy text",
+    "Metallic text gradients",
+    "Long explanatory sentences",
+    "More than five text words",
+    "Additional unnecessary captions",
+    "Rotated text beyond 10 degrees",
+    "Diagonal typography",
+    "Perspective-warped text",
+    "Trapezoidal lettering",
+    "Skewed words",
+    "Stretched letters",
+    "Horizontally compressed text",
+    "Vertically elongated text",
+    "Wavy text",
+    "Curved baselines",
+    "Individual tilted letters",
+    "Inconsistent letter proportions",
+    "3D extruded typography",
+    "Distorted text geometry",
+    "Watermarks"
+  ],
+
+  "final_directive": {
+    "instruction": "Create one exceptionally polished 16:9 YouTube thumbnail using the supplied topic and four reference images. Reproduce the reference illustration style as faithfully as possible, including thick cartoon contours, richly shaded characters, dramatic purple-blue cinematic lighting, warm glowing highlights, exaggerated perspective, and clean hand-illustrated appearance. Feature the same black spherical-headed mascot with minimalist off-white facial features, replacing only its original blue hoodie with a vibrant red hoodie and white drawstrings. Automatically generate an extremely short, emotionally compelling thumbnail hook, ideally 1-3 words. Render the hook in massive, custom-looking, ultra-heavy cartoon block lettering matching the reference typography, with chunky uppercase shapes, very tight natural spacing, massive solid black outlines, deep offset shadows, and flat white/yellow fills. All typography must remain perfectly horizontal by default, with a maximum allowable rotation of plus or minus 10 degrees. No perspective warping, stretching, skewing, curved baselines, or individually distorted letters. The text must look professionally typeset while retaining the distinctive illustrated lettering aesthetic. Compose the scene around the text instead of distorting the text to fit. Prioritize exact mascot consistency, cinematic visual storytelling, reference-matched text styling, and natural typography geometry.",
+
+    "typography_geometry_is_non_negotiable": "ALL thumbnail text must appear straight, horizontal, and naturally proportioned. Prefer 0-degree rotation. Maximum permitted deviation is plus or minus 10 degrees. Absolutely no perspective warping, stretching, skewing, curved baselines, trapezoidal transformations, or individually rotated letters. Achieve visual impact through font weight, scale, white/yellow emphasis, heavy black outlines, and shadows — NEVER geometric distortion.",
+
+    "internal_execution": [
+      "Analyze the supplied topic.",
+      "Choose a visually striking central concept.",
+      "Select the strongest minimal thumbnail text.",
+      "Determine white/yellow emphasis.",
+      "Choose a horizontal text arrangement.",
+      "Set text rotation to 0 degrees by default.",
+      "Maintain natural letter proportions.",
+      "Reserve sufficient space for the undistorted text.",
+      "Compose the scene around the typography.",
+      "Render the red-hoodie mascot consistently.",
+      "Apply reference-matched illustration and lighting.",
+      "Render massive custom block lettering without stretching or warping.",
+      "Verify all text baselines are straight and horizontal.",
+      "Verify rotation does not exceed 10 degrees.",
+      "Verify letters are naturally proportioned.",
+      "Verify the text is spelled correctly.",
+      "Verify hoodie color and character consistency.",
+      "Output only the final 16:9 image."
+    ]
+  }
+}

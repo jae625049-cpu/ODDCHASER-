@@ -1,0 +1,1032 @@
+{
+  "schema": "oddchaser-director-rules-v1",
+  "version": "1.2.0",
+  "mode": "deterministic-rules-based",
+  "disclaimer": "This is a deterministic rule-based visual planner, not a generative AI model. It generates a conservative first-pass shot plan; a human/creative director must review it.",
+  "defaults": {
+    "set": "city",
+    "palette": "afternoon",
+    "mark": "center",
+    "cast": "hero",
+    "role": "hero"
+  },
+  "environmentRules": [
+    {
+      "id": "doomsday-bunker",
+      "set": "cine_doomsdayBunker",
+      "mark": "corridor",
+      "keywords": [
+        "doomsday bunker",
+        "bunker",
+        "underground shelter",
+        "blast door",
+        "fallout shelter",
+        "survival shelter",
+        "ملجأ",
+        "ملجأ نووي",
+        "مخبأ",
+        "باب مصفح"
+      ]
+    },
+    {
+      "id": "family-home",
+      "set": "cine_familyHome",
+      "mark": "livingRoom",
+      "keywords": [
+        "family home",
+        "living room",
+        "family house",
+        "parents home",
+        "home interior",
+        "living room sofa",
+        "منزل العائلة",
+        "غرفة المعيشة",
+        "بيت",
+        "الصالون"
+      ]
+    },
+    {
+      "id": "celebration-hall",
+      "set": "cine_celebrationHall",
+      "mark": "stage",
+      "keywords": [
+        "event hall",
+        "celebration hall",
+        "wedding hall",
+        "banquet hall",
+        "party hall",
+        "ceremony",
+        "قاعة احتفالات",
+        "قاعة زفاف",
+        "حفل زفاف",
+        "قاعة مناسبات"
+      ]
+    },
+    {
+      "id": "language-classroom",
+      "set": "cine_classroom",
+      "mark": "center",
+      "keywords": [
+        "language classroom",
+        "classroom",
+        "school lesson",
+        "teacher",
+        "students",
+        "language lesson",
+        "فصل دراسي",
+        "مدرسة",
+        "طلاب",
+        "مدرس"
+      ]
+    },
+    {
+      "id": "restaurant-cafe",
+      "set": "cine_restaurant",
+      "mark": "center",
+      "keywords": [
+        "restaurant",
+        "cafe",
+        "coffee shop",
+        "dining room",
+        "مطعم",
+        "مقهى",
+        "كافيه"
+      ]
+    },
+    {
+      "id": "university-campus",
+      "set": "cine_universityCampus",
+      "mark": "quad",
+      "keywords": [
+        "university campus",
+        "campus courtyard",
+        "college campus",
+        "university quad",
+        "جامعة",
+        "حرم جامعي",
+        "كلية"
+      ]
+    },
+    {
+      "id": "operating-theatre",
+      "set": "cine_operatingTheatre",
+      "mark": "entry",
+      "keywords": [
+        "operating theatre",
+        "operating room",
+        "surgery room",
+        "surgeon",
+        "surgical operation",
+        "غرفة عمليات",
+        "عملية جراحية",
+        "جراح"
+      ]
+    },
+    {
+      "id": "outdoor-train-platform",
+      "set": "cine_outdoorTrainPlatform",
+      "mark": "platform",
+      "keywords": [
+        "outdoor train platform",
+        "railway platform",
+        "train platform",
+        "platform beside train",
+        "رصيف قطار",
+        "محطة قطار خارجية"
+      ]
+    },
+    {
+      "id": "space",
+      "set": "spaceStation",
+      "mark": "corridor",
+      "keywords": [
+        "space station",
+        "spaceship",
+        "spacecraft",
+        "astronaut",
+        "orbit",
+        "orbital",
+        "zero gravity",
+        "galaxy",
+        "الفضاء",
+        "رائد فضاء",
+        "مركبة فضائية"
+      ]
+    },
+    {
+      "id": "moon",
+      "set": "moonBase",
+      "mark": "habitat",
+      "keywords": [
+        "moon",
+        "lunar",
+        "moonbase",
+        "crater",
+        "القمر",
+        "سطح القمر"
+      ]
+    },
+    {
+      "id": "underwater",
+      "set": "underwater",
+      "mark": "seabed",
+      "keywords": [
+        "underwater",
+        "ocean floor",
+        "coral reef",
+        "diving",
+        "submarine",
+        "deep sea",
+        "تحت الماء",
+        "الشعاب المرجانية",
+        "قاع البحر"
+      ]
+    },
+    {
+      "id": "arctic",
+      "set": "arctic",
+      "mark": "camp",
+      "keywords": [
+        "arctic",
+        "antarctic",
+        "snowstorm",
+        "iceberg",
+        "frozen",
+        "glacier",
+        "polar",
+        "القطب",
+        "ثلج",
+        "جليد",
+        "متجمد"
+      ]
+    },
+    {
+      "id": "hospital",
+      "set": "hospitalCorridor",
+      "mark": "corridor",
+      "keywords": [
+        "hospital",
+        "doctor",
+        "nurse",
+        "patient",
+        "surgery",
+        "ambulance",
+        "emergency room",
+        "مستشفى",
+        "طبيب",
+        "ممرضة",
+        "مريض",
+        "إسعاف"
+      ]
+    },
+    {
+      "id": "police",
+      "set": "policeStation",
+      "mark": "desk",
+      "keywords": [
+        "police",
+        "detective",
+        "investigation",
+        "interrogation",
+        "evidence room",
+        "شرطة",
+        "محقق",
+        "تحقيق"
+      ]
+    },
+    {
+      "id": "fire",
+      "set": "fireStation",
+      "mark": "bay",
+      "keywords": [
+        "firefighter",
+        "fire station",
+        "fire engine",
+        "rescue team",
+        "إطفاء",
+        "مطافئ",
+        "حريق"
+      ]
+    },
+    {
+      "id": "court",
+      "set": "courtroom",
+      "mark": "well",
+      "keywords": [
+        "courtroom",
+        "judge",
+        "trial",
+        "lawsuit",
+        "jury",
+        "court",
+        "محكمة",
+        "قاضي",
+        "محاكمة"
+      ]
+    },
+    {
+      "id": "prison",
+      "set": "prison",
+      "mark": "corridor",
+      "keywords": [
+        "prison",
+        "jail",
+        "cell block",
+        "inmate",
+        "السجن",
+        "زنزانة",
+        "سجين"
+      ]
+    },
+    {
+      "id": "school",
+      "set": "classroom",
+      "mark": "center",
+      "keywords": [
+        "school",
+        "classroom",
+        "teacher",
+        "student",
+        "exam",
+        "homework",
+        "مدرسة",
+        "فصل",
+        "معلم",
+        "طالب",
+        "امتحان"
+      ]
+    },
+    {
+      "id": "campus",
+      "set": "schoolCampus",
+      "mark": "quad",
+      "keywords": [
+        "campus",
+        "school yard",
+        "university campus",
+        "school building",
+        "الحرم الجامعي",
+        "فناء المدرسة"
+      ]
+    },
+    {
+      "id": "library",
+      "set": "library",
+      "mark": "reading",
+      "keywords": [
+        "library",
+        "bookshelf",
+        "reading room",
+        "مكتبة",
+        "كتب"
+      ]
+    },
+    {
+      "id": "train",
+      "set": "trainStation",
+      "mark": "platform",
+      "keywords": [
+        "train",
+        "railway",
+        "subway",
+        "metro",
+        "platform",
+        "station",
+        "قطار",
+        "محطة قطار",
+        "مترو"
+      ]
+    },
+    {
+      "id": "airport",
+      "set": "airportTerminal",
+      "mark": "concourse",
+      "keywords": [
+        "airport",
+        "flight",
+        "boarding gate",
+        "terminal",
+        "airplane",
+        "مطار",
+        "رحلة طيران",
+        "طائرة"
+      ]
+    },
+    {
+      "id": "private-flight",
+      "set": "privateJet",
+      "mark": "aisle",
+      "keywords": [
+        "private jet",
+        "business jet",
+        "first class cabin",
+        "طائرة خاصة"
+      ]
+    },
+    {
+      "id": "bank",
+      "set": "bank",
+      "mark": "lobby",
+      "keywords": [
+        "bank",
+        "bank account",
+        "money transfer",
+        "cash machine",
+        "vault",
+        "بنك",
+        "حساب بنكي",
+        "أموال",
+        "خزنة"
+      ]
+    },
+    {
+      "id": "shopping",
+      "set": "shoppingMall",
+      "mark": "atrium",
+      "keywords": [
+        "shopping mall",
+        "mall",
+        "department store",
+        "retail store",
+        "مول",
+        "مركز تسوق"
+      ]
+    },
+    {
+      "id": "supermarket",
+      "set": "supermarket",
+      "mark": "aisle",
+      "keywords": [
+        "supermarket",
+        "grocery store",
+        "checkout",
+        "groceries",
+        "سوبر ماركت",
+        "بقالة",
+        "تسوق"
+      ]
+    },
+    {
+      "id": "kitchen",
+      "set": "restaurantKitchen",
+      "mark": "prep",
+      "keywords": [
+        "restaurant kitchen",
+        "chef",
+        "cooking",
+        "kitchen",
+        "recipe",
+        "طبخ",
+        "مطبخ",
+        "شيف"
+      ]
+    },
+    {
+      "id": "restaurant",
+      "set": "neighborhoodRestaurant",
+      "mark": "owner",
+      "keywords": [
+        "restaurant",
+        "diner",
+        "cafe",
+        "waiter",
+        "meal",
+        "مطعم",
+        "مقهى",
+        "وجبة",
+        "نادل"
+      ]
+    },
+    {
+      "id": "hotel",
+      "set": "hotel",
+      "mark": "lobby",
+      "keywords": [
+        "hotel",
+        "motel",
+        "resort lobby",
+        "reception desk",
+        "فندق",
+        "استقبال الفندق"
+      ]
+    },
+    {
+      "id": "resort",
+      "set": "resort",
+      "mark": "pool",
+      "keywords": [
+        "resort",
+        "vacation",
+        "holiday",
+        "swimming pool",
+        "عطلة",
+        "منتجع",
+        "حمام سباحة"
+      ]
+    },
+    {
+      "id": "factory",
+      "set": "factory",
+      "mark": "aisle",
+      "keywords": [
+        "factory",
+        "manufacturing",
+        "production line",
+        "industrial",
+        "مصنع",
+        "خط إنتاج",
+        "صناعة"
+      ]
+    },
+    {
+      "id": "warehouse",
+      "set": "warehouse",
+      "mark": "aisle",
+      "keywords": [
+        "warehouse",
+        "logistics",
+        "storage facility",
+        "loading dock",
+        "مخزن",
+        "مستودع",
+        "شحن"
+      ]
+    },
+    {
+      "id": "office",
+      "set": "officeTower",
+      "mark": "lobby",
+      "keywords": [
+        "office",
+        "company",
+        "workplace",
+        "corporate",
+        "meeting room",
+        "مكتب",
+        "شركة",
+        "اجتماع"
+      ]
+    },
+    {
+      "id": "museum",
+      "set": "museum",
+      "mark": "gallery",
+      "keywords": [
+        "museum",
+        "exhibition",
+        "artifact",
+        "gallery",
+        "متحف",
+        "معرض",
+        "قطعة أثرية"
+      ]
+    },
+    {
+      "id": "history",
+      "set": "ancientCity",
+      "mark": "market",
+      "keywords": [
+        "ancient city",
+        "ancient egypt",
+        "roman empire",
+        "medieval city",
+        "ancient civilization",
+        "مدينة قديمة",
+        "مصر القديمة",
+        "الحضارة"
+      ]
+    },
+    {
+      "id": "historical-hall",
+      "set": "historicalInterior",
+      "mark": "hall",
+      "keywords": [
+        "castle hall",
+        "medieval hall",
+        "palace hall",
+        "historic interior",
+        "قلعة",
+        "قصر تاريخي",
+        "قاعة تاريخية"
+      ]
+    },
+    {
+      "id": "fantasy",
+      "set": "fantasyWorld",
+      "mark": "portal",
+      "keywords": [
+        "magic",
+        "fantasy",
+        "dragon",
+        "portal",
+        "enchanted",
+        "wizard",
+        "سحر",
+        "عالم خيالي",
+        "تنين",
+        "بوابة سحرية"
+      ]
+    },
+    {
+      "id": "post-apocalyptic",
+      "set": "postApocalypticCity",
+      "mark": "street",
+      "keywords": [
+        "post-apocalyptic",
+        "apocalypse",
+        "ruined city",
+        "abandoned city",
+        "wasteland",
+        "نهاية العالم",
+        "مدينة مدمرة",
+        "خراب"
+      ]
+    },
+    {
+      "id": "zoo",
+      "set": "zoo",
+      "mark": "viewing",
+      "keywords": [
+        "zoo",
+        "wildlife park",
+        "animal habitat",
+        "حديقة الحيوان",
+        "حيوانات برية"
+      ]
+    },
+    {
+      "id": "theme-park",
+      "set": "themePark",
+      "mark": "plaza",
+      "keywords": [
+        "theme park",
+        "amusement park",
+        "roller coaster",
+        "carnival",
+        "ملاهي",
+        "مدينة ملاهي"
+      ]
+    },
+    {
+      "id": "concert",
+      "set": "concertArena",
+      "mark": "floor",
+      "keywords": [
+        "concert",
+        "live music",
+        "arena show",
+        "performance stage",
+        "حفل موسيقي",
+        "حفلة",
+        "مسرح"
+      ]
+    },
+    {
+      "id": "stadium",
+      "set": "stadium",
+      "mark": "center",
+      "keywords": [
+        "stadium",
+        "football match",
+        "sports crowd",
+        "tournament",
+        "ملعب",
+        "مباراة",
+        "جمهور"
+      ]
+    },
+    {
+      "id": "beach",
+      "set": "beach",
+      "mark": "sand",
+      "keywords": [
+        "beach",
+        "shoreline",
+        "coast",
+        "ocean",
+        "شاطئ",
+        "ساحل",
+        "بحر"
+      ]
+    },
+    {
+      "id": "desert",
+      "set": "desert",
+      "mark": "oasis",
+      "keywords": [
+        "desert",
+        "sand dune",
+        "sahara",
+        "cactus",
+        "صحراء",
+        "كثبان",
+        "واحة"
+      ]
+    },
+    {
+      "id": "mountains",
+      "set": "mountains",
+      "mark": "trail",
+      "keywords": [
+        "mountain",
+        "mountaineering",
+        "summit",
+        "cliff",
+        "جبل",
+        "جبال",
+        "قمة"
+      ]
+    },
+    {
+      "id": "forest",
+      "set": "forest",
+      "mark": "clearing",
+      "keywords": [
+        "forest",
+        "woods",
+        "jungle",
+        "wilderness",
+        "غابة",
+        "أدغال",
+        "برية"
+      ]
+    },
+    {
+      "id": "farm",
+      "set": "farm",
+      "mark": "field",
+      "keywords": [
+        "farm",
+        "farmer",
+        "barn",
+        "crops",
+        "مزرعة",
+        "مزارع",
+        "محاصيل"
+      ]
+    },
+    {
+      "id": "park",
+      "set": "park",
+      "mark": "center",
+      "keywords": [
+        "park",
+        "fountain",
+        "picnic",
+        "حديقة",
+        "نافورة",
+        "نزهة"
+      ]
+    },
+    {
+      "id": "home",
+      "set": "home",
+      "mark": "center",
+      "keywords": [
+        "home",
+        "house",
+        "family",
+        "living room",
+        "kitchen table",
+        "منزل",
+        "بيت",
+        "عائلة"
+      ]
+    },
+    {
+      "id": "bedroom",
+      "set": "bedroom",
+      "mark": "center",
+      "keywords": [
+        "bedroom",
+        "sleeping",
+        "bed",
+        "wake up",
+        "غرفة نوم",
+        "نوم",
+        "سرير"
+      ]
+    },
+    {
+      "id": "residential",
+      "set": "suburb",
+      "mark": "sidewalk",
+      "keywords": [
+        "neighborhood",
+        "suburb",
+        "street outside",
+        "حي سكني",
+        "شارع سكني"
+      ]
+    },
+    {
+      "id": "apartment-night",
+      "set": "apartmentNight",
+      "mark": "center",
+      "keywords": [
+        "apartment",
+        "my room",
+        "small flat",
+        "studio flat",
+        "couch",
+        "sofa",
+        "rent",
+        "شقة"
+      ]
+    },
+    {
+      "id": "penthouse",
+      "set": "penthouse",
+      "mark": "lounge",
+      "keywords": [
+        "penthouse",
+        "skyline",
+        "luxury suite",
+        "mansion",
+        "بنتهاوس"
+      ]
+    },
+    {
+      "id": "showroom",
+      "set": "showroom",
+      "mark": "car",
+      "keywords": [
+        "showroom",
+        "dealership",
+        "supercar",
+        "luxury car",
+        "sports car",
+        "معرض سيارات"
+      ]
+    },
+    {
+      "id": "hospital-exterior",
+      "set": "hospitalExterior",
+      "mark": "entrance",
+      "keywords": [
+        "hospital entrance",
+        "outside the hospital",
+        "ambulance bay",
+        "drove to the hospital"
+      ]
+    },
+    {
+      "id": "cafeteria",
+      "set": "cafeteria",
+      "mark": "center",
+      "keywords": [
+        "cafeteria",
+        "canteen",
+        "lunch room",
+        "lunchroom"
+      ]
+    },
+    {
+      "id": "city-street",
+      "set": "city",
+      "mark": "sidewalk",
+      "keywords": [
+        "downtown",
+        "street",
+        "traffic",
+        "skyscraper",
+        "crosswalk",
+        "city",
+        "المدينة"
+      ]
+    },
+    {
+      "id": "apartment-block",
+      "set": "apartments",
+      "mark": "sidewalk",
+      "keywords": [
+        "apartment building",
+        "apartment block",
+        "tenement",
+        "building complex"
+      ]
+    },
+    {
+      "id": "rooftop",
+      "set": "rooftop",
+      "mark": "center",
+      "keywords": [
+        "rooftop",
+        "on the roof",
+        "roof of",
+        "سطح"
+      ]
+    },
+    {
+      "id": "void",
+      "set": "void",
+      "mark": "center",
+      "keywords": [
+        "the void",
+        "nothingness",
+        "limbo",
+        "dreamscape",
+        "blank space"
+      ]
+    },
+    {
+      "id": "laboratory",
+      "set": "laboratory",
+      "mark": "center",
+      "keywords": [
+        "laboratory",
+        "lab",
+        "experiment",
+        "test tube",
+        "lab coat",
+        "مختبر"
+      ]
+    },
+    {
+      "id": "subway",
+      "set": "subwayStation",
+      "mark": "center",
+      "keywords": [
+        "subway",
+        "metro station",
+        "underground station",
+        "مترو"
+      ]
+    },
+    {
+      "id": "spaceship",
+      "set": "spaceship",
+      "mark": "corridor",
+      "keywords": [
+        "spaceship",
+        "starship",
+        "airlock",
+        "cockpit",
+        "warp",
+        "سفينة فضاء"
+      ]
+    },
+    {
+      "id": "jet-generic",
+      "set": "privateJet",
+      "mark": "aisle",
+      "keywords": [
+        "jet",
+        "plane",
+        "flight",
+        "flew",
+        "airplane",
+        "cabin",
+        "altitude",
+        "طائرة"
+      ]
+    }
+  ],
+  "shotRules": {
+    "establishingOnLocationChange": true,
+    "closeUpKeywords": [
+      "shock",
+      "surprised",
+      "fear",
+      "cry",
+      "realized",
+      "secret",
+      "shocked",
+      "خاف",
+      "صدمة",
+      "اكتشف",
+      "سر",
+      "فجأة"
+    ],
+    "insertKeywords": [
+      "phone",
+      "message",
+      "letter",
+      "screen",
+      "account",
+      "balance",
+      "money",
+      "button",
+      "key",
+      "رقم",
+      "رسالة",
+      "هاتف",
+      "شاشة",
+      "حساب",
+      "مفتاح"
+    ],
+    "wideKeywords": [
+      "crowd",
+      "everyone",
+      "city",
+      "army",
+      "stadium",
+      "thousands",
+      "جمهور",
+      "الناس",
+      "مدينة",
+      "الجميع"
+    ],
+    "defaultShot": "medium"
+  },
+  "moodRules": {
+    "action": [
+      "run",
+      "chase",
+      "fight",
+      "escape",
+      "explosion",
+      "attack",
+      "يهرب",
+      "يجري",
+      "انفجار",
+      "مطاردة"
+    ],
+    "tension": [
+      "danger",
+      "fear",
+      "secret",
+      "threat",
+      "risk",
+      "dark",
+      "خطر",
+      "خوف",
+      "تهديد",
+      "سر"
+    ],
+    "sad": [
+      "sad",
+      "alone",
+      "lost",
+      "death",
+      "regret",
+      "حزين",
+      "وحده",
+      "فقد",
+      "ندم"
+    ],
+    "wonder": [
+      "incredible",
+      "impossible",
+      "universe",
+      "future",
+      "imagine",
+      "amazing",
+      "مذهل",
+      "مستحيل",
+      "المستقبل",
+      "تخيل"
+    ],
+    "curious": [
+      "what if",
+      "why",
+      "how",
+      "discover",
+      "question",
+      "ماذا لو",
+      "لماذا",
+      "كيف",
+      "اكتشف"
+    ]
+  }
+}

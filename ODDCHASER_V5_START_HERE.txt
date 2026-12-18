@@ -1,0 +1,11 @@
+ODDCHASER UNIVERSAL ENGINE V5.0
+
+1. Extract this ZIP.
+2. Install the locked dependencies: npm ci
+3. Run: npm test
+4. Run: npm run typecheck
+5. Run: npm run qc:room-aware
+6. Open the Remotion Studio: npm run studio
+7. Before production, run the full Episode 001 browser audit and render on the target cloud runner.
+
+Important: V5.0 includes the room-aware story-planning and indoor-shell changes, but the included engineering report clearly lists the V4.2 seated-foot and visual-render checks that still require full dependency installation and visual verification. Do not treat a passing unit test as final video approval.

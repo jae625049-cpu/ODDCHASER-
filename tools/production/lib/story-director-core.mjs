@@ -1,0 +1,355 @@
+// ODDCHASER Story Director v2 — deterministic, zero-cost script/SRT → shot-plan engine (pure functions, no I/O).
+//
+// What it IS: a weighted-lexicon + dynamic-programming planner with entity tracking, emotion curves, coverage
+// grammar and registry-checked output. What it is NOT: language understanding. It cannot resolve irony, metaphor,
+// negation ("she did NOT run") or implied locations. Every uncertain decision is written to the report with the
+// evidence used so a human reviewer can overrule it. It never calls a network service.
+//
+// All IDs it emits (set, mark, pose, face, cast, prop, sfx, grade, particles) are checked against the RUNTIME
+// registry snapshot (src/episode/director-registry.ts), never against documentation.
+
+const TOKEN_RE = /[\p{L}\p{N}]+(?:'[\p{L}\p{N}]+)?/gu;
+export const tokenise = text => (text.normalize('NFKC').toLowerCase().replace(/[’]/g, "'").match(TOKEN_RE) || []);
+const norm = s => s.normalize('NFKC').toLocaleLowerCase().replace(/[’‘]/g, "'");
+const hashStr = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const pick = (arr, seed) => arr[Math.abs(seed) % arr.length];
+const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Word-boundary match for Latin keywords, substring match for other scripts. Returns hit count. */
+export function countHits(text, keyword) {
+  const t = norm(text), k = norm(keyword);
+  if (/^[a-z0-9' $€£%-]+$/.test(k)) {
+    if (/^[$€£%]$/.test(k)) return t.split(k).length - 1;
+    const re = new RegExp(`(?<![a-z0-9'])${escapeRe(k)}(?:s|es|ed|ing)?(?![a-z0-9'])`, 'g');
+    return (t.match(re) || []).length;
+  }
+  return t.split(k).length - 1;
+}
+const scoreKeywords = (text, keywords) => keywords.reduce((s, k) => { const n = countHits(text, k); return s + (n ? (1 + 0.5 * (k.trim().split(/\s+/).length - 1)) * Math.min(n, 2) : 0); }, 0);
+const matchedKeywords = (text, keywords) => keywords.filter(k => countHits(text, k) > 0);
+
+// ------------------------------------------------------------------------------------------------ SRT → beats
+const timeRe = /^(\d{2}):(\d{2}):(\d{2})[,.](\d{3})\s*-->\s*(\d{2}):(\d{2}):(\d{2})[,.](\d{3})/;
+const T = (h, m, s, ms) => Number(h) * 3600 + Number(m) * 60 + Number(s) + Number(ms) / 1000;
+const decode = s => s.replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'");
+export function parseSrt(raw) {
+  const rows = []; let prev = -1;
+  for (const block of raw.replace(/^﻿/, '').replace(/\r/g, '').split(/\n\s*\n/)) {
+    const lines = block.trim().split('\n');
+    const ti = lines.findIndex(l => timeRe.test(l.trim()));
+    if (ti < 0) continue;
+    const m = timeRe.exec(lines[ti].trim());
+    const start = T(m[1], m[2], m[3], m[4]), end = T(m[5], m[6], m[7], m[8]);
+    const text = decode(lines.slice(ti + 1).join(' ').replace(/<[^>]*>/g, '').replace(/\{\\an\d+\}/g, '').replace(/\s+/g, ' ').trim());
+    if (start < prev || end <= start) throw new Error(`SRT timestamps invalid or out of order near cue ${rows.length + 1}`);
+    if (text) rows.push({ start, end, text });
+    prev = start;
+  }
+  if (!rows.length) throw new Error('No readable subtitle cues were found.');
+  return rows;
+}
+
+/** Group cues into beats. Sentence-aware; never reorders or rewrites words. */
+export function groupBeats(cues) {
+  const out = []; let g = [];
+  const flush = () => { if (g.length) out.push(g); g = []; };
+  for (const c of cues) {
+    if (!g.length) { g.push(c); continue; }
+    const first = g[0], last = g[g.length - 1];
+    const span = c.end - first.start, gap = c.start - last.end;
+    const sentenceEnd = /[.!?؟…]["'”’)]?$/.test(last.text);
+    if (gap > 0.72 || span > 5.2 || (sentenceEnd && span >= 2.2)) flush();
+    g.push(c);
+    if (c.end - g[0].start >= 4.5) flush();
+  }
+  flush();
+  return out.map((group, index) => ({ index, start: group[0].start, end: group[group.length - 1].end, text: group.map(c => c.text).join(' ').replace(/\s+/g, ' ').trim() }));
+}
+
+// ------------------------------------------------------------------------------------------------ scene planning
+/**
+ * Viterbi segmentation of beats into scenes. emission = weighted keyword evidence (this beat + 50% of the previous
+ * beat, so a location stays "in context" for a sentence after it was named); switching sets costs `switchPenalty`.
+ * This removes the V4 behaviour of changing set for every beat that contains a different keyword.
+ */
+export function planScenes(beats, rules, registry, opts = {}) {
+  const switchPenalty = opts.switchPenalty ?? 0.6;
+  const rulesBySet = new Map();
+  for (const r of rules.environmentRules) {
+    if (!registry.sets[r.set]) continue; // only runtime-registered sets are eligible
+    if (!rulesBySet.has(r.set)) rulesBySet.set(r.set, []);
+    rulesBySet.get(r.set).push(...r.keywords);
+  }
+  const fallbackSet = registry.sets[rules.defaults.set] ? rules.defaults.set : [...rulesBySet.keys()][0];
+  const sets = [...new Set([fallbackSet, ...rulesBySet.keys()])];
+  const evidence = beats.map((b, i) => sets.map(s => {
+    const kws = rulesBySet.get(s) || [];
+    const own = scoreKeywords(b.text, kws);
+    const ctx = i > 0 ? scoreKeywords(beats[i - 1].text, kws) * 0.3 : 0;
+    return { own, ctx, score: own + ctx + (s === fallbackSet ? 0.15 : 0), hits: matchedKeywords(b.text, kws) };
+  }));
+  const N = beats.length, S = sets.length;
+  const best = Array.from({ length: N }, () => new Array(S).fill(-Infinity));
+  const back = Array.from({ length: N }, () => new Array(S).fill(0));
+  for (let s = 0; s < S; s++) best[0][s] = evidence[0][s].score;
+  for (let i = 1; i < N; i++) for (let s = 0; s < S; s++) {
+    let bp = 0, bv = -Infinity;
+    for (let p = 0; p < S; p++) { const v = best[i - 1][p] - (p === s ? 0 : switchPenalty); if (v > bv + 1e-9) { bv = v; bp = p; } }
+    best[i][s] = bv + evidence[i][s].score; back[i][s] = bp;
+  }
+  let cur = best[N - 1].reduce((bi, v, i, a) => (v > a[bi] + 1e-9 ? i : bi), 0);
+  const path = new Array(N);
+  for (let i = N - 1; i >= 0; i--) { path[i] = cur; cur = back[i][cur]; }
+  return beats.map((b, i) => {
+    const e = evidence[i][path[i]];
+    const own = e.own + e.ctx;
+    return { set: sets[path[i]], evidence: e.hits, confidence: own >= 2 ? 'high' : own > 0 ? 'medium' : 'inherited' };
+  });
+}
+
+// ------------------------------------------------------------------------------------------------ analysis helpers
+function numberOf(token, words) {
+  if (/^\d+(?:[.,]\d+)*$/.test(token)) return Number(token.replace(/,/g, ''));
+  return words[token];
+}
+/** Quantity extraction: "$12", "twelve dollars", "one billion dollars", "43 minutes", "20 percent". */
+export function extractQuantity(text, lex) {
+  const t = norm(text);
+  const money = /([$€£])\s?(\d[\d,.]*)\s?(thousand|million|billion|k|m|b)?/.exec(t);
+  if (money) {
+    const mult = { thousand: 'K', k: 'K', million: 'M', m: 'M', billion: 'B', b: 'B' }[money[3]] || '';
+    return { kind: 'money', value: `${money[1]}${money[2]}${mult}`, label: 'AMOUNT' };
+  }
+  const toks = tokenise(text);
+  const scale = { thousand: 'K', million: 'M', billion: 'B' };
+  for (let i = 0; i < toks.length; i++) {
+    const n = numberOf(toks[i], lex.numberWords);
+    if (n === undefined) continue;
+    let value = n, j = i + 1, suffix = '';
+    if (scale[toks[j]]) { suffix = scale[toks[j]]; j++; }
+    const unit = toks[j];
+    if (lex.units.money.includes(unit) || (suffix && toks.slice(j, j + 2).some(u => lex.units.money.includes(u)))) return { kind: 'money', value: `$${value}${suffix}`, label: 'AMOUNT' };
+    if (lex.units.time.includes(unit)) return { kind: 'time', value: `${value} ${unit.replace(/s$/, '')}${value === 1 ? '' : 's'}`.toUpperCase(), label: 'TIME' };
+    if (unit === 'percent') return { kind: 'ratio', value: `${value}%`, label: 'RATE' };
+  }
+  return undefined;
+}
+
+function chooseMood(text, lex, previous) {
+  let best, bestScore = 0, second = 0;
+  for (const [mood, def] of Object.entries(lex.moods)) {
+    if (!def.words.length) continue;
+    const s = scoreKeywords(text, def.words) + (/[!]/.test(text) && (mood === 'shock' || mood === 'anger') ? 0.6 : 0) + (/\?/.test(text) && mood === 'confusion' ? 0.6 : 0);
+    if (s > bestScore) { second = bestScore; bestScore = s; best = mood; } else if (s > second) second = s;
+  }
+  if (best && bestScore >= 1) return { mood: best, intensity: bestScore >= 3 ? 3 : bestScore >= 2 ? 2 : 1, evidence: matchedKeywords(text, lex.moods[best].words), margin: bestScore - second };
+  // no evidence: relax toward calm but keep a little of the previous mood so emotion does not flicker
+  if (previous && previous.mood !== 'calm' && previous.intensity > 1) return { mood: previous.mood, intensity: previous.intensity - 1, evidence: [], margin: 0, inherited: true };
+  return { mood: 'calm', intensity: 1, evidence: [], margin: 0 };
+}
+
+function emotionalWord(text, def) {
+  const toks = tokenise(text);
+  const kws = (def?.words || []).flatMap(k => tokenise(k).length === 1 ? [tokenise(k)[0]] : [tokenise(k)[0]]);
+  const idx = toks.findIndex(t => kws.includes(t));
+  return idx >= 0 ? { toks, idx } : { toks, idx: -1 };
+}
+/** "@word" or "@word#n" cue for token index `i` (n counts earlier identical tokens, matching src/episode/cue.ts). */
+function cueFor(toks, i) {
+  const w = toks[i]; let n = 0;
+  for (let k = 0; k <= i; k++) if (toks[k] === w) n++;
+  return n > 1 ? `@${w}#${n}` : `@${w}`;
+}
+
+// ------------------------------------------------------------------------------------------------ main
+export function directStory({ cues, registry, library, presets, rules, lexicon, options = {} }) {
+  const beats = groupBeats(cues);
+  const scenes = planScenes(beats, rules, registry, options);
+  const presetOf = new Map(presets.environments.map(e => [e.id, e]));
+  const envOf = new Map(library.environments.map(e => [e.id, e]));
+  const castOK = id => registry.cast.includes(id);
+  const poseOK = id => registry.poses.includes(id);
+  const faceOK = id => registry.faces.includes(id);
+  const propOK = id => registry.props.includes(id);
+  const sfxOK = id => registry.sfx.includes(id);
+
+  const shots = [], notes = [];
+  const lastMention = {}; // cast id → beat index
+  let prevMood, prevSize, prevMove, prevPose, sceneStartIdx = 0, sinceXclose = 99, sinceStat = 99, sinceSfx = 99, seated = null;
+  const sizeCounts = {};
+
+  beats.forEach((beat, i) => {
+    const plan = scenes[i];
+    const setId = plan.set, set = registry.sets[setId];
+    const changed = i === 0 || scenes[i - 1].set !== setId;
+    if (changed) { sceneStartIdx = i; seated = null; prevSize = undefined; }
+    const inSceneIdx = i - sceneStartIdx;
+    let sceneLen = 1; while (i - inSceneIdx + sceneLen < beats.length && scenes[i - inSceneIdx + sceneLen].set === setId) sceneLen++;
+    const text = beat.text, dur = Math.max(0.5, beat.end - beat.start);
+    const seed = hashStr(`${setId}|${i}|${text}`);
+    const mood = chooseMood(text, lexicon, prevMood); prevMood = mood;
+    const moodDef = lexicon.moods[mood.mood];
+
+    // ---- characters present: hero + recently mentioned supporting cast (max 2), staged at distinct marks
+    for (const [castId, words] of Object.entries(lexicon.characters)) if (castOK(castId) && scoreKeywords(text, words) > 0) lastMention[castId] = i;
+    const present = Object.entries(lastMention).filter(([, at]) => i - at <= 3 && at >= sceneStartIdx).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2).map(([id]) => id);
+    const preset = presetOf.get(setId);
+    const markNames = Object.keys(set.marks);
+    const heroMark = preset?.defaultMark && set.marks[preset.defaultMark] ? preset.defaultMark : markNames[0];
+    const hp = set.marks[heroMark];
+    const spare = markNames.filter(m => m !== heroMark).map(m => ({ m, d: Math.hypot(set.marks[m][0] - hp[0], set.marks[m][2] - hp[2]) })).sort((a, b) => Math.abs(a.d - 2.4) - Math.abs(b.d - 2.4) || a.m.localeCompare(b.m));
+    const actors = [];
+    const hero = { id: 'hero', pos: heroMark };
+
+    // seated staging only where the runtime set really has seating furniture, and only when the script says so
+    const seatFurn = Object.entries(set.furniture || {}).find(([, f]) => ['sofa', 'chair', 'aircraft-seat'].includes(f.kind) && f.exit);
+    const sitWords = scoreKeywords(text, ['sat', 'sitting', 'seated', 'sofa', 'couch', 'seat', 'sit down', 'fastened', 'buckled']);
+    const standWords = scoreKeywords(text, ['stood', 'stand up', 'walked', 'ran', 'rushed', 'left', 'stepped', 'burst']);
+    if (seatFurn && sitWords > 0 && !seated) seated = seatFurn[0];
+    if (standWords > 0) seated = null;
+    if (seated) {
+      const f = set.furniture[seated];
+      hero.pos = [Number(f.center[0].toFixed(3)), 0, Number(f.center[2].toFixed(3))];
+      hero.support = { furnitureId: seated, kind: f.kind, seatHeight: f.seatHeight, exit: f.exit, pose: 'sit' };
+    }
+
+    // ---- hero acting: base pose/face from mood, second key at the emotional word, third key late in long beats
+    const heroPoses = moodDef.poses.filter(poseOK), heroFace = faceOK(moodDef.face) ? moodDef.face : 'neutral';
+    const seatedPoseFor = { sad: 'sitSlump', defeated: 'sitSlump', thinking: 'sitThink', focus: 'sitThink', armsCrossed: 'sitThink' };
+    const asSeated = p => (seated ? (seatedPoseFor[p] || 'sit') : p);
+    let basePose = heroPoses.length ? heroPoses[(seed >>> 3) % heroPoses.length] : 'stand';
+    if (basePose === prevPose && heroPoses.length > 1) basePose = heroPoses[(heroPoses.indexOf(basePose) + 1) % heroPoses.length];
+    prevPose = basePose;
+    hero.pose = asSeated(mood.mood === 'calm' ? 'relaxed' : basePose); hero.face = heroFace;
+    const toks = tokenise(text);
+    const ew = emotionalWord(text, moodDef);
+    if (toks.length >= 4) {
+      const at = ew.idx >= 0 ? ew.idx : Math.floor(toks.length * 0.55);
+      const peakPose = heroPoses[(heroPoses.indexOf(basePose) + 1) % Math.max(1, heroPoses.length)] || basePose;
+      if (mood.mood !== 'calm' || at > 0) {
+        hero.poses = [{ t: cueFor(toks, at), pose: asSeated(peakPose), blend: 0.6 }];
+        hero.faces = [{ t: cueFor(toks, at), face: heroFace, blend: 0.45 }, ...(dur > 3.4 ? [{ t: cueFor(toks, Math.min(toks.length - 1, Math.floor(toks.length * 0.8))), face: mood.mood === 'tension' ? 'determined' : 'neutral', blend: 0.9 }] : [])];
+        if (mood.mood === 'calm') hero.faces = [{ t: cueFor(toks, at), face: 'smile', blend: 0.9 }];
+        hero.face = mood.mood === 'calm' ? 'neutral' : heroFace;
+      }
+    }
+    // props held in hand (registry-checked); a pose that needs the prop is applied only when standing
+    let heldProp;
+    for (const p of lexicon.props) if (propOK(p.type) && scoreKeywords(text, p.keywords) > 0) { heldProp = p; break; }
+    if (heldProp) { hero.hold = { R: heldProp.hold }; if (!seated && heldProp.pose && poseOK(heldProp.pose)) hero.pose = heldProp.pose; }
+    hero.look = 'camera';
+    actors.push(hero);
+
+    present.forEach((castId, k) => {
+      const spot = spare.find((s, idx) => !actors.slice(1).some(a => a.pos === s.m) && idx >= 0) || spare[k];
+      const a = { id: castId, pos: spot ? spot.m : `${heroMark}+${(k + 1) * 1.4},0,0`, look: 'hero', acting: { mode: 'auto', role: ({ mom: 'parent', dad: 'parent', scientist: 'medical', kid: 'patient-child' })[castId] || 'bystander', intensity: 'natural' } };
+      if (spot && Math.hypot(set.marks[spot.m][0] - hp[0], set.marks[spot.m][2] - hp[2]) < 1.2) a.pos = `${heroMark}+${(k + 1) * 1.5},0,0.2`;
+      if (/["“”]/.test(text)) a.talk = [[0.1, Math.max(0.6, dur - 0.2)]];
+      actors.push(a);
+    });
+
+    // ---- camera grammar
+    const palettes = envOf.get(setId)?.palettes || [];
+    const ordered = ['establishing', 'wide', 'full', 'medium', 'close', 'xclose', 'insert'];
+    const cycle = ['wide', 'medium', 'close', 'medium', 'full', 'close', 'medium', 'wide'];
+    let size;
+    if (changed && sceneLen >= 2) size = 'establishing';
+    else if (changed) size = 'wide';
+    else {
+      const prefer = moodDef.size.filter(s => s !== prevSize);
+      size = mood.intensity >= 2 && prefer.length ? pick(prefer, seed >>> 5) : cycle[(inSceneIdx + (seed % 3)) % cycle.length];
+      if (size === prevSize) size = cycle[(cycle.indexOf(size) + 1) % cycle.length];
+    }
+    if (size === 'xclose' && sinceXclose < 8) size = 'close';
+    if (heldProp && size === 'close' && !changed && !seated && inSceneIdx % 2 === 0) size = 'insert';
+    if (size === 'xclose') sinceXclose = 0; else sinceXclose++;
+    prevSize = size; sizeCounts[size] = (sizeCounts[size] || 0) + 1;
+    const wideish = size === 'establishing' || size === 'wide' || size === 'full';
+    const moveChoices = (wideish ? ['drift', 'craneUp', 'pullOut', 'orbitR', 'orbitL', 'track'] : moodDef.move).filter(m => m !== prevMove);
+    const move = pick(moveChoices.length ? moveChoices : ['drift'], seed >>> 7); prevMove = move;
+    const sign = i % 2 ? 1 : -1;
+    const camTargets = size === 'insert' ? 'hero' : (actors.length > 1 && !['close', 'xclose', 'insert'].includes(size) ? actors.slice(0, 2).map(a => a.id) : 'hero');
+    const camera = {
+      shot: size, target: camTargets, move,
+      angle: sign * (16 + (seed % 17)), height: ({ establishing: 14, wide: 10, full: 8, medium: 6, close: 4, xclose: 2, insert: 10 })[size],
+      amount: wideish ? 0.4 : 0.55,
+      ...(size === 'insert' ? { focus: 'handR' } : {}),
+    };
+    // Room-aware camera planning: an establishing shot inside a bounded room asks the
+    // camera solver to travel farther than the room can contain. Keep the establishing
+    // intent as a wide master, then use a wide lens to preserve coverage from inside.
+    // This is deterministic and leaves outdoor compositions unchanged.
+    if (set.room) {
+      if (camera.shot === 'establishing') camera.shot = 'wide';
+      if (camera.shot === 'wide' || camera.shot === 'full') camera.fov = 72;
+      else if (camera.shot === 'medium') camera.fov = 62;
+      else if (camera.shot === 'close' || camera.shot === 'xclose') camera.fov = 48;
+      camera.amount = Math.min(camera.amount, 0.32);
+    } else if (set.interior && wideish) {
+      camera.fov = 55;
+    }
+
+    // ---- palette, grade, particles
+    let time = envOf.get(setId)?.defaultPalette;
+    if (lexicon.nightWords.some(w => countHits(text, w)) && palettes.length) time = ['interiorNight', 'cityNight', 'night', 'stadiumNight', 'rooftopNight'].find(p => palettes.includes(p)) || time;
+    else if (lexicon.goldenWords.some(w => countHits(text, w)) && palettes.includes('golden')) time = 'golden';
+    const fx = {};
+    const grade = moodDef.grade;
+    if (grade && grade !== 'none' && mood.intensity >= 2) fx.grade = grade;
+    if (/(snow|blizzard)/.test(norm(text))) fx.particles = 'snow'; else if (/(rain|storm)/.test(norm(text))) fx.particles = 'rain';
+    else if (/(fire|flames|burning|embers)/.test(norm(text))) fx.particles = 'embers'; else if (/(stars|galaxy|universe)/.test(norm(text))) fx.particles = 'stars';
+    if (mood.mood === 'shock' && mood.intensity >= 3) fx.shake = 0.6;
+
+    // ---- overlays
+    const overlays = [];
+    const qty = extractQuantity(text, lexicon);
+    sinceStat++;
+    if (qty && sinceStat >= 3 && size !== 'xclose') { overlays.push({ type: 'stat', value: qty.value, label: qty.label, pos: 'right', at: 0.35 }); sinceStat = 0; }
+    if (changed && sceneLen >= 2 && envOf.get(setId)?.displayName) overlays.push({ type: 'label', text: envOf.get(setId).displayName.toUpperCase(), corner: 'bl', at: 0.4, until: Math.min(3.2, dur) });
+    const ruleMatch = /\brule\s+(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/i.exec(text);
+    if (ruleMatch && !overlays.some(o => o.type === 'title')) overlays.push({ type: 'title', small: 'RULE', big: ruleMatch[1].toUpperCase(), at: 0.2, until: Math.min(2.6, dur) });
+
+    // ---- sound effects (registry-checked, rate-limited)
+    const sfx = [];
+    sinceSfx++;
+    if (changed && i > 0 && sfxOK('whoosh')) sfx.push({ t: 0.05, name: 'whoosh', vol: 0.22, dur: 0.8 });
+    if (sinceSfx >= 2 || changed) for (const e of lexicon.sfx) if (sfxOK(e.name) && scoreKeywords(text, e.keywords) > 0 && sfx.length < 2) { sfx.push({ t: Math.min(0.2 + (ew.idx >= 0 ? 0.2 : 0), Math.max(0.1, dur - 0.5)), name: e.name, vol: e.vol, dur: 1.2 }); sinceSfx = 0; break; }
+    if (heldProp?.sfx && sfxOK(heldProp.sfx) && sfx.length < 2) sfx.push({ t: 0.1, name: heldProp.sfx, vol: 0.18, dur: 0.4 });
+
+    // ---- crowd (opt-in, conservative, only behind wide shots)
+    const crowdy = scoreKeywords(text, lexicon.crowd) > 0 && wideish;
+    const shot = {
+      kind: '3d', id: `story-${String(i + 1).padStart(3, '0')}`, vo: text, set: setId, time, variant: (i * 7 + 3) % 97,
+      actors, camera, cut: changed ? 'cut' : 'flow',
+    };
+    if (crowdy) { const c = set.marks.center || hp; shot.crowd = { count: 36, center: [c[0], 0, c[2] - 5], width: 10, depth: 4, activity: 'idle', seed: seed % 997, scale: 0.95 }; }
+    if (overlays.length) shot.overlays = overlays;
+    if (Object.keys(fx).length) shot.fx = fx;
+    if (sfx.length) shot.sfx = sfx;
+    shot.director = { mood: mood.mood, intensity: mood.intensity, sceneConfidence: plan.confidence, sceneEvidence: plan.evidence.slice(0, 4), moodEvidence: mood.evidence.slice(0, 4), cast: present };
+    shots.push(shot);
+    if (plan.confidence === 'inherited' && changed) notes.push({ shot: i, issue: 'set chosen with no keyword evidence (fallback)', text: text.slice(0, 80) });
+    if (plan.confidence === 'inherited' && inSceneIdx === 0 && i > 0) notes.push({ shot: i, issue: 'scene change without evidence', text: text.slice(0, 80) });
+  });
+
+  // honesty checks: every emitted ID must exist in the runtime registry
+  const problems = [];
+  for (const [i, s] of shots.entries()) {
+    if (!registry.sets[s.set]) problems.push(`shot ${i}: set ${s.set}`);
+    for (const a of s.actors) { if (a.id !== 'hero' && !castOK(a.id)) problems.push(`shot ${i}: cast ${a.id}`); for (const p of [a.pose, ...(a.poses || []).map(k => k.pose)]) if (p && !poseOK(p)) problems.push(`shot ${i}: pose ${p}`); for (const f of [a.face, ...(a.faces || []).map(k => k.face)]) if (f && !faceOK(f)) problems.push(`shot ${i}: face ${f}`); if (a.hold?.R && !propOK(a.hold.R)) problems.push(`shot ${i}: hold ${a.hold.R}`); }
+    for (const c of s.sfx || []) if (!sfxOK(c.name)) problems.push(`shot ${i}: sfx ${c.name}`);
+  }
+  if (problems.length) throw new Error(`Story director produced unregistered IDs:\n${problems.slice(0, 20).join('\n')}`);
+
+  const sceneChanges = shots.filter((s, i) => i && s.set !== shots[i - 1].set).length;
+  const report = {
+    engine: 'story-director-v2', deterministic: true, usesNetwork: false,
+    beats: beats.length, scenes: sceneChanges + 1, uniqueSets: [...new Set(shots.map(s => s.set))],
+    shotSizes: sizeCounts, actorsPerShot: shots.reduce((a, s) => { a[s.actors.length] = (a[s.actors.length] || 0) + 1; return a; }, {}),
+    overlays: shots.reduce((n, s) => n + (s.overlays?.length || 0), 0), sfxCues: shots.reduce((n, s) => n + (s.sfx?.length || 0), 0),
+    seatedShots: shots.filter(s => s.actors[0].support).length, crowdShots: shots.filter(s => s.crowd).length,
+    lowConfidenceDecisions: notes, humanReviewRequired: true,
+    limitations: ['keyword/lexicon model: no negation, irony, metaphor or implied-location understanding', 'one hero + up to 2 supporting actors; no authored multi-character choreography', 'props limited to held items; no set dressing authored per beat'],
+  };
+  return { shots, report, beats };
+}

@@ -1,0 +1,79 @@
+1
+00:00:00,000 --> 00:00:02,800
+The character arrives in a quiet city street.
+
+2
+00:00:03,000 --> 00:00:05,800
+A busy office opens as the team begins its work.
+
+3
+00:00:06,000 --> 00:00:08,800
+Inside a modern laboratory, the scientist studies the results.
+
+4
+00:00:09,000 --> 00:00:11,800
+A family gathers in a comfortable home.
+
+5
+00:00:12,000 --> 00:00:14,800
+The scene moves to a bright classroom.
+
+6
+00:00:15,000 --> 00:00:17,800
+Outside, the character walks through a peaceful park.
+
+7
+00:00:18,000 --> 00:00:20,800
+At the hospital, the staff prepare the room.
+
+8
+00:00:21,000 --> 00:00:23,800
+A train station fills with people heading home.
+
+9
+00:00:24,000 --> 00:00:26,800
+The team enters a large industrial workshop.
+
+10
+00:00:27,000 --> 00:00:29,800
+In a small cafe, friends discuss the unexpected news.
+
+11
+00:00:30,000 --> 00:00:32,800
+The camera reveals a wide view of the city skyline.
+
+12
+00:00:33,000 --> 00:00:35,800
+A quiet bedroom provides a moment to think.
+
+13
+00:00:36,000 --> 00:00:38,800
+The action shifts to a sports stadium.
+
+14
+00:00:39,000 --> 00:00:41,800
+At the airport, travelers wait near the gate.
+
+15
+00:00:42,000 --> 00:00:44,800
+The characters meet again in the central hallway.
+
+16
+00:00:45,000 --> 00:00:47,800
+A rooftop view reveals the lights below.
+
+17
+00:00:48,000 --> 00:00:50,800
+The scene returns to the office for a final decision.
+
+18
+00:00:51,000 --> 00:00:53,800
+The group leaves the building and steps outside.
+
+19
+00:00:54,000 --> 00:00:56,800
+A close view captures the character reacting.
+
+20
+00:00:57,000 --> 00:00:59,800
+The story ends with everyone looking toward the future.

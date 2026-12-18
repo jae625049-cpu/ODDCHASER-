@@ -1,0 +1,25 @@
+{
+  "schema": "oddchaser-procedural-assets-v1",
+  "version": "1.1.0",
+  "description": "Reusable procedural prop builders implemented in the cinematic environment layout system. Geometry is generated deterministically at scene build time.",
+  "builders": {
+    "door": { "category": "architecture", "materials": ["darkwood", "metal", "stainless"], "affordances": ["approach", "open_close_staging"], "collision": true, "scale": "width_height" },
+    "monitor": { "category": "technology", "materials": ["dark", "screen", "metal"], "affordances": ["inspect", "stand_at"], "collision": false, "scale": "width_height" },
+    "cabinet": { "category": "furniture", "materials": ["wood", "darkwood", "accent"], "affordances": ["approach", "inspect"], "collision": true, "scale": "width_height_depth" },
+    "ceilingFixture": { "category": "lighting", "materials": ["dark", "glow"], "affordances": ["environment_light"], "collision": false, "scale": "width" },
+    "crate": { "category": "props", "materials": ["wood", "darkwood", "safety"], "affordances": ["approach", "inspect", "carry_staging"], "collision": true, "scale": "uniform" }
+  },
+  "interactionContract": {
+    "approach": "Use a named environment mark or prop staging point; preserve a clear approach lane.",
+    "inspect": "Place the actor facing the target with camera-safe clearance.",
+    "stand_at": "Use a standing anchor in front of a console, counter, or workstation.",
+    "sit": "Use the existing furniture seat metadata and exit vector.",
+    "open_close_staging": "Stage the actor beside the door handle; animated door motion is not implied by this metadata.",
+    "carry_staging": "Stage actor hands and prop in a shared pickup zone; physical grasp animation is not implied by this metadata."
+  },
+  "limitations": [
+    "These are procedural Three.js primitives assembled by engine code, not external GLB/FBX scans.",
+    "Affordances describe staging intent; they do not implement a full physics or hand-grasp controller.",
+    "Final collision and visual quality require browser-backed render validation."
+  ]
+}

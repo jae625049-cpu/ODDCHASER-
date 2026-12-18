@@ -1,0 +1,34 @@
+ODDCHASER EP001 — MAX UPGRADE VERIFICATION
+
+PASS:
+- Dependency manifest/lock consistency.
+- Furniture layout: 79 support anchors; 0 unanchored seated poses; 0 blocked exits; 0 registered actor/furniture root overlaps; 0 missing stand-up transitions; 5 mesh/metadata surface checks.
+- Smart Layout: 13/13.
+- Scene Repair Regression.
+- Shard manifest tests: exact 12-shard coverage and rejection of fingerprint/frame/hash mismatches.
+- Shard-pool tests: current artifacts override old, stale artifacts rejected, missing shards reported.
+- Synthetic FFmpeg assembly: 3 shards / 12 frames concatenated and muxed successfully to H.264 1080p60 + AAC stereo 48 kHz; stale source fingerprint correctly rejected.
+- Shard-selection tests: full run, partial retry and assembly-only validation.
+- Master static QC: 105 shots, 0 errors, 0 warnings (static only; release not approved).
+- Cinematic metadata: 105 3D shots, 0 metadata errors, 0 editorial review notes.
+- Pipeline: 1920x1080, 60 FPS, 23,816 frames, 12 contiguous ranges.
+- Episode validation: 105 shots, 396.931 seconds, 209 SRT cues, 100% transcript-token coverage.
+- JS syntax; TypeScript/TSX syntax transpilation: 69 files, 0 syntax errors.
+- Python AST: 11 files; JSON: 28 files; 2 workflow YAML files parse.
+
+NOT COMPLETED:
+- npm ci timed out locally; no dependency-backed semantic typecheck or Remotion tests were possible here.
+- Browser scene audit and Chromium smoke render not run in this edit environment.
+- No new full-length MP4 rendered or visually approved.
+
+RELEASE GATE:
+Do not label the build 100% error-free until GitHub preflight, dependency-backed typecheck, Remotion tests, frame-by-frame scene audit, Chromium smoke render, full render, final MP4 QC and human visual/audio review pass.
+
+
+ADDITIONAL VERIFICATION FOR 2026-12-15 PACKAGE HARDENING:
+PASS: Asset Integrity Gate — 16/16 checks (Episode 001 assets, SRT, MP3 signature, IDs, timing continuity and source path).
+PASS: Existing deterministic tests rerun — shard selection, pipeline invariants, manifest/pool/assembly self-tests, furniture layout, smart layout, scene repair, master static QC and cinematic analysis.
+ADDED: Continuous push/PR quality workflow and weekly Dependabot configuration.
+ADDED: Review-candidate packaging and strict human release-approval workflow.
+NOT VERIFIED LOCALLY: npm ci timed out; dependency-backed semantic TypeScript check, full Remotion/Chromium audit and new 23,816-frame render still require execution in GitHub Actions.
+NOT CERTIFIED: No statement of 100% error-free output is made. A full render, automated QC, zero-warning status and human audiovisual review remain mandatory.

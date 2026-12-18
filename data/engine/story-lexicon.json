@@ -1,0 +1,51 @@
+{
+  "schema": "oddchaser-story-lexicon-v1",
+  "version": "1.0.0",
+  "note": "Deterministic, zero-cost narrative lexicon used by tools/production/lib/story-director-core.mjs. It is a weighted keyword/pattern model, NOT language understanding. Extend it per genre without touching engine code.",
+  "characters": {
+    "mom": ["mom", "mother", "mama", "mum", "أمي", "الأم"],
+    "dad": ["dad", "father", "papa", "أبي", "الأب"],
+    "sister": ["sister", "girl", "daughter", "أختي", "ابنتي"],
+    "kid": ["kid", "child", "boy", "son", "baby", "children", "ولد", "طفل"],
+    "bestie": ["friend", "best friend", "buddy", "mate", "صديقي", "صديق"],
+    "scientist": ["doctor", "nurse", "scientist", "surgeon", "researcher", "medic", "professor", "دكتور", "طبيب", "ممرضة"],
+    "teacher": ["teacher", "manager", "banker", "lawyer", "judge", "boss", "director", "executive", "agent", "officer", "مدير", "معلم"],
+    "coach": ["coach", "captain", "trainer", "commander", "sergeant", "guard"],
+    "rival": ["rival", "enemy", "stranger", "villain", "thief", "robber", "intruder", "man in", "عدو"]
+  },
+  "moods": {
+    "shock":   { "face": "shocked",    "poses": ["shocked", "scared"],                 "move": ["crashIn", "pushIn"], "size": ["close", "xclose"], "grade": "none",   "words": ["suddenly", "shocked", "impossible", "unbelievable", "screamed", "gasped", "realized", "wait", "no way", "what", "billion", "million", "vanished", "disappeared", "exploded", "المفاجأة", "فجأة"] },
+    "fear":    { "face": "scared",     "poses": ["scared", "hide", "crouch"],          "move": ["handheld", "pushIn"], "size": ["close", "medium"], "grade": "cool",   "words": ["afraid", "fear", "terrified", "scared", "danger", "threat", "dark", "trapped", "hunted", "panic", "nightmare", "خوف", "خائف"] },
+    "sad":     { "face": "sad",        "poses": ["sad", "defeated", "cry"],            "move": ["pushIn", "drift"], "size": ["close", "medium"], "grade": "desat",  "words": ["alone", "lost", "cried", "crying", "tears", "sorry", "died", "dying", "goodbye", "lonely", "broke", "failed", "failure", "grief", "حزين", "بكى"] },
+    "joy":     { "face": "happy",      "poses": ["cheer", "celebrate", "fistPump"],    "move": ["orbitR", "drift"], "size": ["medium", "full"], "grade": "warm",   "words": ["happy", "laughed", "smiled", "celebrate", "won", "saved", "success", "thank", "love", "hope", "finally", "relief", "safe", "فرح", "سعيد"] },
+    "anger":   { "face": "angry",      "poses": ["fight", "determined", "point"],      "move": ["pushIn", "shake"], "size": ["close", "medium"], "grade": "danger", "words": ["angry", "furious", "rage", "demanded", "refused", "betrayed", "fight", "attack", "hate", "غضب"] },
+    "tension": { "face": "worried",    "poses": ["thinking", "focus", "armsCrossed"],  "move": ["pushIn", "drift"], "size": ["close", "medium"], "grade": "cool",   "words": ["rule", "rules", "deadline", "midnight", "clock", "countdown", "minutes left", "until", "only one", "must", "cannot", "can't", "never", "warning", "risk", "careful", "secret", "hidden", "قاعدة", "قاعدة"] },
+    "wonder":  { "face": "awe",        "poses": ["pointUp", "reach", "stretch"],       "move": ["craneUp", "pullOut"], "size": ["wide", "full"], "grade": "dream",  "words": ["imagine", "amazing", "incredible", "stars", "universe", "discovered", "beautiful", "vast", "infinite", "what if", "الكون", "تخيل"] },
+    "confusion": { "face": "confused", "poses": ["thinking", "shrug", "explain"],      "move": ["drift", "orbitL"], "size": ["medium", "close"], "grade": "none",   "words": ["why", "how", "strange", "weird", "mystery", "question", "puzzle", "unknown", "who", "لماذا", "كيف"] },
+    "resolve": { "face": "determined", "poses": ["determined", "confident", "power"],  "move": ["pushIn", "track"], "size": ["medium", "full"], "grade": "none",   "words": ["decided", "determined", "plan", "ready", "mission", "chose", "promise", "stood up", "began", "started", "قرر"] },
+    "calm":    { "face": "smile",      "poses": ["relaxed", "stand", "explain"],       "move": ["drift", "static"], "size": ["medium", "wide"], "grade": "none",   "words": [] }
+  },
+  "props": [
+    { "type": "phone",  "keywords": ["phone", "message", "text", "call", "notification", "screen", "رسالة", "هاتف"], "hold": "phone", "pose": "phone", "sfx": "click" },
+    { "type": "book",   "keywords": ["book", "diary", "notebook", "journal", "pages", "read", "كتاب"], "hold": "book" },
+    { "type": "cup",    "keywords": ["coffee", "tea", "drink", "cup", "قهوة"], "hold": "cup" },
+    { "type": "laptop", "keywords": ["laptop", "computer", "code", "typing", "hacker", "حاسوب"], "hold": "laptop", "pose": "typing" }
+  ],
+  "sfx": [
+    { "name": "boom",       "keywords": ["explosion", "exploded", "crash", "crashed", "boom", "slammed", "bang"], "vol": 0.3 },
+    { "name": "thud",       "keywords": ["fell", "dropped", "hit the ground", "collapsed", "thud"], "vol": 0.26 },
+    { "name": "footsteps",  "keywords": ["walked", "ran", "running", "footsteps", "stepped", "rushed", "marched"], "vol": 0.2 },
+    { "name": "heartbeat",  "keywords": ["heart", "pulse", "nervous", "terrified", "countdown"], "vol": 0.22 },
+    { "name": "chime",      "keywords": ["balance", "transfer", "bonus", "reward", "unlocked", "success", "achievement"], "vol": 0.2 },
+    { "name": "wind",       "keywords": ["storm", "wind", "blizzard", "desert", "mountain"], "vol": 0.16 }
+  ],
+  "crowd": ["crowd", "everyone", "audience", "thousands", "hundreds", "people gathered", "stadium", "fans", "citizens", "survivors", "الجمهور", "الناس"],
+  "units": {
+    "money": ["dollar", "dollars", "usd", "euro", "euros", "pounds", "million", "billion", "thousand", "cents", "$", "€", "£"],
+    "time":  ["second", "seconds", "minute", "minutes", "hour", "hours", "day", "days", "week", "weeks", "month", "months", "year", "years"],
+    "ratio": ["percent", "%"]
+  },
+  "numberWords": { "zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15, "twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60, "seventy": 70, "eighty": 80, "ninety": 90, "hundred": 100 },
+  "nightWords": ["night", "midnight", "dark", "tonight", "ليل", "منتصف الليل"],
+  "goldenWords": ["sunset", "sunrise", "golden hour", "dawn", "dusk", "غروب", "شروق"]
+}

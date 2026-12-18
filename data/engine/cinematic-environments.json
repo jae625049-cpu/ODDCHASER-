@@ -1,0 +1,175 @@
+{
+  "version": 2,
+  "environments": {
+    "downtown": {
+      "template": "city"
+    },
+    "street": {
+      "template": "residential"
+    },
+    "apartment": {
+      "template": "home",
+      "params": {
+        "style": "apartment"
+      }
+    },
+    "luxuryVilla": {
+      "template": "home",
+      "params": {
+        "style": "luxury",
+        "width": 14
+      }
+    },
+    "office": {
+      "template": "office"
+    },
+    "classroom": {
+      "template": "school",
+      "params": {
+        "style": "classroom"
+      }
+    },
+    "lectureHall": {
+      "template": "school",
+      "params": {
+        "style": "lecture"
+      }
+    },
+    "library": {
+      "template": "school",
+      "params": {
+        "style": "library"
+      }
+    },
+    "hospitalWard": {
+      "template": "hospital"
+    },
+    "factory": {
+      "template": "factory"
+    },
+    "restaurant": {
+      "template": "dining",
+      "params": {
+        "style": "restaurant"
+      }
+    },
+    "cafe": {
+      "template": "dining",
+      "params": {
+        "style": "cafe",
+        "palette": "interior"
+      }
+    },
+    "mall": {
+      "template": "dining",
+      "params": {
+        "style": "mall",
+        "palette": "interior"
+      }
+    },
+    "airport": {
+      "template": "transit",
+      "params": {
+        "style": "airport"
+      }
+    },
+    "railStation": {
+      "template": "transit",
+      "params": {
+        "style": "rail"
+      }
+    },
+    "forest": {
+      "template": "nature",
+      "params": {
+        "style": "forest"
+      }
+    },
+    "mountain": {
+      "template": "nature",
+      "params": {
+        "style": "mountain"
+      }
+    },
+    "beach": {
+      "template": "nature",
+      "params": {
+        "style": "beach",
+        "palette": "golden"
+      }
+    },
+    "desert": {
+      "template": "nature",
+      "params": {
+        "style": "desert",
+        "palette": "golden"
+      }
+    },
+    "futureCity": {
+      "template": "scifi",
+      "params": {
+        "style": "city"
+      }
+    },
+    "scifiLab": {
+      "template": "scifi",
+      "params": {
+        "style": "interior"
+      }
+    },
+    "ancientForum": {
+      "template": "historic",
+      "params": {
+        "style": "stone"
+      }
+    },
+    "universityCampus": {
+      "template": "campus",
+      "description": "University campus courtyard and academic building.",
+      "params": {
+        "seed": 31,
+        "density": 0.9,
+        "palette": "afternoon"
+      }
+    },
+    "operatingTheatre": {
+      "template": "clinicOR",
+      "description": "Modern sterile operating theatre.",
+      "params": {
+        "seed": 17,
+        "palette": "interior"
+      }
+    },
+    "outdoorTrainPlatform": {
+      "template": "outdoorPlatform",
+      "description": "Outdoor railway platform with train carriage and canopy.",
+      "params": {
+        "seed": 23,
+        "palette": "golden"
+      }
+    },
+    "doomsdayBunker": {
+      "template": "bunker",
+      "params": {
+        "seed": 41,
+        "density": 1,
+        "palette": "interior"
+      }
+    },
+    "familyHome": {
+      "template": "familyHome",
+      "params": {
+        "seed": 53,
+        "palette": "interior"
+      }
+    },
+    "celebrationHall": {
+      "template": "eventHall",
+      "params": {
+        "seed": 67,
+        "density": 0.9,
+        "palette": "interior"
+      }
+    }
+  }
+}

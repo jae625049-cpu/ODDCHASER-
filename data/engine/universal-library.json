@@ -1,0 +1,1711 @@
+{
+  "$schema": "oddchaser-universal-library-v1",
+  "version": "4.0.0",
+  "purpose": "Single source of truth for capabilities actually registered in the ODDCHASER runtime. The runtime catalogue and procedural pack source are cross-checked in CI.",
+  "renderProfile": {
+    "width": 1920,
+    "height": 1080,
+    "fps": 60,
+    "videoCodec": "h264",
+    "pixelFormat": "yuv420p",
+    "audioCodec": "aac",
+    "audioSampleRate": 48000,
+    "audioChannels": 2,
+    "narrationPolicy": "preserve-original-user-supplied-audio"
+  },
+  "heroIdentity": {
+    "castId": "hero",
+    "silhouette": "matte-black spherical head and fully black stick body",
+    "signature": "cream crescent edge and small white line-art facial features",
+    "wardrobeAllowed": false,
+    "identityMustRemainStable": true
+  },
+  "environments": [
+    {
+      "id": "suburb",
+      "family": "residential",
+      "displayName": "Suburban street",
+      "defaultPalette": "afternoon",
+      "palettes": [
+        "afternoon",
+        "day",
+        "golden",
+        "dusk",
+        "night"
+      ],
+      "useCases": [
+        "home exterior",
+        "neighborhood",
+        "street arrival"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "apartmentNight",
+      "family": "residential",
+      "displayName": "Modest night apartment",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "small apartment",
+        "night interior",
+        "personal drama"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "home",
+      "family": "residential",
+      "displayName": "Open-plan home",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "family home",
+        "kitchen",
+        "living room"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "bedroom",
+      "family": "residential",
+      "displayName": "Teen bedroom",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "bedroom",
+        "study desk",
+        "private interior"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "penthouse",
+      "family": "residential",
+      "displayName": "Luxury penthouse",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "luxury home",
+        "high-rise view",
+        "wealth contrast"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "showroom",
+      "family": "commercial",
+      "displayName": "Luxury showroom",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "premium retail",
+        "product reveal",
+        "luxury display"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "neighborhoodRestaurant",
+      "family": "commercial",
+      "displayName": "Neighborhood restaurant",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "restaurant",
+        "diner",
+        "small business"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "privateJet",
+      "family": "transport",
+      "displayName": "Private jet cabin",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "private aircraft interior",
+        "travel",
+        "premium transport"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "hospitalCorridor",
+      "family": "healthcare",
+      "displayName": "Hospital corridor",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "hospital interior",
+        "patient beds",
+        "medical emergency"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "hospitalExterior",
+      "family": "healthcare",
+      "displayName": "Hospital exterior",
+      "defaultPalette": "cityNight",
+      "palettes": [
+        "cityNight",
+        "night",
+        "dusk"
+      ],
+      "useCases": [
+        "hospital entrance",
+        "ambulance",
+        "night emergency"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "classroom",
+      "family": "education",
+      "displayName": "School classroom",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "school",
+        "class",
+        "teacher and students"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "cafeteria",
+      "family": "education",
+      "displayName": "School cafeteria",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "school cafeteria",
+        "lunch",
+        "student crowd"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "city",
+      "family": "urban-public",
+      "displayName": "Downtown city street",
+      "defaultPalette": "afternoon",
+      "palettes": [
+        "afternoon",
+        "day",
+        "golden",
+        "dusk",
+        "cityNight",
+        "night"
+      ],
+      "useCases": [
+        "downtown",
+        "traffic",
+        "shops",
+        "parking"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "park",
+      "family": "nature-public",
+      "displayName": "City park",
+      "defaultPalette": "afternoon",
+      "palettes": [
+        "afternoon",
+        "day",
+        "golden",
+        "dusk",
+        "night"
+      ],
+      "useCases": [
+        "park",
+        "fountain",
+        "pond",
+        "benches"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "stadium",
+      "family": "sports",
+      "displayName": "American football stadium",
+      "defaultPalette": "afternoon",
+      "palettes": [
+        "afternoon",
+        "day",
+        "golden",
+        "dusk",
+        "stadiumNight"
+      ],
+      "useCases": [
+        "american football",
+        "large crowd",
+        "sports event"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "apartments",
+      "family": "urban-residential",
+      "displayName": "Apartment block exterior",
+      "defaultPalette": "golden",
+      "palettes": [
+        "afternoon",
+        "day",
+        "golden",
+        "dusk",
+        "cityNight",
+        "night"
+      ],
+      "useCases": [
+        "apartment facade",
+        "street scene",
+        "fire-rescue set piece"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "rooftop",
+      "family": "urban-public",
+      "displayName": "High-rise rooftop",
+      "defaultPalette": "rooftopNight",
+      "palettes": [
+        "rooftopNight",
+        "night",
+        "dusk",
+        "golden"
+      ],
+      "useCases": [
+        "rooftop",
+        "city skyline",
+        "night conversation"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "void",
+      "family": "abstract-science",
+      "displayName": "Abstract mind-space",
+      "defaultPalette": "void",
+      "palettes": [
+        "void"
+      ],
+      "useCases": [
+        "concept explanation",
+        "science visualisation",
+        "nonliteral transition"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "forest",
+      "family": "nature-wilderness",
+      "displayName": "Temperate forest clearing",
+      "defaultPalette": "day",
+      "palettes": [
+        "day",
+        "afternoon",
+        "golden",
+        "dusk",
+        "night"
+      ],
+      "useCases": [
+        "forest",
+        "wilderness",
+        "survival",
+        "discovery"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "beach",
+      "family": "coastal",
+      "displayName": "Sandy beach and shoreline",
+      "defaultPalette": "golden",
+      "palettes": [
+        "golden",
+        "day",
+        "afternoon",
+        "dusk",
+        "night"
+      ],
+      "useCases": [
+        "beach",
+        "shoreline",
+        "coastal travel",
+        "ocean-side scenes"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "desert",
+      "family": "desert-wilderness",
+      "displayName": "Open desert and dunes",
+      "defaultPalette": "golden",
+      "palettes": [
+        "golden",
+        "day",
+        "afternoon",
+        "dusk"
+      ],
+      "useCases": [
+        "desert",
+        "dunes",
+        "cactus",
+        "remote ruins"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "mountains",
+      "family": "mountain-wilderness",
+      "displayName": "Mountain valley and peaks",
+      "defaultPalette": "day",
+      "palettes": [
+        "day",
+        "afternoon",
+        "golden",
+        "dusk",
+        "night"
+      ],
+      "useCases": [
+        "mountain travel",
+        "climbing",
+        "remote overlook"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "farm",
+      "family": "rural",
+      "displayName": "Working farm",
+      "defaultPalette": "afternoon",
+      "palettes": [
+        "afternoon",
+        "day",
+        "golden",
+        "dusk"
+      ],
+      "useCases": [
+        "farm",
+        "barn",
+        "crop field",
+        "rural life"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "underwater",
+      "family": "underwater",
+      "displayName": "Stylised underwater seabed",
+      "defaultPalette": "night",
+      "palettes": [
+        "night"
+      ],
+      "useCases": [
+        "underwater scenes",
+        "marine exploration",
+        "coral reef"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "laboratory",
+      "family": "science-research",
+      "displayName": "Modern research laboratory",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "science lab",
+        "research",
+        "experiments",
+        "technology"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "airportTerminal",
+      "family": "transport",
+      "displayName": "Airport terminal",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "airport",
+        "check-in",
+        "departure gates",
+        "travel"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "subwayStation",
+      "family": "transport-urban",
+      "displayName": "Underground subway station",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight",
+        "interior",
+        "night"
+      ],
+      "useCases": [
+        "metro",
+        "subway",
+        "train platform",
+        "commute"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "officeTower",
+      "family": "commercial",
+      "displayName": "Executive office tower",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "office",
+        "boardroom",
+        "corporate workplace"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "factory",
+      "family": "industrial",
+      "displayName": "Industrial factory floor",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight",
+        "interior",
+        "night"
+      ],
+      "useCases": [
+        "factory",
+        "manufacturing",
+        "conveyor",
+        "industrial workplace"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "museum",
+      "family": "culture",
+      "displayName": "Museum history gallery",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "museum",
+        "history exhibit",
+        "gallery",
+        "artifacts"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "spaceStation",
+      "family": "science-fiction",
+      "displayName": "Orbital space station corridor",
+      "defaultPalette": "void",
+      "palettes": [
+        "void",
+        "interiorNight",
+        "night"
+      ],
+      "useCases": [
+        "space station",
+        "future technology",
+        "science fiction",
+        "orbital base"
+      ],
+      "status": "registered"
+    },
+    {
+      "id": "arctic",
+      "family": "nature-wilderness",
+      "displayName": "Arctic research outpost",
+      "defaultPalette": "day",
+      "palettes": [
+        "day"
+      ],
+      "useCases": [
+        "snowfields",
+        "ice formations",
+        "remote research"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "trainStation",
+      "family": "transport",
+      "displayName": "Urban train station",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "platform",
+        "train",
+        "ticket hall"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "schoolCampus",
+      "family": "education",
+      "displayName": "School campus courtyard",
+      "defaultPalette": "afternoon",
+      "palettes": [
+        "afternoon"
+      ],
+      "useCases": [
+        "school exterior",
+        "courtyard",
+        "sports court"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "warehouse",
+      "family": "industrial",
+      "displayName": "Logistics warehouse",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "storage racks",
+        "loading bay",
+        "cargo"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "shoppingMall",
+      "family": "commercial",
+      "displayName": "Shopping mall atrium",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "retail",
+        "mall atrium",
+        "escalator"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "supermarket",
+      "family": "commercial",
+      "displayName": "Supermarket interior",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "grocery shopping",
+        "checkout",
+        "produce"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "bank",
+      "family": "commercial",
+      "displayName": "Bank lobby",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "banking",
+        "teller counters",
+        "vault"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "courtroom",
+      "family": "civic",
+      "displayName": "Courtroom",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "trial",
+        "legal hearing",
+        "judge"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "policeStation",
+      "family": "civic",
+      "displayName": "Police station",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "police reception",
+        "dispatch",
+        "interview room"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "fireStation",
+      "family": "emergency-services",
+      "displayName": "Fire station",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "fire engine bay",
+        "firefighters",
+        "equipment"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "prison",
+      "family": "correctional",
+      "displayName": "Prison cell block",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "secure corridor",
+        "cells",
+        "control booth"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "library",
+      "family": "education-culture",
+      "displayName": "Public library",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "books",
+        "reading",
+        "study"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "hotel",
+      "family": "hospitality",
+      "displayName": "Hotel lobby",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "reception",
+        "lounge",
+        "elevator"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "resort",
+      "family": "hospitality",
+      "displayName": "Coastal resort",
+      "defaultPalette": "golden",
+      "palettes": [
+        "golden"
+      ],
+      "useCases": [
+        "pool",
+        "cabana",
+        "vacation"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "restaurantKitchen",
+      "family": "food-service",
+      "displayName": "Professional restaurant kitchen",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "kitchen",
+        "cooking",
+        "service pass"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "zoo",
+      "family": "nature-public",
+      "displayName": "Zoo habitat",
+      "defaultPalette": "afternoon",
+      "palettes": [
+        "afternoon"
+      ],
+      "useCases": [
+        "wildlife habitat",
+        "viewing area",
+        "visitor path"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "themePark",
+      "family": "entertainment",
+      "displayName": "Theme park plaza",
+      "defaultPalette": "golden",
+      "palettes": [
+        "golden"
+      ],
+      "useCases": [
+        "amusement ride",
+        "ticket booth",
+        "park"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "concertArena",
+      "family": "entertainment",
+      "displayName": "Concert arena",
+      "defaultPalette": "stadiumNight",
+      "palettes": [
+        "stadiumNight"
+      ],
+      "useCases": [
+        "live music",
+        "stage",
+        "audience"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "spaceship",
+      "family": "science-fiction",
+      "displayName": "Deep-space spacecraft interior",
+      "defaultPalette": "void",
+      "palettes": [
+        "void"
+      ],
+      "useCases": [
+        "spaceship interior",
+        "bridge",
+        "airlock"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "moonBase",
+      "family": "science-fiction",
+      "displayName": "Lunar research base",
+      "defaultPalette": "night",
+      "palettes": [
+        "night"
+      ],
+      "useCases": [
+        "moon base",
+        "rover",
+        "habitat"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "ancientCity",
+      "family": "history",
+      "displayName": "Ancient sandstone city",
+      "defaultPalette": "golden",
+      "palettes": [
+        "golden"
+      ],
+      "useCases": [
+        "ancient city",
+        "ruins",
+        "market"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "historicalInterior",
+      "family": "history",
+      "displayName": "Historical stone hall",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "historical hall",
+        "hearth",
+        "timber beams"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "fantasyWorld",
+      "family": "fantasy",
+      "displayName": "Fantasy portal realm",
+      "defaultPalette": "dusk",
+      "palettes": [
+        "dusk"
+      ],
+      "useCases": [
+        "fantasy world",
+        "portal",
+        "crystals"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "postApocalypticCity",
+      "family": "science-fiction",
+      "displayName": "Post-apocalyptic city",
+      "defaultPalette": "dusk",
+      "palettes": [
+        "dusk"
+      ],
+      "useCases": [
+        "ruined city",
+        "wreckage",
+        "rubble"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Stylised procedural geometry; human visual review required."
+    },
+    {
+      "id": "cine_universityCampus",
+      "family": "education",
+      "displayName": "University campus courtyard",
+      "defaultPalette": "afternoon",
+      "palettes": [
+        "afternoon"
+      ],
+      "useCases": [
+        "university campus",
+        "campus courtyard",
+        "college quad",
+        "جامعة",
+        "حرم جامعي"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Detailed stylised procedural campus; human visual review required."
+    },
+    {
+      "id": "cine_operatingTheatre",
+      "family": "medical",
+      "displayName": "Operating theatre",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "operating theatre",
+        "operating room",
+        "surgery room",
+        "غرفة عمليات",
+        "عملية جراحية"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Detailed stylised procedural operating room; human visual review required."
+    },
+    {
+      "id": "cine_outdoorTrainPlatform",
+      "family": "transport",
+      "displayName": "Outdoor train platform",
+      "defaultPalette": "golden",
+      "palettes": [
+        "golden"
+      ],
+      "useCases": [
+        "outdoor train platform",
+        "railway platform",
+        "train platform",
+        "رصيف قطار",
+        "محطة قطار خارجية"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Detailed stylised procedural rail platform; human visual review required."
+    },
+    {
+      "id": "cine_downtown",
+      "family": "urban",
+      "displayName": "Downtown",
+      "defaultPalette": "golden",
+      "palettes": [
+        "golden"
+      ],
+      "useCases": [
+        "downtown",
+        "downtown"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_street",
+      "family": "residential",
+      "displayName": "Street",
+      "defaultPalette": "afternoon",
+      "palettes": [
+        "afternoon"
+      ],
+      "useCases": [
+        "street",
+        "street"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_apartment",
+      "family": "residential",
+      "displayName": "Apartment",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "apartment",
+        "apartment"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_luxuryVilla",
+      "family": "residential",
+      "displayName": "Luxury Villa",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "luxury villa",
+        "luxuryVilla"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_office",
+      "family": "business",
+      "displayName": "Office",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "office",
+        "office"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_classroom",
+      "family": "education",
+      "displayName": "Classroom",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "classroom",
+        "classroom"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_lectureHall",
+      "family": "education",
+      "displayName": "Lecture Hall",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "lecture hall",
+        "lectureHall"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_library",
+      "family": "education",
+      "displayName": "Library",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "library",
+        "library"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_hospitalWard",
+      "family": "medical",
+      "displayName": "Hospital Ward",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "hospital ward",
+        "hospitalWard"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_factory",
+      "family": "industrial",
+      "displayName": "Factory",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "factory",
+        "factory"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_restaurant",
+      "family": "hospitality",
+      "displayName": "Restaurant",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "restaurant",
+        "restaurant"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_cafe",
+      "family": "hospitality",
+      "displayName": "Cafe",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "cafe",
+        "cafe"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_mall",
+      "family": "hospitality",
+      "displayName": "Mall",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "mall",
+        "mall"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_airport",
+      "family": "transport",
+      "displayName": "Airport",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "airport",
+        "airport"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_railStation",
+      "family": "transport",
+      "displayName": "Rail Station",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "rail station",
+        "railStation"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_forest",
+      "family": "nature",
+      "displayName": "Forest",
+      "defaultPalette": "day",
+      "palettes": [
+        "day"
+      ],
+      "useCases": [
+        "forest",
+        "forest"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_mountain",
+      "family": "nature",
+      "displayName": "Mountain",
+      "defaultPalette": "day",
+      "palettes": [
+        "day"
+      ],
+      "useCases": [
+        "mountain",
+        "mountain"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_beach",
+      "family": "nature",
+      "displayName": "Beach",
+      "defaultPalette": "golden",
+      "palettes": [
+        "golden"
+      ],
+      "useCases": [
+        "beach",
+        "beach"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_desert",
+      "family": "nature",
+      "displayName": "Desert",
+      "defaultPalette": "golden",
+      "palettes": [
+        "golden"
+      ],
+      "useCases": [
+        "desert",
+        "desert"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_futureCity",
+      "family": "science-fiction",
+      "displayName": "Future City",
+      "defaultPalette": "night",
+      "palettes": [
+        "night"
+      ],
+      "useCases": [
+        "future city",
+        "futureCity"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_scifiLab",
+      "family": "science-fiction",
+      "displayName": "Scifi Lab",
+      "defaultPalette": "night",
+      "palettes": [
+        "night"
+      ],
+      "useCases": [
+        "scifi lab",
+        "scifiLab"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_ancientForum",
+      "family": "historical",
+      "displayName": "Ancient Forum",
+      "defaultPalette": "afternoon",
+      "palettes": [
+        "afternoon"
+      ],
+      "useCases": [
+        "ancient forum",
+        "ancientForum"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_doomsdayBunker",
+      "family": "emergency",
+      "displayName": "Doomsday Bunker",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "doomsday bunker",
+        "doomsdayBunker"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_familyHome",
+      "family": "residential",
+      "displayName": "Family Home",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "family home",
+        "familyHome"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_celebrationHall",
+      "family": "events",
+      "displayName": "Celebration Hall",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior"
+      ],
+      "useCases": [
+        "celebration hall",
+        "celebrationHall"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    }
+  ],
+  "palettes": [
+    "afternoon",
+    "day",
+    "golden",
+    "dusk",
+    "night",
+    "interior",
+    "interiorNight",
+    "void",
+    "cityNight",
+    "stadiumNight",
+    "rooftopNight"
+  ],
+  "camera": {
+    "shotSizes": [
+      "establishing",
+      "wide",
+      "full",
+      "medium",
+      "close",
+      "xclose",
+      "insert"
+    ],
+    "moves": [
+      "auto",
+      "static",
+      "drift",
+      "pushIn",
+      "pullOut",
+      "orbitL",
+      "orbitR",
+      "craneUp",
+      "craneDown",
+      "truckL",
+      "truckR",
+      "track",
+      "crashIn",
+      "shake",
+      "handheld"
+    ],
+    "autoMovePolicy": "deterministic-shot-size-aware-timeline-plan",
+    "explicitAuthoredMovesWin": true
+  },
+  "characters": {
+    "castIds": [
+      "hero",
+      "bestie",
+      "sister",
+      "mom",
+      "dad",
+      "teacher",
+      "coach",
+      "rival",
+      "scientist",
+      "kid",
+      "extraA",
+      "extraB",
+      "extraC"
+    ],
+    "actingRoles": [
+      "hero",
+      "merchant",
+      "parent",
+      "medical",
+      "patient-child",
+      "hospital-staff",
+      "bystander",
+      "customer"
+    ],
+    "poses": [
+      "stand",
+      "relaxed",
+      "confident",
+      "armsCrossed",
+      "point",
+      "pointUp",
+      "wave",
+      "thinking",
+      "shrug",
+      "facepalm",
+      "cheer",
+      "fistPump",
+      "shocked",
+      "scared",
+      "sad",
+      "defeated",
+      "determined",
+      "fight",
+      "punch",
+      "reach",
+      "catch",
+      "holdOut",
+      "phone",
+      "typing",
+      "sit",
+      "sitSlump",
+      "sitThink",
+      "sitFloor",
+      "kneel",
+      "crouch",
+      "lie",
+      "sleep",
+      "fall",
+      "jump",
+      "celebrate",
+      "bow",
+      "lean",
+      "hug",
+      "carry",
+      "cry",
+      "stretch",
+      "power",
+      "focus",
+      "explain",
+      "hide"
+    ],
+    "expressions": [
+      "neutral",
+      "happy",
+      "grin",
+      "smile",
+      "smirk",
+      "sad",
+      "cry",
+      "angry",
+      "furious",
+      "shocked",
+      "surprised",
+      "scared",
+      "worried",
+      "determined",
+      "focused",
+      "sleepy",
+      "closed",
+      "bliss",
+      "confused",
+      "suspicious",
+      "embarrassed",
+      "love",
+      "tired",
+      "awe",
+      "smug",
+      "sly",
+      "bored"
+    ],
+    "heroStyleIsImmutable": true
+  },
+  "props": [
+    "table",
+    "roundTable",
+    "chair",
+    "bed",
+    "desk",
+    "deskLamp",
+    "door",
+    "window",
+    "shelf",
+    "plant",
+    "tree",
+    "bush",
+    "lamp",
+    "fence",
+    "car",
+    "house",
+    "building",
+    "clock",
+    "rug",
+    "crowd",
+    "sign",
+    "screen",
+    "box",
+    "crate",
+    "ball",
+    "basketball",
+    "cup",
+    "phone",
+    "book",
+    "laptop",
+    "glow",
+    "pillar",
+    "wall",
+    "portal",
+    "cone",
+    "trophy",
+    "skateboard",
+    "spot",
+    "fire",
+    "smoke",
+    "firetruck",
+    "basket",
+    "binoculars",
+    "trafficlight",
+    "pizza",
+    "paperStar",
+    "sandwich"
+  ],
+  "audio": {
+    "sfx": [
+      "whoosh",
+      "whooshUp",
+      "swoosh",
+      "boom",
+      "farBoom",
+      "thud",
+      "footsteps",
+      "gulp",
+      "click",
+      "pop",
+      "cloth",
+      "heartbeat",
+      "subdrop",
+      "riser",
+      "swell",
+      "zap",
+      "crackle",
+      "wind",
+      "debris",
+      "rustle",
+      "chime",
+      "glint",
+      "ticks"
+    ],
+    "musicMoods": [
+      "curious",
+      "tension",
+      "action",
+      "wonder",
+      "sad",
+      "none"
+    ],
+    "voiceoverMustRemainUnmodified": true
+  },
+  "visualEffects": {
+    "particles": [
+      "dust",
+      "snow",
+      "rain",
+      "sparks",
+      "embers",
+      "stars"
+    ],
+    "grades": [
+      "none",
+      "warm",
+      "cool",
+      "desat",
+      "mono",
+      "dream",
+      "night",
+      "danger",
+      "flashback"
+    ],
+    "other": [
+      "freeze",
+      "speedLines",
+      "trail",
+      "slowmo",
+      "vignette",
+      "shake",
+      "bars",
+      "swap"
+    ]
+  },
+  "overlays": [
+    "label",
+    "title",
+    "stopwatch",
+    "stat",
+    "bubble",
+    "thought",
+    "caption",
+    "flash",
+    "counter",
+    "news",
+    "hudList"
+  ],
+  "environmentFamiliesNotYetRegistered": [],
+  "safetyAndReliability": {
+    "unknownEnvironmentIdsMustFailPreflight": true,
+    "unknownPropsAndCharacterIdsMustFailPreflight": true,
+    "narrationIsSourceOfTruth": true,
+    "automatedQcIsNotHumanVisualApproval": true,
+    "releaseRequiresHumanReview": true,
+    "humanVisualApprovalRequired": true
+  }
+}

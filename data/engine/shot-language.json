@@ -1,0 +1,54 @@
+{
+  "schema": "oddchaser-shot-language-v1",
+  "version": "1.0.0",
+  "policies": {
+    "explicitEpisodeAuthorshipWins": true,
+    "automaticCamera": "deterministic-auto",
+    "neverAutoTimeStretchNarration": true,
+    "sameSetContinuityPreferred": true
+  },
+  "templates": [
+    {
+      "id": "establishing",
+      "shot": "establishing",
+      "move": "auto",
+      "purpose": "Introduce location and geography",
+      "actorScale": "small-to-medium"
+    },
+    {
+      "id": "coverage-wide",
+      "shot": "wide",
+      "move": "auto",
+      "purpose": "Show spatial context and group relationships",
+      "actorScale": "full"
+    },
+    {
+      "id": "character-performance",
+      "shot": "medium",
+      "move": "auto",
+      "purpose": "Carry action, dialogue and expressive body language",
+      "actorScale": "medium"
+    },
+    {
+      "id": "emotion-close",
+      "shot": "close",
+      "move": "auto",
+      "purpose": "Emphasise emotional response and character intent",
+      "actorScale": "large"
+    },
+    {
+      "id": "detail-insert",
+      "shot": "insert",
+      "move": "auto",
+      "purpose": "Reveal meaningful object or visual evidence",
+      "actorScale": "optional"
+    },
+    {
+      "id": "revelation",
+      "shot": "xclose",
+      "move": "auto",
+      "purpose": "Highlight a major reveal or reaction",
+      "actorScale": "very-large"
+    }
+  ]
+}

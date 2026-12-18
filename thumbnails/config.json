@@ -1,0 +1,5 @@
+{
+  "note": "Thumbnail workflow: generate only after the video is finished or nearly final. Use manual ChatGPT prompts; do not call paid external image services without explicit approval. Preserve the pure-black Stickman hero.",
+  "mode": "chatgpt",
+  "variants": 3
+}

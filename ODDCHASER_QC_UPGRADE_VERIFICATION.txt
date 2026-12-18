@@ -1,0 +1,43 @@
+ODDCHASER QC UPGRADE — VERIFICATION REPORT
+Date: 2026-12-12
+
+CHANGES IMPLEMENTED
+- Added tools/qc/master-qc.cjs.
+- Added npm scripts qc:episode and qc:final.
+- Added static QC to the one-click and repository GitHub workflows before rendering.
+- Added final MP4 QC after assembly and included the JSON report in the final artifact.
+- Added checks for episode structure, unique shot IDs, locked 60 FPS, malformed text payloads, long text, overlay timing, and simultaneous overlays occupying the same layout zone.
+- Added ffprobe checks for 1920x1080, 60 FPS, H.264, AAC stereo, 48 kHz.
+- Added FFmpeg black interval, freeze interval, and silence candidate detection. These are warnings because intentional fades/holds/quiet passages require contextual review.
+- Made StatCallout responsive to long financial values and labels.
+- Made NewsBar headlines/tickers wrap and scale within a bounded width.
+- Fixed Episode 001 opening financial overlay timing and moved countdown labels to upper-left to avoid the right-side balance display.
+
+TESTS ACTUALLY RUN
+- ZIP integrity test: PASS.
+- Episode validator: PASS — 105 shots, 60 FPS, 396.931 s, 209 SRT cues, 100% transcript coverage.
+- Pipeline self-test: PASS — 1920x1080, 60 FPS, 23,816 frames, 12 contiguous shards.
+- Master static QC: PASS — 105 shots, 0 errors, 0 warnings.
+- Node syntax checks: PASS — 16 .mjs/.cjs files.
+- Python syntax compilation: PASS — 10 .py files.
+- YAML parse: PASS — all package .yml/.yaml files.
+
+NOT VERIFIED IN THIS ENVIRONMENT
+- npm ci / full TypeScript typecheck: dependencies are not installed in this environment.
+- Full browser-backed Remotion scene audit.
+- Real Chromium smoke render.
+- Full 23,816-frame final render.
+- Pixel-level OCR/text collision detection on every output frame.
+- Full final MP4 audio/visual review.
+
+IMPORTANT
+This package improves deterministic checks and prevents known layout/timing mistakes from silently passing. It cannot honestly guarantee zero possible creative or visual defects. GitHub Actions must still pass the existing browser audit and Chromium preflight, and the resulting MP4 must be reviewed before public release.
+
+
+DEPENDENCY FIX FOLLOW-UP (2026-12-12)
+- `@remotion/bundler` 4.0.539 added as direct dependency.
+- `@remotion/renderer` 4.0.539 added as direct dependency.
+- `@types/node` 26.6.5 added as direct devDependency.
+- package-lock v3 regenerated; root manifest/lock consistency check PASS.
+- Added dependency verification script and GitHub Actions steps after npm ci.
+- Full npm ci could not finish locally because registry.npmjs.org returned EAI_AGAIN; no claim is made that semantic typecheck or browser tests passed here.

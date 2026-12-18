@@ -1,0 +1,84 @@
+ODDCHASER EPISODE 001 — SEATING & MOTION UPGRADE VERIFICATION
+
+PASSED
+- Furniture layout self-test: 79 support anchors; 0 unanchored seated poses; 0 blocked exits; 0 actor/furniture anchor collisions; 0 missing stand-up transitions; 5 seat-mesh/metadata height checks.
+- Smart Layout self-test: 11/11.
+- Dependency manifest and package-lock consistency: PASS.
+- Master static QC: 105 shots, 0 static errors, 0 static warnings. This is not a rendered-frame inspection.
+- Cinematic metadata analysis: 105 3D shots, 0 metadata errors, 0 review notes.
+- Episode validator: 105 shots, 60 FPS, 396.931 seconds, audio 396.930563 seconds, 209 SRT cues, 100% transcript token coverage.
+- Pipeline invariant test: 1920x1080, 60 FPS, 23,816 frames, 12 contiguous shards.
+- JavaScript/MJS/CJS syntax checks: PASS.
+- TypeScript/TSX syntax transpilation: PASS (syntax only, not semantic typecheck).
+- Python AST: 11 files PASS; JSON parsing: 29 files PASS; both GitHub Actions YAML workflows parse and contain preflight/audio/render/assemble jobs.
+
+NOT COMPLETED
+- Full npm ci / dependency-backed semantic typecheck: not completed in this environment because node_modules is absent and registry access is unavailable here.
+- Full Remotion engine self-tests and browser-backed scene audit: not run locally due missing installed runtime packages.
+- Real Chromium preflight render: not run locally.
+- New full 23,816-frame render of this modified engine: not run locally.
+- Visual/audio approval of a newly rendered MP4: pending GitHub Actions output and human review.
+
+IMPORTANT
+- The original supplied video showed large furniture obscuring seated characters and a financial callout wrapping vertically at the right edge. The package contains targeted source changes for those causes.
+- Automated static tests cannot prove every pixel of a future render is perfect. Do not publish until GitHub preflight, browser scene audit, full render, final QC and human visual/audio review all pass.
+
+
+LATEST CAMERA / GROUNDING / OVERLAY REGRESSIONS
+- Dedicated static scene regression guard: PASS — 4 flow cuts, 2 paired-camera frames, groundY baseline, overlay renderer sizing and authored-only arm gestures.
+- Smart Layout tests expanded to 13/13 including dense actor-face obstacles and simultaneous overlay non-overlap.
+- `groundY` is used for true floor comparisons; support-active actors use furniture-specific checks.
+- Semantic TypeScript typecheck, Remotion browser audit and real Chromium smoke render still need to run on GitHub Actions because this package-edit environment does not have the full dependency tree/browser installed.
+
+
+CONSOLIDATED FINAL VERIFICATION PASS — DECEMBER 13, 2026
+
+PASSED:
+- Furniture layout: PASS — 79 support anchors; 0 unsupported seated poses; 0 blocked exits; 0 actor/furniture collisions; 0 actor/actor root overlaps; 0 missing stand-up transitions; 5 mesh-height checks.
+- Smart Layout: 13/13.
+- Scene repair regression: PASS — 4 flow transitions, 2 protected restaurant two-shots, groundY regression, overlay renderer fit, authored-only arm motion.
+- Dependency package manifest/lock alignment: PASS (not installed-package verification).
+- Master static QC: 105 shots, 0 static errors, 0 warnings; the tool still says RELEASE NOT APPROVED pending render/human review.
+- Cinematic metadata: 105 3D shots, 0 metadata errors/review notes.
+- Pipeline: 1920x1080 / 60 FPS / 23,816 frames / 12 contiguous shards.
+- Episode/audio/SRT: 396.931 s video, 396.930563 s audio, 209 cues, 100% narration-token coverage.
+- JavaScript syntax; TS/TSX syntax transpilation (68 files, syntax only); Python AST (10); JSON (28); YAML (2 workflows): PASS.
+
+NOT VERIFIED:
+- Full dependency install and semantic TypeScript typecheck.
+- `npm test`, Remotion QA self-test and browser-backed scene audit.
+- Remotion-managed Chromium setup and real Chromium smoke render.
+- Full 12-shard render, assembly and a new final MP4 from this revision.
+- Human visual/audio approval of the new render.
+
+The supplied Claude audit's four forced cuts, two restaurant head crops and floor-height false-positive root were directly addressed. Remaining dynamic actor-overlap, camera-room and overlay warnings must be checked by the exact-revision browser audit; they are not silently marked resolved. The final MP4 is not yet certified or present as the output of this modified engine.
+
+
+CINEMATIC DIRECTOR / CAMERA / AUDIO / MEDIA QC UPDATE
+- Director is deterministic and local: broad narration mood + actor role selects non-repeating authored pose/face beats, no hosted AI inference or API credits required.
+- Authored paths, held props, contact actions and supported sitting poses are protected from automatic body-pose overrides.
+- Camera solver checks lens and sight-line against registered set/furniture blockers, scores head/feet safe-frame margin and reports unresolved placements to the frame audit. It uses cached blockers and a bounded 90-candidate search.
+- Actor cue/staging/performance prep is cached once per shot rather than repeated every rendered frame.
+- Audio mix validation PASS: 396.931 s, 48 kHz stereo, 0 clipped samples, -16.28 LUFS, -3.32 dBTP; background/voice median -21.23 dB, p90 -9.96 dB.
+- Final-MP4 visual signal script smoke-test PASS on 180 frames / 3 sec. It validates H.264 1920x1080/60, AAC stereo 48 kHz, A/V duration, every decoded frame, black intervals, >2s freeze candidates and scene-change candidates.
+- Full scan of the prior 396.9 s uploaded MP4 exceeded this environment execution limit; complete every-frame scan is wired into GitHub assembly for the new render.
+
+STILL REQUIRED ON GITHUB
+- npm ci + installed dependency verification + semantic TypeScript typecheck.
+- npm test (including Remotion runtime tests), full 23,816-frame browser scene audit, Chromium smoke render.
+- Render the 12 shards, assemble the new MP4, run full-frame media QC, generate contact sheets and review them visually/audio before publication.
+- No new full MP4 has been rendered from this modified engine in the local environment. Do not report the episode as approved before that run and review.
+
+
+CINEMATIC DIRECTOR / CAMERA / AUDIO / FULL-FRAME QC ADDITIONS
+- Scene repair regression test: PASS; checks camera blocker/sight-line integration, bounded search and per-shot caching, no invented arm gestures, authored performance protections, side-chain ducking and full-frame media-QC wiring.
+- Cinematic director: deterministic narration-text/role rule engine, not a neural AI or cloud LLM. No model/API credits are used at render time. It does not perform human-level semantic direction or audio-prosody emotion recognition.
+- Camera: final per-frame camera is tested against registered set/furniture blockers and sight-lines; unresolved placements become scene-audit errors. Unregistered arbitrary geometry is not automatically detected.
+- Audio mixer rebuild: PASS generated 396.931 s 48 kHz stereo mix and reported side-chain active for 92.9% of the timeline. A prior detailed QC report recorded -16.28 LUFS, -3.32 dBTP, zero clipped samples, median background/voice -21.23 dB and p90 -9.96 dB. The re-run of full-duration mix validation in this local environment exceeded the command time limit; GitHub Actions regenerates and revalidates the current mix from scratch.
+- Full-frame QC smoke test: PASS, 180/180 frames over 3 seconds decoded; zero black intervals or >2s freeze events. A full scan of the previously supplied 396.9s MP4 exceeded local execution limits. The full frame scan and 2 fps review contact sheets are wired into the GitHub assembly job for the new render.
+
+NOT VERIFIED / RELEASE STATUS
+- No installed dependency tree: semantic TypeScript typecheck, Remotion runtime tests, full browser scene audit and Chromium smoke render were not completed locally.
+- No new 23,816-frame MP4 was rendered from this modified package locally.
+- The full frame-signal scan and human review of final contact sheets/video must run after GitHub assembly.
+- Release state: PRODUCTION CANDIDATE, NOT APPROVED FOR PUBLICATION. Do not claim 100% error-free until exact revision passes GitHub CI and final visual/audio review.

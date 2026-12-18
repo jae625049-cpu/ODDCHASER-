@@ -1,0 +1,19 @@
+{
+  "schema": "oddchaser-cinematic-asset-library-v1",
+  "version": "1.0.0",
+  "description": "Reusable procedural asset families and interaction affordances for episode-independent world dressing.",
+  "families": {
+    "architecture": ["blast_door", "reinforced_frame", "modular_wall_panel", "window_frame", "ceiling_truss", "column", "stair_module", "floor_inlay"],
+    "furniture": ["sofa", "armchair", "dining_table", "banquet_table", "chair", "bunk_bed", "storage_shelf", "cabinet", "counter", "bench"],
+    "technology": ["control_console", "wall_monitor", "desktop_monitor", "status_panel", "medical_monitor", "surgical_light", "timetable_display"],
+    "props": ["supply_crate", "water_canister", "family_frame", "toy_basket", "bookshelf_books", "plant_pot", "warning_sign", "lamp_fixture"],
+    "environment": ["street_tree", "planter", "rail_track", "platform_canopy", "safety_stripe", "curtain", "stage_backdrop", "decorative_uplight"]
+  },
+  "interactionAffordances": {
+    "sit": ["sofa", "armchair", "chair", "bench", "bunk_bed"],
+    "stand_at": ["control_console", "counter", "dining_table", "banquet_table", "status_panel"],
+    "inspect": ["wall_monitor", "desktop_monitor", "status_panel", "family_frame", "timetable_display", "supply_crate"],
+    "walk_through_or_approach": ["blast_door", "window_frame", "stair_module", "platform_canopy"]
+  },
+  "implementationNote": "This catalog describes reusable procedural asset families and semantic interaction intent. It does not claim that every listed family is a standalone GLB/FBX asset or that a full physics interaction controller is implemented."
+}

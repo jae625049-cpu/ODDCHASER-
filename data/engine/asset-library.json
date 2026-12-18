@@ -1,0 +1,1363 @@
+{
+  "schema": "oddchaser-asset-library-v1",
+  "version": "4.0.0",
+  "policy": {
+    "externalDownloads": false,
+    "paidAssetServices": false,
+    "remoteRuntimeAssets": false,
+    "licensing": "Built-in procedural code is project-authored; any third-party model or texture must be declared with source, license and attribution before use.",
+    "humanVisualReviewRequired": true
+  },
+  "environmentPacks": [
+    {
+      "id": "suburb",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets",
+      "registry": "src/sets/index.ts",
+      "builder": "registered set component",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "apartmentNight",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/episodeLocations.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EPISODE_LOCATION_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "home",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets",
+      "registry": "src/sets/index.ts",
+      "builder": "registered set component",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "bedroom",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets",
+      "registry": "src/sets/index.ts",
+      "builder": "registered set component",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "penthouse",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/episodeLocations.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EPISODE_LOCATION_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "showroom",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/episodeLocations.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EPISODE_LOCATION_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "neighborhoodRestaurant",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/episodeLocations.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EPISODE_LOCATION_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "privateJet",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/episodeLocations.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EPISODE_LOCATION_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "hospitalCorridor",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/episodeLocations.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EPISODE_LOCATION_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "hospitalExterior",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/episodeLocations.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EPISODE_LOCATION_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "classroom",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets",
+      "registry": "src/sets/index.ts",
+      "builder": "registered set component",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cafeteria",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets",
+      "registry": "src/sets/index.ts",
+      "builder": "registered set component",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "city",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets",
+      "registry": "src/sets/index.ts",
+      "builder": "registered set component",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "park",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets",
+      "registry": "src/sets/index.ts",
+      "builder": "registered set component",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "stadium",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets",
+      "registry": "src/sets/index.ts",
+      "builder": "registered set component",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "apartments",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets",
+      "registry": "src/sets/index.ts",
+      "builder": "registered set component",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "rooftop",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets",
+      "registry": "src/sets/index.ts",
+      "builder": "registered set component",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "void",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets",
+      "registry": "src/sets/index.ts",
+      "builder": "registered set component",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "forest",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/worldPacks.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "OUTDOOR_WORLD_SETS or INDOOR_WORLD_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "beach",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/worldPacks.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "OUTDOOR_WORLD_SETS or INDOOR_WORLD_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "desert",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/worldPacks.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "OUTDOOR_WORLD_SETS or INDOOR_WORLD_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "mountains",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/worldPacks.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "OUTDOOR_WORLD_SETS or INDOOR_WORLD_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "farm",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/worldPacks.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "OUTDOOR_WORLD_SETS or INDOOR_WORLD_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "underwater",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/worldPacks.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "OUTDOOR_WORLD_SETS or INDOOR_WORLD_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "laboratory",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/worldPacks.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "OUTDOOR_WORLD_SETS or INDOOR_WORLD_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "airportTerminal",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/worldPacks.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "OUTDOOR_WORLD_SETS or INDOOR_WORLD_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "subwayStation",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/worldPacks.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "OUTDOOR_WORLD_SETS or INDOOR_WORLD_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "officeTower",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/worldPacks.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "OUTDOOR_WORLD_SETS or INDOOR_WORLD_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "factory",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/worldPacks.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "OUTDOOR_WORLD_SETS or INDOOR_WORLD_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "museum",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/worldPacks.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "OUTDOOR_WORLD_SETS or INDOOR_WORLD_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "spaceStation",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/worldPacks.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "OUTDOOR_WORLD_SETS or INDOOR_WORLD_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "arctic",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "trainStation",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "schoolCampus",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "warehouse",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "shoppingMall",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "supermarket",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "bank",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "courtroom",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "policeStation",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "fireStation",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "prison",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "library",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "hotel",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "resort",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "restaurantKitchen",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "zoo",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "themePark",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "concertArena",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "spaceship",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "moonBase",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "ancientCity",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "historicalInterior",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "fantasyWorld",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "postApocalypticCity",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/extendedWorlds.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "EXTENDED_ENVIRONMENT_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_universityCampus",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/layout.ts",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_operatingTheatre",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/layout.ts",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_outdoorTrainPlatform",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/layout.ts",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_downtown",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_street",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_apartment",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_luxuryVilla",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_office",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_classroom",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_lectureHall",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_library",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_hospitalWard",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_factory",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_restaurant",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_cafe",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_mall",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_airport",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_railStation",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_forest",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_mountain",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_beach",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_desert",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_futureCity",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_scifiLab",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_ancientForum",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_doomsdayBunker",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_familyHome",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_celebrationHall",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven CineWorld",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    }
+  ],
+  "sceneProps": [
+    {
+      "id": "table",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "roundTable",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "chair",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "bed",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "desk",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "deskLamp",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "door",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "window",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "shelf",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "plant",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "tree",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "bush",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "lamp",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "fence",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "car",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "house",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "building",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "clock",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "rug",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "crowd",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "sign",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "screen",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "box",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "crate",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "ball",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "basketball",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "cup",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "phone",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "book",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "laptop",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "glow",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "pillar",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "wall",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "portal",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "cone",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "trophy",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "skateboard",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "spot",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "fire",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "smoke",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "firetruck",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "basket",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "binoculars",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "trafficlight",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "pizza",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "paperStar",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    },
+    {
+      "id": "sandwich",
+      "assetType": "procedural-3d-prop",
+      "source": "src/sets/props.tsx",
+      "renderer": "WorldProp",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "notes": "Builder coverage is verified against the source switch; visual suitability remains shot-dependent."
+    }
+  ],
+  "characterSystem": {
+    "castSource": "src/cast.ts",
+    "rigSource": "src/engine/rig.ts",
+    "runtimeRenderer": "src/engine/Stickman.tsx",
+    "styleLock": "hero is immutable pure-black stickman with cream crescent edge and white line-art face; supporting cast may use the registered presets.",
+    "animationSources": [
+      "src/engine/rig.ts",
+      "src/engine/actor.ts",
+      "src/episode/director.ts"
+    ],
+    "animationMode": "keyframed pose/face tracks plus deterministic auto-acting fallback; no neural motion capture is included."
+  }
+}

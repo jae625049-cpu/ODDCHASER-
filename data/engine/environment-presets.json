@@ -1,0 +1,1063 @@
+{
+  "schema": "oddchaser-environment-presets-v1",
+  "version": "4.0.0",
+  "coordinateSystem": "metres; y-up; floor at mark height",
+  "selectionPolicy": "The director may choose only registered environment IDs; explicit authored set IDs always take precedence.",
+  "environments": [
+    {
+      "id": "suburb",
+      "defaultMark": "sidewalk",
+      "defaultPalette": "afternoon",
+      "supportedPalettes": [
+        "afternoon",
+        "day",
+        "golden",
+        "dusk",
+        "night"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets",
+      "reviewRequired": true
+    },
+    {
+      "id": "apartmentNight",
+      "defaultMark": "center",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/episodeLocations.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "home",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets",
+      "reviewRequired": true
+    },
+    {
+      "id": "bedroom",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets",
+      "reviewRequired": true
+    },
+    {
+      "id": "penthouse",
+      "defaultMark": "lounge",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/episodeLocations.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "showroom",
+      "defaultMark": "manager",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/episodeLocations.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "neighborhoodRestaurant",
+      "defaultMark": "owner",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/episodeLocations.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "privateJet",
+      "defaultMark": "aisle",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/episodeLocations.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "hospitalCorridor",
+      "defaultMark": "corridor",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/episodeLocations.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "hospitalExterior",
+      "defaultMark": "sidewalk",
+      "defaultPalette": "cityNight",
+      "supportedPalettes": [
+        "cityNight",
+        "night",
+        "dusk"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/episodeLocations.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "classroom",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets",
+      "reviewRequired": true
+    },
+    {
+      "id": "cafeteria",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets",
+      "reviewRequired": true
+    },
+    {
+      "id": "city",
+      "defaultMark": "center",
+      "defaultPalette": "afternoon",
+      "supportedPalettes": [
+        "afternoon",
+        "day",
+        "golden",
+        "dusk",
+        "cityNight",
+        "night"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets",
+      "reviewRequired": true
+    },
+    {
+      "id": "park",
+      "defaultMark": "center",
+      "defaultPalette": "afternoon",
+      "supportedPalettes": [
+        "afternoon",
+        "day",
+        "golden",
+        "dusk",
+        "night"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets",
+      "reviewRequired": true
+    },
+    {
+      "id": "stadium",
+      "defaultMark": "center",
+      "defaultPalette": "afternoon",
+      "supportedPalettes": [
+        "afternoon",
+        "day",
+        "golden",
+        "dusk",
+        "stadiumNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets",
+      "reviewRequired": true
+    },
+    {
+      "id": "apartments",
+      "defaultMark": "street",
+      "defaultPalette": "golden",
+      "supportedPalettes": [
+        "afternoon",
+        "day",
+        "golden",
+        "dusk",
+        "cityNight",
+        "night"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets",
+      "reviewRequired": true
+    },
+    {
+      "id": "rooftop",
+      "defaultMark": "center",
+      "defaultPalette": "rooftopNight",
+      "supportedPalettes": [
+        "rooftopNight",
+        "night",
+        "dusk",
+        "golden"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets",
+      "reviewRequired": true
+    },
+    {
+      "id": "void",
+      "defaultMark": "center",
+      "defaultPalette": "void",
+      "supportedPalettes": [
+        "void"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets",
+      "reviewRequired": true
+    },
+    {
+      "id": "forest",
+      "defaultMark": "clearing",
+      "defaultPalette": "day",
+      "supportedPalettes": [
+        "day",
+        "afternoon",
+        "golden",
+        "dusk",
+        "night"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/worldPacks.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "beach",
+      "defaultMark": "sand",
+      "defaultPalette": "golden",
+      "supportedPalettes": [
+        "golden",
+        "day",
+        "afternoon",
+        "dusk",
+        "night"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/worldPacks.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "desert",
+      "defaultMark": "oasis",
+      "defaultPalette": "golden",
+      "supportedPalettes": [
+        "golden",
+        "day",
+        "afternoon",
+        "dusk"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/worldPacks.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "mountains",
+      "defaultMark": "trail",
+      "defaultPalette": "day",
+      "supportedPalettes": [
+        "day",
+        "afternoon",
+        "golden",
+        "dusk",
+        "night"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/worldPacks.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "farm",
+      "defaultMark": "field",
+      "defaultPalette": "afternoon",
+      "supportedPalettes": [
+        "afternoon",
+        "day",
+        "golden",
+        "dusk"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/worldPacks.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "underwater",
+      "defaultMark": "seabed",
+      "defaultPalette": "night",
+      "supportedPalettes": [
+        "night"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/worldPacks.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "laboratory",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/worldPacks.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "airportTerminal",
+      "defaultMark": "concourse",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/worldPacks.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "subwayStation",
+      "defaultMark": "platform",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight",
+        "interior",
+        "night"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/worldPacks.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "officeTower",
+      "defaultMark": "lobby",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/worldPacks.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "factory",
+      "defaultMark": "aisle",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight",
+        "interior",
+        "night"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/worldPacks.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "museum",
+      "defaultMark": "gallery",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/worldPacks.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "spaceStation",
+      "defaultMark": "corridor",
+      "defaultPalette": "void",
+      "supportedPalettes": [
+        "void",
+        "interiorNight",
+        "night"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/worldPacks.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "arctic",
+      "defaultMark": "camp",
+      "defaultPalette": "day",
+      "supportedPalettes": [
+        "day"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "trainStation",
+      "defaultMark": "platform",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "schoolCampus",
+      "defaultMark": "quad",
+      "defaultPalette": "afternoon",
+      "supportedPalettes": [
+        "afternoon"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "warehouse",
+      "defaultMark": "aisle",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "shoppingMall",
+      "defaultMark": "atrium",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "supermarket",
+      "defaultMark": "aisle",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "bank",
+      "defaultMark": "lobby",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "courtroom",
+      "defaultMark": "well",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "policeStation",
+      "defaultMark": "desk",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "fireStation",
+      "defaultMark": "bay",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "prison",
+      "defaultMark": "corridor",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "library",
+      "defaultMark": "reading",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "hotel",
+      "defaultMark": "lobby",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "resort",
+      "defaultMark": "pool",
+      "defaultPalette": "golden",
+      "supportedPalettes": [
+        "golden"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "restaurantKitchen",
+      "defaultMark": "prep",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "zoo",
+      "defaultMark": "viewing",
+      "defaultPalette": "afternoon",
+      "supportedPalettes": [
+        "afternoon"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "themePark",
+      "defaultMark": "plaza",
+      "defaultPalette": "golden",
+      "supportedPalettes": [
+        "golden"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "concertArena",
+      "defaultMark": "floor",
+      "defaultPalette": "stadiumNight",
+      "supportedPalettes": [
+        "stadiumNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "spaceship",
+      "defaultMark": "corridor",
+      "defaultPalette": "void",
+      "supportedPalettes": [
+        "void"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "moonBase",
+      "defaultMark": "habitat",
+      "defaultPalette": "night",
+      "supportedPalettes": [
+        "night"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "ancientCity",
+      "defaultMark": "market",
+      "defaultPalette": "golden",
+      "supportedPalettes": [
+        "golden"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "historicalInterior",
+      "defaultMark": "hall",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "fantasyWorld",
+      "defaultMark": "portal",
+      "defaultPalette": "dusk",
+      "supportedPalettes": [
+        "dusk"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "postApocalypticCity",
+      "defaultMark": "street",
+      "defaultPalette": "dusk",
+      "supportedPalettes": [
+        "dusk"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/extendedWorlds.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_universityCampus",
+      "defaultMark": "quad",
+      "defaultPalette": "afternoon",
+      "supportedPalettes": [
+        "afternoon"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_operatingTheatre",
+      "defaultMark": "entry",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_outdoorTrainPlatform",
+      "defaultMark": "platform",
+      "defaultPalette": "golden",
+      "supportedPalettes": [
+        "golden"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_downtown",
+      "defaultMark": "center",
+      "defaultPalette": "golden",
+      "supportedPalettes": [
+        "golden"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_street",
+      "defaultMark": "center",
+      "defaultPalette": "afternoon",
+      "supportedPalettes": [
+        "afternoon"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_apartment",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_luxuryVilla",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_office",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_classroom",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_lectureHall",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_library",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_hospitalWard",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_factory",
+      "defaultMark": "center",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_restaurant",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_cafe",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_mall",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_airport",
+      "defaultMark": "center",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_railStation",
+      "defaultMark": "center",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_forest",
+      "defaultMark": "center",
+      "defaultPalette": "day",
+      "supportedPalettes": [
+        "day"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_mountain",
+      "defaultMark": "center",
+      "defaultPalette": "day",
+      "supportedPalettes": [
+        "day"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_beach",
+      "defaultMark": "center",
+      "defaultPalette": "golden",
+      "supportedPalettes": [
+        "golden"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_desert",
+      "defaultMark": "center",
+      "defaultPalette": "golden",
+      "supportedPalettes": [
+        "golden"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_futureCity",
+      "defaultMark": "center",
+      "defaultPalette": "night",
+      "supportedPalettes": [
+        "night"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_scifiLab",
+      "defaultMark": "center",
+      "defaultPalette": "night",
+      "supportedPalettes": [
+        "night"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_ancientForum",
+      "defaultMark": "center",
+      "defaultPalette": "afternoon",
+      "supportedPalettes": [
+        "afternoon"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_doomsdayBunker",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_familyHome",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_celebrationHall",
+      "defaultMark": "center",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    }
+  ]
+}
