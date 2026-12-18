@@ -113,7 +113,12 @@ jobs:
           npm run typecheck
           npm test
           node tools/qc/episode-registry-validate.mjs "$EPISODE_SLUG"
-          node tools/qa.cjs audit "$EPISODE_SLUG"
+          node tools/qa.cjs audit "$EPISODE_SLUG" || {
+            echo "::group::Shot plan diagnostics (audit failed)"
+            node -e "const e=require('./public/episodes/'+process.env.EPISODE_SLUG+'/episode.json');e.shots.forEach((s,i)=>console.log('SHOT',i,s.id,'set='+s.set,'time='+s.time,'cam='+JSON.stringify(s.camera),'actors='+JSON.stringify((s.actors||[]).map(a=>[a.id,a.pos])),'crowd='+(s.crowd?s.crowd.count:0),'vo='+JSON.stringify(s.vo)))"
+            echo "::endgroup::"
+            exit 1
+          }
       - name: Real Chromium 1080p60 smoke render
         run: node tools/cloud/preflight-render.mjs "$EPISODE_SLUG"
       - name: Publish validated timing input for downstream jobs
