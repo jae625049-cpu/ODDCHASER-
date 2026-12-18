@@ -13,6 +13,7 @@ on:
       - "ODDCHASER — Continuous quality gates"
       - "ODDCHASER — Universal AI Production (60 FPS)"
       - "ODDCHASER — Bootstrap engine from ZIP"
+      - "ODDCHASER — Dependency advisory repair"
     types: [completed]
 
 permissions:
