@@ -48,6 +48,11 @@ ${res.length - failed}/${res.length} passed`);
       if (criticalWarnings.length) {
         console.error(`\nPRE-FLIGHT BLOCKED: ${criticalWarnings.length} critical visual warning(s) remain (camera bounds, floor contact or full-body framing).`);
       }
+      // Diagnostics only: surface each blocking finding as a GitHub annotation so failures are readable via the API.
+      for (const f of [...errors, ...criticalWarnings].slice(0, 40)) {
+        const line = JSON.stringify(f).replace(/[\r\n%]/g, ' ').slice(0, 900);
+        console.log(`::error title=AUDIT ${f.sev}/${f.check}::${line}`);
+      }
       code = errors.length || criticalWarnings.length ? 1 : 0;
     }
   } finally {
