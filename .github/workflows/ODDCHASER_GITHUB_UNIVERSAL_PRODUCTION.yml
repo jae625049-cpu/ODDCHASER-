@@ -1,0 +1,298 @@
+name: ODDCHASER — Universal AI Production (60 FPS)
+
+# ONE-CLICK PRODUCTION
+# Click "Run workflow" — there are intentionally no inputs.
+# The test-episode configuration is hardcoded in the env block below and in the
+# render matrix. To produce a different episode, edit those values in a commit.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  EPISODE_SLUG: oddchaser-37s-test
+  VOICEOVER_PATH: "ElevenLabs_2026-12-17T14_06_52_Adam - Articulate Engineering Professor_pvc_s50_sim75_v4.mp3"
+  SUBTITLE_PATH: ODDCHASER_37S_VOICEOVER.srt
+  AUTO_DIRECT: "true"
+  ODDCHASER_SHARDS: "0,1,2,3,4,5,6,7,8,9,10,11"
+
+# GitHub does not allow the env context in concurrency.group, so the slug is literal here.
+concurrency:
+  group: oddchaser-render-oddchaser-37s-test
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Validate episode, SRT, voiceover and browser render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout production project
+        uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Validate shard selection and resume inputs
+        # Args: shards, reuse_run_id (none), shard count, assemble_only (false)
+        run: node tools/cloud/validate-shard-selection.mjs "$ODDCHASER_SHARDS" "" 12 "false"
+      - name: Install FFmpeg and local fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation2 fonts-dejavu-core
+          fc-cache -f
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Verify direct dependencies and lockfile
+        run: npm run deps:verify
+      - name: Install Remotion Chromium
+        run: npx remotion browser ensure
+      - name: Generate deterministic first-pass shot plan from SRT
+        run: node tools/production/auto-director.mjs "$EPISODE_SLUG" "$SUBTITLE_PATH" --force
+      - name: Regenerate timing and validate source assets
+        run: |
+          node tools/cloud/timing-from-srt.mjs "$EPISODE_SLUG" "$SUBTITLE_PATH" "$VOICEOVER_PATH"
+          node tools/cloud/validate-episode.mjs "$EPISODE_SLUG" "$VOICEOVER_PATH" "$SUBTITLE_PATH"
+          node tools/cloud/pipeline-selftest.mjs "$EPISODE_SLUG" 12 "$VOICEOVER_PATH" "$SUBTITLE_PATH"
+          node tools/qc/asset-integrity.mjs "$EPISODE_SLUG" "$VOICEOVER_PATH" "$SUBTITLE_PATH"
+      - name: Verify shard manifest and resume safety
+        run: |
+          node tools/cloud/shard-manifest-selftest.mjs
+          node tools/cloud/shard-pool-selftest.mjs
+          node tools/cloud/assemble-shards-selftest.mjs
+      - name: Run ODDCHASER Master static QC
+        run: node tools/qc/master-qc.cjs "public/episodes/$EPISODE_SLUG/episode.json"
+      - name: Run furniture seating and stand-up clearance audit
+        run: node tools/qc/furniture-layout-selftest.cjs
+      - name: Run smart-layout unit tests and cinematic director analysis
+        run: |
+          node tools/qc/smart-layout-selftest.cjs
+          node tools/qc/cinematic-analysis.cjs "public/episodes/$EPISODE_SLUG/episode.json"
+      - name: Run camera, grounding and overlay regression checks
+        run: node tools/qc/scene-repair-selftest.cjs
+      - name: Typecheck, engine self-tests and full scene audit
+        run: |
+          npm run typecheck
+          npm test
+          node tools/qc/episode-registry-validate.mjs "$EPISODE_SLUG"
+          node tools/qa.cjs audit "$EPISODE_SLUG" || {
+            echo "::group::Shot plan diagnostics (audit failed)"
+            node -e "const e=require('./public/episodes/'+process.env.EPISODE_SLUG+'/episode.json');e.shots.forEach((s,i)=>console.log('SHOT',i,s.id,'set='+s.set,'time='+s.time,'cam='+JSON.stringify(s.camera),'actors='+JSON.stringify((s.actors||[]).map(a=>[a.id,a.pos])),'crowd='+(s.crowd?s.crowd.count:0),'vo='+JSON.stringify(s.vo)))"
+            echo "::endgroup::"
+            exit 1
+          }
+      - name: Real Chromium 1080p60 smoke render
+        run: node tools/cloud/preflight-render.mjs "$EPISODE_SLUG"
+      - name: Publish validated timing input for downstream jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddchaser-${{ env.EPISODE_SLUG }}-validated-timing
+          path: |
+            public/episodes/${{ env.EPISODE_SLUG }}/episode.json
+            public/episodes/${{ env.EPISODE_SLUG }}/timing.json
+          if-no-files-found: error
+          retention-days: 7
+
+  audio:
+    name: Build and validate full soundtrack
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Checkout production project
+        uses: actions/checkout@v4
+      - name: Download validated timing input
+        uses: actions/download-artifact@v4
+        with:
+          name: oddchaser-${{ env.EPISODE_SLUG }}-validated-timing
+          path: out/validated-inputs
+      - name: Apply validated timing input
+        run: |
+          mkdir -p "public/episodes/$EPISODE_SLUG"
+          cp out/validated-inputs/episode.json "public/episodes/$EPISODE_SLUG/episode.json"
+          cp out/validated-inputs/timing.json "public/episodes/$EPISODE_SLUG/timing.json"
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install FFmpeg and audio dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy
+      - name: Generate narration, music, ambience and SFX mix
+        run: python -I tools/sfx/episode_audio.py "$EPISODE_SLUG"
+      - name: Verify exact duration, 48 kHz stereo and clipping
+        run: python tools/cloud/validate_mix.py "$EPISODE_SLUG" "public/episodes/$EPISODE_SLUG/mix-qc.json"
+      - name: Compress mix for artifact transfer
+        run: ffmpeg -hide_banner -loglevel error -y -i public/episodes/$EPISODE_SLUG/mix.wav -c:a flac -compression_level 8 public/episodes/$EPISODE_SLUG/mix.flac
+      - name: Upload generated mix
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddchaser-${{ env.EPISODE_SLUG }}-mix
+          path: |
+            public/episodes/${{ env.EPISODE_SLUG }}/mix.flac
+            public/episodes/${{ env.EPISODE_SLUG }}/mix-qc.json
+          if-no-files-found: error
+          retention-days: 7
+
+  render:
+    name: Render frame shard ${{ matrix.shard }} / 12
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - name: Checkout production project
+        uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Download validated timing input
+        uses: actions/download-artifact@v4
+        with:
+          name: oddchaser-${{ env.EPISODE_SLUG }}-validated-timing
+          path: out/validated-inputs
+      - name: Apply validated timing input
+        run: |
+          mkdir -p "public/episodes/$EPISODE_SLUG"
+          cp out/validated-inputs/episode.json "public/episodes/$EPISODE_SLUG/episode.json"
+          cp out/validated-inputs/timing.json "public/episodes/$EPISODE_SLUG/timing.json"
+      - name: Compute immutable engine fingerprint
+        run: |
+          HASH=$(node tools/cloud/engine-fingerprint.mjs "$EPISODE_SLUG" "$VOICEOVER_PATH" "$SUBTITLE_PATH")
+          echo "ODDCHASER_ENGINE_SHA256=$HASH" >> "$GITHUB_ENV"
+      - name: Install FFmpeg and local fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-liberation2 fonts-dejavu-core
+          fc-cache -f
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Verify direct dependencies and lockfile
+        run: npm run deps:verify
+      - name: Install Remotion Chromium
+        run: npx remotion browser ensure
+      - name: Render and verify frame shard
+        run: node tools/cloud/render-shard.mjs "$EPISODE_SLUG" "${{ matrix.shard }}" 12
+      - name: Upload frame shard
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddchaser-${{ env.EPISODE_SLUG }}-shard-${{ matrix.shard }}
+          path: |
+            out/cloud-shards/chunk-${{ matrix.shard }}.mp4
+            out/cloud-shards/chunk-${{ matrix.shard }}.meta.json
+          if-no-files-found: error
+          retention-days: 7
+
+  assemble:
+    name: Merge shards, assemble and verify final MP4
+    if: ${{ always() && needs.preflight.result == 'success' && needs.render.result != 'cancelled' }}
+    needs: [preflight, audio, render]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout production project
+        uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Download validated timing input
+        uses: actions/download-artifact@v4
+        with:
+          name: oddchaser-${{ env.EPISODE_SLUG }}-validated-timing
+          path: out/validated-inputs
+      - name: Apply validated timing input
+        run: |
+          mkdir -p "public/episodes/$EPISODE_SLUG"
+          cp out/validated-inputs/episode.json "public/episodes/$EPISODE_SLUG/episode.json"
+          cp out/validated-inputs/timing.json "public/episodes/$EPISODE_SLUG/timing.json"
+      - name: Compute immutable engine fingerprint
+        run: |
+          HASH=$(node tools/cloud/engine-fingerprint.mjs "$EPISODE_SLUG" "$VOICEOVER_PATH" "$SUBTITLE_PATH")
+          echo "ODDCHASER_ENGINE_SHA256=$HASH" >> "$GITHUB_ENV"
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Download successful shards from this run
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: oddchaser-${{ env.EPISODE_SLUG }}-shard-*
+          path: out/current-shards
+          merge-multiple: true
+      - name: Validate and merge shard pool
+        # Fails the job unless all 12 shards are present and valid (no reused pool in one-click mode).
+        run: node tools/cloud/prepare-shard-pool.mjs "$EPISODE_SLUG" 12 out/reused-shards out/current-shards out/cloud-shards
+      - name: Preserve validated shard pool for future retries
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddchaser-${{ env.EPISODE_SLUG }}-shard-pool
+          path: |
+            out/cloud-shards/chunk-*.mp4
+            out/cloud-shards/chunk-*.meta.json
+            out/cloud-shards/shard-pool-report.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Download verified soundtrack mix
+        if: ${{ needs.audio.result == 'success' }}
+        uses: actions/download-artifact@v4
+        with:
+          name: oddchaser-${{ env.EPISODE_SLUG }}-mix
+          path: public/episodes/${{ env.EPISODE_SLUG }}
+      - name: Assemble video and verify every output stream
+        if: ${{ needs.audio.result == 'success' }}
+        run: node tools/cloud/assemble-shards.mjs "$EPISODE_SLUG" 12 "$VOICEOVER_PATH" "public/episodes/$EPISODE_SLUG/mix.flac"
+      - name: Run final media QC and generate report
+        if: ${{ needs.audio.result == 'success' }}
+        run: node tools/qc/master-qc.cjs "public/episodes/$EPISODE_SLUG/episode.json" final/$EPISODE_SLUG.mp4 final/$EPISODE_SLUG.qc.json
+      - name: Decode and signal-check every frame of the final MP4
+        if: ${{ needs.audio.result == 'success' }}
+        run: python3 tools/qc/full-frame-visual-qc.py "final/$EPISODE_SLUG.mp4" "final/$EPISODE_SLUG.full-frame-visual-qc.json"
+      - name: Run additional sampled exposure signal analysis
+        if: ${{ needs.audio.result == 'success' }}
+        run: node tools/qc/visual-signal-qc.cjs "final/$EPISODE_SLUG.mp4" "final/$EPISODE_SLUG.visual-signal.json"
+      - name: Generate full-shot visual review contact sheets
+        if: ${{ needs.audio.result == 'success' }}
+        run: node tools/qc/contact-sheet.mjs "final/$EPISODE_SLUG.mp4" "public/episodes/$EPISODE_SLUG/timing.json" final/post-render-review
+      - name: Re-check source assets and cinematic metadata in the assembly job
+        if: ${{ needs.audio.result == 'success' }}
+        run: |
+          node tools/qc/asset-integrity.mjs "$EPISODE_SLUG" "$VOICEOVER_PATH" "$SUBTITLE_PATH"
+          node tools/qc/cinematic-analysis.cjs "public/episodes/$EPISODE_SLUG/episode.json"
+      - name: Run offline AI-assisted technical video inspection
+        if: ${{ needs.audio.result == 'success' }}
+        run: |
+          node tools/ai/inspect-video.mjs "final/$EPISODE_SLUG.mp4" "$EPISODE_SLUG"
+          node tools/ai/production-gate.mjs "out/ai-review/$EPISODE_SLUG/technical-review.json"
+      - name: Upload AI inspection and repair evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ODDCHASER-${{ env.EPISODE_SLUG }}-AI-REVIEW-EVIDENCE
+          path: out/ai-review/${{ env.EPISODE_SLUG }}/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Package technically verified output for mandatory human review
+        if: ${{ needs.audio.result == 'success' }}
+        run: node tools/qc/package-review-candidate.mjs "$EPISODE_SLUG"
+      - name: Upload review candidate and complete QC evidence (not publication-approved)
+        if: ${{ needs.audio.result == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ODDCHASER-${{ env.EPISODE_SLUG }}-REVIEW-CANDIDATE
+          path: release-candidate/**
+          if-no-files-found: error
+          retention-days: 14
