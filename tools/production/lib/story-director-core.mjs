@@ -313,11 +313,14 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     if (timeStop && setId === 'city') {
       const q = norm(text);
       if (/what if|the entire city/.test(q)) size = 'wide';
-      else if (/freezes|cars halt|people stand|perfectly still/.test(q)) size = 'wide';
+      else if (/freezes/.test(q)) size = 'wide';
+      else if (/cars halt/.test(q)) size = 'medium';
+      else if (/people stand|perfectly still/.test(q)) size = 'medium';
       else if (/rain hangs|suspended like glass|falling drop/.test(q)) size = 'close';
       else if (/step into|walk between/.test(q)) size = 'full';
-      else if (/reach out|touch a falling/.test(q)) size = 'insert';
+      else if (/reach|touch|falling drop/.test(q)) size = 'insert';
       else if (/whole world belongs/.test(q)) size = 'wide';
+      else if (/but you can still move/.test(q)) size = 'medium';
       else if (/sound behind|hear a sound/.test(q)) size = 'close';
       else if (/starting again|time is starting/.test(q)) size = 'wide';
     }
@@ -347,7 +350,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
       angle: sign * (16 + (seed % 17)), height: ({ establishing: 14, wide: 10, full: 8, medium: 6, close: 4, xclose: 2, insert: 10 })[size],
       amount: wideish ? 0.4 : 0.55,
       ...(size === 'insert' ? { focus: 'handR' } : {}),
-      ...(timeStop && /sound behind|hear a sound/.test(norm(text)) ? { angle: 145, height: 5, over: 'hero' } : {}),
+      ...(timeStop && /sound behind|hear a sound/.test(norm(text)) ? { angle: 145, height: 7 } : {}),
       ...(timeStop && /starting again|time is starting/.test(norm(text)) ? { height: 13, amount: 0.5 } : {}),
     };
     // Room-aware camera planning: an establishing shot inside a bounded room asks the
