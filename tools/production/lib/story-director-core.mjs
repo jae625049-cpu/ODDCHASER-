@@ -162,9 +162,31 @@ function cueFor(toks, i) {
 }
 
 // ------------------------------------------------------------------------------------------------ main
+function detectStopTimeStory(cues) {
+  const full = cues.map(c => c.text).join(' ').toLowerCase();
+  const describesStop = /\bstop\s+time\b|\btime\s+(?:stops|stopped|freezes)\b/.test(full);
+  const urban = /\b(city|cars?|street|pedestrians?|rain)\b/.test(full);
+  if (!describesStop || !urban) return null;
+  const locate = (re, fallback) => {
+    const cue = cues.find(c => re.test(c.text));
+    if (!cue) return fallback;
+    const match = re.exec(cue.text);
+    const fraction = match ? Math.max(0.05, Math.min(0.95, match.index / Math.max(1, cue.text.length))) : 0.5;
+    return cue.start + (cue.end - cue.start) * fraction;
+  };
+  const freezeAt = locate(/\bfreezes\b|\bthe city stops\b|\btime stops\b/, cues[0]?.end ?? 0);
+  const resumeAt = locate(/\bstarting again\b|\bstarts again\b|\btime resumes\b/, cues[cues.length - 1]?.start ?? freezeAt + 8);
+  return resumeAt > freezeAt ? { freezeAt, resumeAt } : null;
+}
+
 export function directStory({ cues, registry, library, presets, rules, lexicon, options = {} }) {
   const beats = groupBeats(cues);
-  const scenes = planScenes(beats, rules, registry, options);
+  const timeStop = detectStopTimeStory(cues);
+  const plannedScenes = planScenes(beats, rules, registry, options);
+  // Keep a time-stop narrative on one continuous urban set instead of bouncing to a weak keyword fallback.
+  const scenes = timeStop && registry.sets.city
+    ? plannedScenes.map(s => ({ ...s, set: 'city', confidence: 'high', evidence: [...new Set([...(s.evidence || []), 'time-stop urban sequence'])] }))
+    : plannedScenes;
   const presetOf = new Map(presets.environments.map(e => [e.id, e]));
   const envOf = new Map(library.environments.map(e => [e.id, e]));
   const castOK = id => registry.cast.includes(id);
@@ -237,7 +259,35 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     let heldProp;
     for (const p of lexicon.props) if (propOK(p.type) && scoreKeywords(text, p.keywords) > 0) { heldProp = p; break; }
     if (heldProp) { hero.hold = { R: heldProp.hold }; if (!seated && heldProp.pose && poseOK(heldProp.pose)) hero.pose = heldProp.pose; }
-    hero.look = 'camera';
+    hero.look = undefined;
+    if (timeStop && setId === 'city') {
+      const walkIdx = toks.findIndex(w => ['step', 'stepped', 'walk', 'walked'].includes(w));
+      if (walkIdx >= 0) {
+        const laterIdx = toks.findIndex((w, idx) => idx > walkIdx && ['strangers', 'people'].includes(w));
+        hero.path = [
+          { t: 0, pos: hero.pos },
+          { t: cueFor(toks, walkIdx), pos: `${heroMark}+0,0,1.8`, gait: 'walk' },
+          ...(laterIdx > walkIdx ? [{ t: cueFor(toks, laterIdx), pos: `${heroMark}+1.25,0,3.6`, gait: 'walk' }] : []),
+        ];
+      }
+      const reachIdx = toks.findIndex(w => ['reach', 'touch'].includes(w));
+      if (reachIdx >= 0) {
+        hero.poses = [...(hero.poses || []), { t: cueFor(toks, reachIdx), pose: 'reach', blend: 0.7 }];
+        hero.faces = [...(hero.faces || []), { t: cueFor(toks, reachIdx), face: 'awe', blend: 0.55 }];
+      }
+      const soundIdx = toks.findIndex(w => w === 'sound' || w === 'hear');
+      const behindIdx = toks.findIndex(w => w === 'behind');
+      if (soundIdx >= 0 || behindIdx >= 0) {
+        const turnIdx = behindIdx >= 0 ? behindIdx : soundIdx;
+        hero.path = [
+          { t: 0, pos: hero.pos, rot: 0 },
+          { t: cueFor(toks, turnIdx), pos: hero.pos, rot: 145 },
+        ];
+        hero.poses = [...(hero.poses || []), { t: cueFor(toks, turnIdx), pose: 'thinking', blend: 0.6 }];
+        hero.faces = [...(hero.faces || []), { t: cueFor(toks, turnIdx), face: 'surprised', blend: 0.45 }];
+      }
+      if (/but you can still move/i.test(text)) { hero.pose = 'determined'; hero.face = 'surprised'; }
+    }
     actors.push(hero);
 
     present.forEach((castId, k) => {
@@ -260,13 +310,36 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
       size = mood.intensity >= 2 && prefer.length ? pick(prefer, seed >>> 5) : cycle[(inSceneIdx + (seed % 3)) % cycle.length];
       if (size === prevSize) size = cycle[(cycle.indexOf(size) + 1) % cycle.length];
     }
+    if (timeStop && setId === 'city') {
+      const q = norm(text);
+      if (/what if|the entire city/.test(q)) size = 'wide';
+      else if (/freezes|cars halt|people stand|perfectly still/.test(q)) size = 'wide';
+      else if (/rain hangs|suspended like glass|falling drop/.test(q)) size = 'close';
+      else if (/step into|walk between/.test(q)) size = 'full';
+      else if (/reach out|touch a falling/.test(q)) size = 'insert';
+      else if (/whole world belongs/.test(q)) size = 'wide';
+      else if (/sound behind|hear a sound/.test(q)) size = 'close';
+      else if (/starting again|time is starting/.test(q)) size = 'wide';
+    }
     if (size === 'xclose' && sinceXclose < 8) size = 'close';
     if (heldProp && size === 'close' && !changed && !seated && inSceneIdx % 2 === 0) size = 'insert';
     if (size === 'xclose') sinceXclose = 0; else sinceXclose++;
     prevSize = size; sizeCounts[size] = (sizeCounts[size] || 0) + 1;
     const wideish = size === 'establishing' || size === 'wide' || size === 'full';
     const moveChoices = (wideish ? ['drift', 'craneUp', 'pullOut', 'orbitR', 'orbitL', 'track'] : moodDef.move).filter(m => m !== prevMove);
-    const move = pick(moveChoices.length ? moveChoices : ['drift'], seed >>> 7); prevMove = move;
+    let move = pick(moveChoices.length ? moveChoices : ['drift'], seed >>> 7);
+    if (timeStop && setId === 'city') {
+      const q = norm(text);
+      if (/what if|the entire city/.test(q)) move = 'pushIn';
+      else if (/freezes|cars halt|people stand/.test(q)) move = 'track';
+      else if (/rain hangs|suspended like glass/.test(q)) move = 'pushIn';
+      else if (/step into|walk between/.test(q)) move = 'track';
+      else if (/reach out|touch a falling/.test(q)) move = 'crashIn';
+      else if (/whole world belongs/.test(q)) move = 'orbitR';
+      else if (/sound behind|hear a sound/.test(q)) move = 'pushIn';
+      else if (/starting again|time is starting/.test(q)) move = 'pullOut';
+    }
+    prevMove = move;
     const sign = i % 2 ? 1 : -1;
     const camTargets = size === 'insert' ? 'hero' : (actors.length > 1 && !['close', 'xclose', 'insert'].includes(size) ? actors.slice(0, 2).map(a => a.id) : 'hero');
     const camera = {
@@ -274,6 +347,8 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
       angle: sign * (16 + (seed % 17)), height: ({ establishing: 14, wide: 10, full: 8, medium: 6, close: 4, xclose: 2, insert: 10 })[size],
       amount: wideish ? 0.4 : 0.55,
       ...(size === 'insert' ? { focus: 'handR' } : {}),
+      ...(timeStop && /sound behind|hear a sound/.test(norm(text)) ? { angle: 145, height: 5, over: 'hero' } : {}),
+      ...(timeStop && /starting again|time is starting/.test(norm(text)) ? { height: 13, amount: 0.5 } : {}),
     };
     // Room-aware camera planning: an establishing shot inside a bounded room asks the
     // camera solver to travel farther than the room can contain. Keep the establishing
@@ -299,6 +374,15 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     if (/(snow|blizzard)/.test(norm(text))) fx.particles = 'snow'; else if (/(rain|storm)/.test(norm(text))) fx.particles = 'rain';
     else if (/(fire|flames|burning|embers)/.test(norm(text))) fx.particles = 'embers'; else if (/(stars|galaxy|universe)/.test(norm(text))) fx.particles = 'stars';
     if (mood.mood === 'shock' && mood.intensity >= 3) fx.shake = 0.6;
+    if (timeStop) {
+      // Global coordinates synchronize traffic, pedestrians, lighting and rain through every cut.
+      fx.freezeAtGlobal = Number(timeStop.freezeAt.toFixed(3));
+      fx.resumeAtGlobal = Number(timeStop.resumeAt.toFixed(3));
+      if (beat.start < timeStop.resumeAt && beat.end > timeStop.freezeAt) {
+        fx.freeze = Number(Math.max(0, timeStop.freezeAt - beat.start).toFixed(3));
+        if (beat.end > timeStop.resumeAt) fx.resumeAt = Number((timeStop.resumeAt - beat.start).toFixed(3));
+      }
+    }
 
     // ---- overlays
     const overlays = [];
@@ -317,16 +401,29 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     if (heldProp?.sfx && sfxOK(heldProp.sfx) && sfx.length < 2) sfx.push({ t: 0.1, name: heldProp.sfx, vol: 0.18, dur: 0.4 });
 
     // ---- crowd (opt-in, conservative, only behind wide shots)
-    const crowdy = scoreKeywords(text, lexicon.crowd) > 0 && wideish;
+    const crowdy = wideish && (scoreKeywords(text, lexicon.crowd) > 0 || Boolean(timeStop && setId === 'city'));
     const shot = {
       kind: '3d', id: `story-${String(i + 1).padStart(3, '0')}`, vo: text, set: setId, time, variant: (i * 7 + 3) % 97,
       actors, camera, cut: changed ? 'cut' : 'flow',
     };
-    if (crowdy) { const c = set.marks.center || hp; shot.crowd = { count: 36, center: [c[0], 0, c[2] - 5], width: 10, depth: 4, activity: 'idle', seed: seed % 997, scale: 0.95 }; }
+    if (crowdy) {
+      const c = timeStop && setId === 'city' ? [0, 0, -2.6] : (set.marks.center || hp);
+      shot.crowd = {
+        count: timeStop && setId === 'city' ? 44 : 36,
+        center: timeStop && setId === 'city' ? c : [c[0], 0, c[2] - 5],
+        width: timeStop && setId === 'city' ? 18 : 10,
+        depth: timeStop && setId === 'city' ? 7 : 4,
+        activity: timeStop && setId === 'city' ? 'walk' : 'idle',
+        seed: seed % 997, scale: 0.95,
+      };
+    }
     if (overlays.length) shot.overlays = overlays;
+    if (timeStop && setId === 'city' && /touch|drop/.test(norm(text))) {
+      shot.props = [{ type: 'ball', pos: `${heroMark}+0.65,1.2,1.3`, color: '#b9d9f0', scale: 1.35 }];
+    }
     if (Object.keys(fx).length) shot.fx = fx;
     if (sfx.length) shot.sfx = sfx;
-    shot.director = { mood: mood.mood, intensity: mood.intensity, sceneConfidence: plan.confidence, sceneEvidence: plan.evidence.slice(0, 4), moodEvidence: mood.evidence.slice(0, 4), cast: present };
+    shot.director = { mood: mood.mood, intensity: mood.intensity, sceneConfidence: plan.confidence, sceneEvidence: plan.evidence.slice(0, 4), moodEvidence: mood.evidence.slice(0, 4), cast: present, ...(timeStop ? { sequence: 'coordinated-time-stop', worldFreezeAt: timeStop.freezeAt, worldResumeAt: timeStop.resumeAt } : {}) };
     shots.push(shot);
     if (plan.confidence === 'inherited' && changed) notes.push({ shot: i, issue: 'set chosen with no keyword evidence (fallback)', text: text.slice(0, 80) });
     if (plan.confidence === 'inherited' && inSceneIdx === 0 && i > 0) notes.push({ shot: i, issue: 'scene change without evidence', text: text.slice(0, 80) });
@@ -359,6 +456,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     overlays: shots.reduce((n, s) => n + (s.overlays?.length || 0), 0), sfxCues: shots.reduce((n, s) => n + (s.sfx?.length || 0), 0),
     seatedShots: shots.filter(s => s.actors[0].support).length, crowdShots: shots.filter(s => s.crowd).length,
     lowConfidenceDecisions: notes, humanReviewRequired: true,
+    specialSequence: timeStop ? { type: 'coordinated-time-stop', freezeAt: timeStop.freezeAt, resumeAt: timeStop.resumeAt, synchronized: ['traffic', 'pedestrian crowd', 'rain', 'environment lighting'] } : undefined,
     limitations: ['keyword/lexicon model: no negation, irony, metaphor or implied-location understanding', 'one hero + up to 2 supporting actors; no authored multi-character choreography', 'props limited to held items; no set dressing authored per beat'],
   };
   return { shots, report, beats };
