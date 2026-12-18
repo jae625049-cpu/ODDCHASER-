@@ -35,6 +35,15 @@ const srt2 = parseSrt(`1\n00:00:00,000 --> 00:00:03,000\nThe scientist stepped i
 const c = directStory({ cues: srt2, ...ctx });
 check('genre reuse: laboratory + spaceship selected from text', c.report.uniqueSets.includes('laboratory') && (c.report.uniqueSets.includes('spaceship') || c.report.uniqueSets.includes('spaceStation')), c.report.uniqueSets.join());
 check('genre reuse: supporting cast detected (scientist)', c.shots.some(s => s.actors.some(x => x.id === 'scientist')));
+const stopSrt = parseSrt(\`1\n00:00:00,000 --> 00:00:03,000\nWhat if you could stop time?\n\n2\n00:00:03,200 --> 00:00:06,550\nIn one second, the entire city freezes.\n\n3\n00:00:07,200 --> 00:00:08,250\nCars halt.\n\n4\n00:00:08,750 --> 00:00:10,800\nPeople stand perfectly still.\n\n5\n00:00:11,750 --> 00:00:16,550\nRain hangs in the air, every drop suspended like glass.\n\n6\n00:00:17,450 --> 00:00:19,100\nBut you can still move.\n\n7\n00:00:19,800 --> 00:00:24,350\nYou step into the silent street, walk between frozen strangers,\n\n8\n00:00:24,750 --> 00:00:27,500\nand reach out to touch a falling drop.\n\n9\n00:00:27,950 --> 00:00:29,800\nFor a moment, the whole world belongs to you.\n\n10\n00:00:30,000 --> 00:00:32,350\nThen you hear a sound behind you.\n\n11\n00:00:33,400 --> 00:00:37,950\nTime is starting again.\n\`);
+const stop = directStory({ cues: stopSrt, ...ctx });
+check('stop-time story stays in a single city environment', stop.shots.every(s => s.set === 'city'));
+check('freeze/resume markers are globally aligned across cuts', stop.shots.every(s => s.fx?.freezeAtGlobal !== undefined && s.fx?.resumeAtGlobal !== undefined) && stop.report.specialSequence?.type === 'coordinated-time-stop');
+check('wide coverage includes a moving pedestrian crowd', stop.shots.some(s => s.crowd?.activity === 'walk' && s.crowd.count >= 40));
+check('hero has word-timed walk, reach and turn actions', stop.shots.some(s => s.actors[0].path?.length >= 2) && stop.shots.some(s => s.actors[0].poses?.some(p => p.pose === 'reach')) && stop.shots.some(s => s.actors[0].path?.some(p => p.rot === 145)));
+check('rain and a tangible three-dimensional droplet are authored', stop.shots.some(s => s.fx?.particles === 'rain') && stop.shots.some(s => s.props?.some(p => p.type === 'ball' && p.color === '#b9d9f0')));
+check('camera coverage varies deliberately through the sequence', new Set(stop.shots.map(s => s.camera.shot)).size >= 4);
+
 const bad = (() => { try { directStory({ cues: [], ...ctx }); return false; } catch { return true; } })();
 check('empty input rejected', bad);
 console.log(failed ? `\n${failed} story-director check(s) FAILED` : '\nstory-director self-test: all checks passed');
