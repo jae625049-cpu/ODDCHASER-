@@ -280,7 +280,10 @@ if (cmd === 'sections') {
     console.error('sections without audio: ' + missing.map(s => s.id).join(' '));
     process.exit(1);
   }
-  const { pipeline } = await import('@huggingface/transformers');
+  const { pipeline } = await import('@huggingface/transformers').catch(() => {
+    console.error('The legacy "align" command needs @huggingface/transformers, which is no longer installed by default (it pulls native ML binaries into CI). Install it locally only when needed: npm i --no-save @huggingface/transformers');
+    process.exit(1);
+  });
   const asr = await pipeline('automatic-speech-recognition', 'Xenova/whisper-small.en', { dtype: 'fp32' });
   const sectionDur = [], shotOffset = {}, allWords = [];
   for (const [k, s] of secs.entries()) {
