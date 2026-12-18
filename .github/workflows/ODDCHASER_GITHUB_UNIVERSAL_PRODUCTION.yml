@@ -27,6 +27,13 @@ on:
     paths:
       - "src/episode/director.ts"
       - "src/episode/scene.ts"
+      - "src/episode/ShotView.tsx"
+      - "src/types.ts"
+      - "src/sets/city.tsx"
+      - "tools/production/lib/story-director-core.mjs"
+      - "tools/qc/story-director-selftest.mjs"
+      - "src/episode/selftest.ts"
+      - "data/engine/story-lexicon.json"
       - "tools/qc/wide-shot-framing-selftest.mjs"
       - ".github/workflows/ODDCHASER_GITHUB_UNIVERSAL_PRODUCTION.yml"
 
