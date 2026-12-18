@@ -107,7 +107,7 @@ jobs:
           fi
 
           # 2) Deterministic failure: one issue per workflow+branch, evidence attached, bounded by signature count.
-          SIG=$(sed -E 's/[0-9]+/N/g' failed-steps.txt | sort -u | sha256sum | cut -c1-12)
+          SIG=$( { sed -E 's/[0-9]+/N/g' failed-steps.txt; grep -m1 -E 'FAIL|Error:|error TS' failed.log | sed -E 's/.*\t//; s/[0-9]+/N/g' | cut -c1-160 || true; } | sort -u | sha256sum | cut -c1-12)
 
           {
             echo "## Failure details"
