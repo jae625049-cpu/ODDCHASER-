@@ -47,7 +47,7 @@ const Motes: React.FC<{ t: number; center: THREE.Vector3; kind: string }> = ({ t
     const y0 = r() * 4;
     const tt = t;
     const y = (((y0 - fall * tt) % 4) + 4) % 4;
-    const wob = frozen ? 0 : Math.sin(tt * 1.3 + i) * 0.05;
+    const wob = Math.sin(tt * 1.3 + i) * 0.05;
     const s = kind === 'rain' ? [0.006, 0.16, 0.006] : [1, 1, 1].map(() => (kind === 'dust' ? 0.012 : 0.02) * (0.5 + r()));
     out.push(
       <mesh key={i} geometry={moteGeo} position={[x + wob, y, z]} scale={s as [number, number, number]}>
