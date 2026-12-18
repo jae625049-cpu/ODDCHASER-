@@ -3,10 +3,10 @@ import * as THREE from 'three';
 import { toon } from './materials';
 import { createCrowdLayout, normalizeCrowdSpec, type CrowdSpec } from './crowd-layout';
 
-const headGeometry = new THREE.SphereGeometry(0.19, 20, 16);
-const bodyGeometry = new THREE.CapsuleGeometry(0.075, 0.42, 4, 8);
-const armGeometry = new THREE.CapsuleGeometry(0.024, 0.50, 4, 8);
-const legGeometry = new THREE.CapsuleGeometry(0.026, 0.76, 4, 8);
+const headGeometry = new THREE.SphereGeometry(0.212, 24, 20);
+const bodyGeometry = new THREE.CapsuleGeometry(0.075, 0.46, 6, 10);
+const armGeometry = new THREE.CapsuleGeometry(0.03, 0.60, 6, 10);
+const legGeometry = new THREE.CapsuleGeometry(0.03, 0.86, 6, 10);
 const headMaterial = toon('#050609', { rim: 0.8, width: 0.72, soft: 0.09 });
 const coloredMaterial = new THREE.MeshToonMaterial({ color: '#ffffff', vertexColors: true });
 
@@ -38,13 +38,13 @@ export const CrowdField: React.FC<{ spec?: CrowdSpec; t: number }> = ({ spec, t 
       const h = person.height;
       const yaw = person.yaw + Math.sin(phase * 0.3) * 0.045;
 
-      dummy.position.set(x, baseY + 1.39 * h + bob, z);
+      dummy.position.set(x, baseY + 1.54 * h + bob, z);
       dummy.rotation.set(0, yaw, 0);
       dummy.scale.setScalar(h);
       dummy.updateMatrix();
       head.setMatrixAt(i, dummy.matrix);
 
-      dummy.position.set(x, baseY + 0.95 * h + bob, z);
+      dummy.position.set(x, baseY + 1.13 * h + bob, z);
       dummy.rotation.set(0, yaw, 0);
       dummy.scale.set(h, h, h);
       dummy.updateMatrix();
@@ -54,7 +54,7 @@ export const CrowdField: React.FC<{ spec?: CrowdSpec; t: number }> = ({ spec, t 
 
       for (const side of [-1, 1]) {
         const swing = walk ? Math.sin(phase) * 0.22 * side : Math.sin(phase * 0.6) * 0.025;
-        dummy.position.set(x + side * 0.14 * h, baseY + 1.04 * h + bob, z);
+        dummy.position.set(x + side * 0.14 * h, baseY + 1.34 * h + bob, z);
         dummy.rotation.set(swing, yaw, side * -0.12);
         dummy.scale.set(h, h, h);
         dummy.updateMatrix();
@@ -62,7 +62,7 @@ export const CrowdField: React.FC<{ spec?: CrowdSpec; t: number }> = ({ spec, t 
         arms.setColorAt(i * 2 + (side === 1 ? 1 : 0), tempColor);
 
         const legSwing = walk ? Math.sin(phase + (side === 1 ? Math.PI : 0)) * 0.22 : 0;
-        dummy.position.set(x + side * 0.055 * h, baseY + 0.43 * h + bob, z);
+        dummy.position.set(x + side * 0.055 * h, baseY + 0.45 * h + bob, z);
         dummy.rotation.set(legSwing, yaw, 0);
         dummy.scale.set(h, h, h);
         dummy.updateMatrix();
