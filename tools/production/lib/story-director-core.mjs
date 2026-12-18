@@ -318,9 +318,9 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
       else if (/freezes/.test(q)) size = 'wide';
       else if (/cars halt/.test(q)) size = 'medium';
       else if (/people stand|perfectly still/.test(q)) size = 'medium';
+      else if (/reach out|touch a falling|touch|reach/.test(q)) size = 'insert';
       else if (/rain hangs|suspended like glass|falling drop/.test(q)) size = 'close';
       else if (/step into|walk between/.test(q)) size = 'full';
-      else if (/reach|touch|falling drop/.test(q)) size = 'insert';
       else if (/whole world belongs/.test(q)) size = 'wide';
       else if (/but you can still move/.test(q)) size = 'medium';
       else if (/sound behind|hear a sound/.test(q)) size = 'close';
@@ -337,9 +337,9 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
       const q = norm(text);
       if (/what if|the entire city/.test(q)) move = 'pushIn';
       else if (/freezes|cars halt|people stand/.test(q)) move = 'track';
+      else if (/reach out|touch a falling|touch|reach/.test(q)) move = 'crashIn';
       else if (/rain hangs|suspended like glass/.test(q)) move = 'pushIn';
       else if (/step into|walk between/.test(q)) move = 'track';
-      else if (/reach out|touch a falling/.test(q)) move = 'crashIn';
       else if (/whole world belongs/.test(q)) move = 'orbitR';
       else if (/sound behind|hear a sound/.test(q)) move = 'pushIn';
       else if (/starting again|time is starting/.test(q)) move = 'pullOut';
@@ -351,7 +351,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
       shot: size, target: camTargets, move,
       angle: sign * (16 + (seed % 17)), height: ({ establishing: 14, wide: 10, full: 8, medium: 6, close: 4, xclose: 2, insert: 10 })[size],
       amount: wideish ? 0.4 : 0.55,
-      ...(size === 'insert' ? { focus: 'handR' } : {}),
+      ...(size === 'insert' ? { focus: 'handR', target: 'hero', fov: 42, amount: 0.72 } : {}),
       ...(timeStop && /sound behind|hear a sound/.test(norm(text)) ? { angle: 145, height: 7 } : {}),
       ...(timeStop && /starting again|time is starting/.test(norm(text)) ? { height: 13, amount: 0.5 } : {}),
     };
