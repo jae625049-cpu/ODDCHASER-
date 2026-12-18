@@ -23,7 +23,7 @@ on:
         type: string
   # Camera-repair validation runs only on its dedicated branch, never on ordinary main pushes.
   push:
-    branches: [fix/wide-shot-auto-framing]
+    branches: [fix/wide-shot-auto-framing, feature/time-stop-cinematic-upgrade]
     paths:
       - "src/episode/director.ts"
       - "src/episode/scene.ts"
