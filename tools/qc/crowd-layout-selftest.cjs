@@ -24,6 +24,7 @@ assert(a.length === 24, 'crowd count was not respected');
 assert(JSON.stringify(a) === JSON.stringify(b), 'crowd layout is not deterministic');
 assert(a.every(p => Number.isFinite(p.x) && Number.isFinite(p.z) && Number.isFinite(p.height) && Number.isFinite(p.yaw)), 'crowd contains non-finite transforms');
 assert(a.every(p => ['#112233', '#aabbcc'].includes(p.color)), 'crowd colour escaped configured palette');
+assert(a.every(p => p.height >= 0.92 && p.height <= 1.08), 'background actors vary too much in height and look like undersized caricatures');
 const capped = normalizeCrowdSpec({ count: 999999, width: 999, depth: -9, scale: 9, palette: ['bad', '#ffffff'] });
 assert(capped.count === 120, 'crowd count is not safely capped at 120');
 assert(capped.width === 80 && capped.depth === 0.5 && capped.scale === 1.4, 'crowd dimensions/scale are not clamped');
