@@ -288,19 +288,44 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   // V4 re-ran a discrete candidate search on every frame, so the lens popped (audit [snap]: 17-38 % in one frame) whenever
   // the winning candidate or the on/off decision flipped. The correction is now sampled on a fixed 0.1 s grid and
   // interpolated (smoothstep): a deterministic function of t, so out-of-order frame rendering stays reproducible.
-  const directedCamera = smoothedDirection(cam, t);
+  let directedCamera = smoothedDirection(cam, t);
   cam = directedCamera.cam;
   if (def.room) camOut += keepInRoom(cam, def.room);
-  // pass 2: with look-at targets (other actors' heads, points, or the camera)
-  let states = actors.map((a, i) => {
+
+  const evaluateFinalStates = (camera: CamState) => actors.map((a, i) => {
     const at = actorTime(a, t);
     return evalActor(a, cast[a.id] || cast.hero, at, seeds[i], target =>
-      target === 'camera' ? cam.pos : typeof target === 'string' ? first[target]?.anchors.head : new THREE.Vector3(...target), ctx.start + at);
+      target === 'camera' ? camera.pos : typeof target === 'string' ? first[target]?.anchors.head : new THREE.Vector3(...target), ctx.start + at);
   });
-  if (flow?.on && prevEnd && t < flow.actorBlend) {
-    const k = ease(t / flow.actorBlend);
-    states = states.map(s => (prevEnd!.byId[s.spec.id] ? blendStates(prevEnd!.byId[s.spec.id], s, k) : s));
+  const applyFlowActorBlend = (next: ActorState[]) => {
+    if (flow?.on && prevEnd && t < flow.actorBlend) {
+      const k = ease(t / flow.actorBlend);
+      return next.map(s => (prevEnd!.byId[s.spec.id] ? blendStates(prevEnd!.byId[s.spec.id], s, k) : s));
+    }
+    return next;
+  };
+
+  // pass 2: evaluate actors with final head-look targets, then verify the exact heads that
+  // the renderer will draw. The first camera pass uses pre-look-at anchors; a supporting
+  // actor can move their head after that pass, so a final frame check is required here.
+  let states = applyFlowActorBlend(evaluateFinalStates(cam));
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const finalTargets: Record<string, ActorState> = {};
+    states.forEach(s => { if (!finalTargets[s.spec.id]) finalTargets[s.spec.id] = s; });
+    const finalFrame = directCameraPlacement(cam, def, finalTargets, camSpec);
+    if (!finalFrame.adjusted) break;
+    cam = finalFrame.cam;
+    directedCamera = {
+      cam,
+      adjusted: true,
+      correction: Math.max(directedCamera.correction, finalFrame.correction),
+      blocker: finalFrame.blocker,
+      unresolved: finalFrame.unresolved,
+    };
+    // Re-evaluate camera-facing head turns against the corrected lens before the next check.
+    states = applyFlowActorBlend(evaluateFinalStates(cam));
   }
+
   const byId: Record<string, ActorState> = {};
   states.forEach(s => { if (!byId[s.spec.id]) byId[s.spec.id] = s; });
   const props = (shot.props || []).map(p => {
