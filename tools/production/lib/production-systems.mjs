@@ -137,10 +137,11 @@ export function applyProductionSystems(episode){
     if(id==='hero')identity[id].protectedHeroDesign=true;
   }
   const report={
-    version:'1.0.0',deterministic:true,systems:[
-      'story-progression-signals','character-identity-continuity','character-eyelines',
-      'cinematic-camera-coverage','environment-transition-tracking','visual-location-labels',
-      'crowd-safety','mood-lighting-grading','procedural-acting-delegation','retention-variety','causal-beat-audit'
+    version:'1.1.0',deterministic:true,systems:[
+      'story-progression-and-cause-effect-audit','character-identity-continuity','character-interaction-eyelines',
+      'cinematic-camera-coverage','dynamic-environment-state-transitions','visual-information-overlays',
+      'crowd-intelligence-safety','lighting-and-atmosphere-grading','secondary-character-motion',
+      'retention-pacing-variety','word-aligned-audio-visual-sync'
     ],
     shotCount:shots.length,identity,events,storyProgression:{beats:progression,tensionCurve:progression.map(x=>x.tension),causalLinks:progression.filter(x=>x.causalLinkSignal).map(x=>x.shot)},
     limitations:[
