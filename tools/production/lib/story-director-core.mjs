@@ -315,7 +315,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     const present = Object.entries(lastMention).filter(([, at]) => i - at <= 3 && at >= sceneStartIdx).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2).map(([id]) => id);
     const preset = presetOf.get(setId);
     const markNames = Object.keys(set.marks);
-    const furnitureZones = Object.values(set.furniture || {}).filter(f => ['chair','sofa','aircraft-seat','bed','table'].includes(f.kind));
+    const furnitureZones = Object.values(set.furniture || {}).filter(f => ['chair','sofa','aircraft-seat','bed','table'].includes(f.kind) && Array.isArray(f.center) && Array.isArray(f.halfExtents));
     const isClearStandingPoint = point => Array.isArray(point) && point.length === 3
       && point.every(Number.isFinite)
       && !furnitureZones.some(f => Math.abs(point[0] - f.center[0]) < f.halfExtents[0] + 0.18
