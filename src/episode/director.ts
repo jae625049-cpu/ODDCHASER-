@@ -293,7 +293,15 @@ export function directCameraPlacement(base: CamState, def: SetDef, states: Recor
   // complete actor silhouette upward in frame; larger radii create breathing room without
   // changing the actor's scale or identity.
   const fullBody = spec?.shot === 'full' || spec?.shot === 'wide' || spec?.shot === 'establishing';
-  const radii = fullBody ? [1.0, 1.18, 1.42, 1.75, 2.05, 2.4, 2.8] : [1.0, 1.18, 1.42, 1.75];
+  const multiSubject = Array.isArray(spec?.target) && spec.target.length > 1 && typeof spec.target[0] === 'string';
+  // Two-shots need more room than a solo medium: if the first lens doesn't contain every
+  // requested head, search progressively farther on the same camera axis before changing
+  // the angle. This keeps the authored pair together instead of silently cropping one actor.
+  const radii = fullBody
+    ? [1.0, 1.18, 1.42, 1.75, 2.05, 2.4, 2.8]
+    : multiSubject
+      ? [1.0, 1.18, 1.42, 1.75, 2.15, 2.6, 3.2, 4.0, 5.0]
+      : [1.0, 1.18, 1.42, 1.75];
   const heights = fullBody ? [0, 0.18, -0.18, -0.35] : [0, 0.18, -0.18];
   const lookOffsets = fullBody
     ? [-0.65, -0.45, -0.25, 0, 0.12].map(y => new THREE.Vector3(0, y, 0))
@@ -305,6 +313,10 @@ export function directCameraPlacement(base: CamState, def: SetDef, states: Recor
     const shift = candidate.pos.distanceTo(base.pos);
     const lookShift = candidate.look.distanceTo(base.look);
     const compositionPenalty = framePenalty(candidate, states, spec);
+    // A multi-character target is a contractual composition: never accept a reframe that
+    // still crops one of the named actors. If no candidate can do it, leave an explicit QC
+    // blocker instead of passing a visually broken shot.
+    if (multiSubject && compositionPenalty >= 0.5) continue;
     // Prioritize a complete head-to-feet safe frame over a marginally smaller camera correction.
     const score = shift + lookShift * 0.75 + Math.abs(yaw) * 0.003 + Math.abs(rs - 1) * 1.2 + compositionPenalty * 4;
     if (!best || score < best.score) best = { cam: candidate, score, framePenalty: compositionPenalty };
