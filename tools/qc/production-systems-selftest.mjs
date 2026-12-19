@@ -24,6 +24,18 @@ assert.equal(out.productionSystemsReport.identity.hero.castIdentity.top,'none');
 assert.equal(out.productionSystemsReport.storyProgression.beats.length,5);
 assert.ok(out.productionSystemsReport.storyProgression.beats.some(b=>b.beat==='climax'));
 assert.ok(out.productionSystemsReport.events.some(e=>e.type==='story-beat'));
+
+// Repeated framing/movement should be actively diversified over a short run.
+const coverageFixture={production:{generatedBy:'ODDCHASER story director v2'},shots:Array.from({length:7},(_,i)=>({
+ id:`coverage-${i}`,set:'city',vo:'A person waits quietly.',actors:[{id:'hero'}],
+ camera:{shot:'medium',move:'auto'}
+}))};
+const coverage=applyProductionSystems(coverageFixture).shots;
+assert.ok(new Set(coverage.slice(2,6).map(s=>s.camera.shot)).size>=2,
+ 'generated coverage must not remain stuck on one shot size');
+assert.ok(new Set(coverage.slice(2,6).map(s=>s.camera.move)).size>=2,
+ 'generated coverage must vary camera movement across a run');
+
 assert.deepEqual(applyProductionSystems(input).shots,out.shots);
 assert.throws(()=>applyProductionSystems({shots:[]}),/non-empty/);
 console.log('INTEGRATED PRODUCTION SYSTEMS SELFTEST: PASS | identity | interaction | camera | environment | visual info | crowd | lighting | deterministic');
