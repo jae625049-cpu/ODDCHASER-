@@ -45,7 +45,7 @@ check('hero has word-timed walk, reach and turn actions', stop.shots.some(s => s
 check('rain and a tangible three-dimensional droplet are authored', stop.shots.some(s => s.fx?.particles === 'rain') && stop.shots.some(s => s.props?.some(p => p.type === 'ball' && p.color === '#b9d9f0')));
 check('cinematic camera moves vary deliberately through the sequence', new Set(stop.shots.map(s => s.camera.move)).size >= 4);
 
-const dialogueSrt = parseSrt(`1\\n00:00:00,000 --> 00:00:03,000\\nThe scientist entered the laboratory.\\n\\n2\\n00:00:03,100 --> 00:00:06,000\\nThe scientist said, "The experiment is ready."\\n`);
+const dialogueSrt = parseSrt(`1\n00:00:00,000 --> 00:00:03,000\nThe scientist entered the laboratory.\n\n2\n00:00:03,100 --> 00:00:06,000\nThe scientist said, "The experiment is ready."\n`);
 const dialoguePlan = directStory({ cues: dialogueSrt, ...ctx });
 check('attributed dialogue resolves to the visible registered speaker for word-timed lip sync', dialoguePlan.shots.some(s => s.speakerActor === 'scientist' && s.actors.some(a => a.id === 'scientist')));
 const bad = (() => { try { directStory({ cues: [], ...ctx }); return false; } catch { return true; } })();
