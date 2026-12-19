@@ -29,6 +29,7 @@ on:
       - "src/episode/director.ts"
       - "src/episode/scene.ts"
       - "src/episode/ShotView.tsx"
+      - "src/episode/Episode.tsx"
       - "src/episode/overlays.tsx"
       - "src/episode/validate.ts"
       - "src/episode/director-registry.ts"
