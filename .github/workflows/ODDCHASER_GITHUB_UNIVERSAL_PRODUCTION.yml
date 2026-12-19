@@ -23,7 +23,7 @@ on:
         type: string
   # Camera-repair validation runs only on its dedicated branch, never on ordinary main pushes.
   push:
-    branches: [fix/wide-shot-auto-framing, feature/time-stop-cinematic-upgrade]
+    branches: [fix/wide-shot-auto-framing, feature/time-stop-cinematic-upgrade, feature/retention-cinematic-engine]
     paths:
       - "src/episode/director.ts"
       - "src/episode/scene.ts"
@@ -35,6 +35,10 @@ on:
       - "src/episode/selftest.ts"
       - "data/engine/story-lexicon.json"
       - "tools/qc/wide-shot-framing-selftest.mjs"
+      - "tools/production/lib/retention-director.mjs"
+      - "tools/qc/retention-analysis.mjs"
+      - "tools/qc/retention-director-selftest.mjs"
+      - "package.json"
       - ".github/workflows/ODDCHASER_GITHUB_UNIVERSAL_PRODUCTION.yml"
 
 permissions:
@@ -101,6 +105,7 @@ jobs:
         run: |
           node tools/qc/smart-layout-selftest.cjs
           node tools/qc/cinematic-analysis.cjs "public/episodes/$EPISODE_SLUG/episode.json"
+          node tools/qc/retention-analysis.mjs "public/episodes/$EPISODE_SLUG/episode.json" "public/episodes/$EPISODE_SLUG/timing.json"
       - name: Run camera, grounding and overlay regression checks
         run: |
           node tools/qc/scene-repair-selftest.cjs
@@ -304,6 +309,7 @@ jobs:
         run: |
           node tools/qc/asset-integrity.mjs "$EPISODE_SLUG" "$VOICEOVER_PATH" "$SUBTITLE_PATH"
           node tools/qc/cinematic-analysis.cjs "public/episodes/$EPISODE_SLUG/episode.json"
+          node tools/qc/retention-analysis.mjs "public/episodes/$EPISODE_SLUG/episode.json" "public/episodes/$EPISODE_SLUG/timing.json"
       - name: Run offline AI-assisted technical video inspection
         if: ${{ needs.audio.result == 'success' }}
         run: |
