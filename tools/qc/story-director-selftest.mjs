@@ -8,8 +8,8 @@ import { parseSrt, directStory, tokenise, extractQuantity } from '../production/
 const j = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const registry = (await loadTs('src/episode/director-registry.ts')).registrySnapshot();
 const ctx = { registry, library: j('data/engine/universal-library.json'), presets: j('data/engine/environment-presets.json'), rules: j('data/engine/director-rules.json'), lexicon: j('data/engine/story-lexicon.json') };
-check('runtime registry exports bed/table footprints for deterministic actor staging', Array.isArray(registry.sets.hospitalCorridor.furniture.bedB.halfExtents) && registry.sets.hospitalCorridor.furniture.bedB.halfExtents.length === 3);
 let failed = 0; const check = (name, ok, d = '') => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : ' — ' + d}`); if (!ok) failed++; };
+check('runtime registry exports bed/table footprints for deterministic actor staging', Array.isArray(registry.sets.hospitalCorridor.furniture.bedB.halfExtents) && registry.sets.hospitalCorridor.furniture.bedB.halfExtents.length === 3);
 
 const srt1 = parseSrt(fs.readFileSync(path.join(ROOT, 'tests/fixtures/engine-validation/engine-test.srt'), 'utf8'));
 const a = directStory({ cues: srt1, ...ctx }), b = directStory({ cues: srt1, ...ctx });
