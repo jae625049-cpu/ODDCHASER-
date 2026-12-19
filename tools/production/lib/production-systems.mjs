@@ -54,7 +54,7 @@ function progressionFor(shot,index,total){
   if(has(text,/(finally|at last|أخيراً|في النهاية)/))evidence.push('payoff');
   return {shot:index+1,beat,tension:BEAT_TENSION[beat],causalLinkSignal:causal,evidence};
 }
-function chooseSize(shot,i,previous,generatedPlan,beat){
+function chooseSize(shot,i,previous,generatedPlan,beat,recentSizes=[]){
   const text=shot.vo||'', actors=(shot.actors||[]).filter(a=>!a.hidden), crowd=Number(shot.crowd?.count||0);
   let desired=shot.camera?.shot;
   if(generatedPlan){
@@ -75,18 +75,32 @@ function chooseSize(shot,i,previous,generatedPlan,beat){
     else if(has(text,/(walk|move|run|chase|يدخل|يمشي|يجري|يطارد)/)) desired='full';
     else desired='medium';
   }
-  if(previous?.camera?.shot===desired && !['establishing','wide'].includes(desired)){
-    const at=SHOT_ORDER.indexOf(desired); desired=SHOT_ORDER[Math.min(5,Math.max(2,at+1))];
+  // Avoid monotonous coverage across a run of shots, not just an immediate duplicate.
+  // Keep semantic priorities (establishing for a new set, insert for story details) intact.
+  const recent = recentSizes.slice(-2);
+  if (recent.length === 2 && recent.every(size => size === desired) &&
+      !['establishing','wide','insert'].includes(desired)) {
+    const alternatives = desired === 'close' ? ['medium','xclose','full'] :
+      desired === 'medium' ? ['close','full','wide'] :
+      desired === 'full' ? ['wide','medium','close'] : ['medium','close','wide'];
+    desired = alternatives.find(candidate => !recent.includes(candidate)) || alternatives[0];
+  } else if (previous?.camera?.shot===desired && !['establishing','wide','insert'].includes(desired)) {
+    const alternatives = desired === 'close' ? ['medium','xclose','full'] :
+      desired === 'medium' ? ['close','full','wide'] :
+      desired === 'full' ? ['wide','medium','close'] : ['medium','close','wide'];
+    desired = alternatives.find(candidate => candidate !== previous.camera.shot) || desired;
   }
   return desired;
 }
-function chooseMove(shot,size,i,previousMove){
+function chooseMove(shot,size,i,recentMoves=[]){
   if(shot.camera?.move && shot.camera.move!=='auto')return shot.camera.move;
   const bank=MOVES[size]||MOVES.medium, seed=stable(`${shot.id||i}|${size}`);
-  for(let n=0;n<bank.length;n++){const move=bank[(seed+n)%bank.length];if(move!==previousMove)return move;}
+  const recent = new Set(recentMoves.slice(-2));
+  for(let n=0;n<bank.length;n++){const move=bank[(seed+n)%bank.length];if(!recent.has(move))return move;}
+  for(let n=0;n<bank.length;n++){const move=bank[(seed+n)%bank.length];if(move!==recentMoves.at(-1))return move;}
   return bank[seed%bank.length];
 }
-function enrichShot(shot,i,previous,identity,events,generatedPlan,total,progression){
+function enrichShot(shot,i,previous,identity,events,generatedPlan,total,progression,recentSizes,recentMoves){
   if(shot.kind==='card')return shot;
   const text=shot.vo||'', mood=moodOf(text), actors=(shot.actors||[]).filter(a=>!a.hidden), beat=progression.beat;
   const next={...shot,actors:actors.map(a=>({...a}))};
@@ -103,8 +117,8 @@ function enrichShot(shot,i,previous,identity,events,generatedPlan,total,progress
     for(const a of next.actors) if(a.id!==lead.id && a.look===undefined) a.look=lead.id;
     if(lead.look===undefined && next.actors.length===2) lead.look=next.actors[1].id;
   }
-  const size=chooseSize(next,i,previous,generatedPlan,beat);
-  const move=chooseMove(next,size,i,previous?.camera?.move);
+  const size=chooseSize(next,i,previous,generatedPlan,beat,recentSizes);
+  const move=chooseMove(next,size,i,recentMoves);
   next.camera={...(next.camera||{}),shot:size,move:next.camera?.move==='auto'||!next.camera?.move?move:next.camera.move};
   // Auto-generated two/three-person scenes are framed as a group, not around the hero alone.
   if(generatedPlan && next.actors.length>1 && (!next.camera.target || next.camera.target==='hero')){
@@ -140,12 +154,13 @@ export function applyProductionSystems(episode){
   const total=episode.shots.length;
   const generatedPlan=String(episode.production?.generatedBy||'').includes('story director v2');
   let previous=null;
+  const recentSizes=[],recentMoves=[];
   for(let i=0;i<total;i++){
     const shot=episode.shots[i];
     const beat=shot.kind==='card'?{shot:i+1,beat:'card',tension:0,causalLinkSignal:false,evidence:[]}:progressionFor(shot,i,total);
     progression.push(beat);
-    const s=enrichShot(shot,i,previous,identity,events,generatedPlan,total,beat);
-    shots.push(s); if(s.kind!=='card')previous=s;
+    const s=enrichShot(shot,i,previous,identity,events,generatedPlan,total,beat,recentSizes,recentMoves);
+    shots.push(s); if(s.kind!=='card'){previous=s;recentSizes.push(s.camera?.shot||'medium');recentMoves.push(s.camera?.move||'static');}
   }
   for(const [id,member] of Object.entries(episode.cast||{})){
     identity[id]??={firstSeenShot:null,appearances:0};
