@@ -9,21 +9,21 @@ on:
       episode_slug:
         description: "Episode output slug (lowercase letters, numbers and hyphens)"
         required: true
-        default: "oddchaser-37s-test"
+        default: "net-worth-episode-1"
         type: string
       voiceover_path:
         description: "Repository-relative master voiceover MP3 path"
         required: true
-        default: "ElevenLabs_2026-12-17T14_06_52_Adam - Articulate Engineering Professor_pvc_s50_sim75_v4.mp3"
+        default: "ElevenLabs_2026-12-19T15_40_25_James - Husky, Engaging and Bold_eleven_v4.mp3"
         type: string
       subtitle_path:
         description: "Repository-relative synchronized SRT path"
         required: true
-        default: "ODDCHASER_37S_VOICEOVER.srt"
+        default: "Net_Worth_Voiceover_Subtitles.srt"
         type: string
   # Camera-repair validation runs only on its dedicated branch, never on ordinary main pushes.
   push:
-    branches: [fix/wide-shot-auto-framing, feature/time-stop-cinematic-upgrade]
+    branches: [fix/wide-shot-auto-framing, feature/time-stop-cinematic-upgrade, production/net-worth-episode-1]
     paths:
       - "src/episode/director.ts"
       - "src/episode/scene.ts"
@@ -42,9 +42,9 @@ permissions:
   actions: read
 
 env:
-  EPISODE_SLUG: ${{ inputs.episode_slug || 'oddchaser-37s-test' }}
-  VOICEOVER_PATH: ${{ inputs.voiceover_path || 'ElevenLabs_2026-12-17T14_06_52_Adam - Articulate Engineering Professor_pvc_s50_sim75_v4.mp3' }}
-  SUBTITLE_PATH: ${{ inputs.subtitle_path || 'ODDCHASER_37S_VOICEOVER.srt' }}
+  EPISODE_SLUG: ${{ inputs.episode_slug || 'net-worth-episode-1' }}
+  VOICEOVER_PATH: ${{ inputs.voiceover_path || 'ElevenLabs_2026-12-19T15_40_25_James - Husky, Engaging and Bold_eleven_v4.mp3' }}
+  SUBTITLE_PATH: ${{ inputs.subtitle_path || 'Net_Worth_Voiceover_Subtitles.srt' }}
   AUTO_DIRECT: "true"
   ODDCHASER_SHARDS: "0,1,2,3,4,5,6,7,8,9,10,11"
 
