@@ -35,7 +35,7 @@ const financeBeats = [
   'The business is becoming more profitable.',
   'The founder reviews the numbers on his desk.'
 ];
-const srtFinance = parseSrt(financeBeats.map((t, i) => `${i + 1}\\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\\n${t}`).join('\\n\\n') + '\\n');
+const srtFinance = parseSrt(financeBeats.map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
 const finance = directStory({ cues: srtFinance, ...ctx });
 const financeSwitches = finance.shots.filter((s, i) => i && s.set !== finance.shots[i - 1].set).length;
 check('topic mentions (bank account / market value) do not cause false location changes', financeSwitches === 0, finance.shots.map(s => s.set).join(' → '));
@@ -44,14 +44,14 @@ const transitionSrt = parseSrt([
   'The founder remains in the office.',
   'Then he walks into the bank.',
   'The bank manager reviews the documents.'
-].map((t, i) => `${i + 1}\\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\\n${t}`).join('\\n\\n') + '\\n');
+].map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
 const transition = directStory({ cues: transitionSrt, ...ctx });
 check('explicit physical transition selects the new bank location', transition.shots[1].set === 'bank' && transition.shots[2].set === 'bank', transition.shots.map(s => s.set).join(' → '));
 
 const statSrt = parseSrt([
   'A founder enters the office.',
   'The company was worth fifty million dollars.'
-].map((t, i) => `${i + 1}\\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\\n${t}`).join('\\n\\n') + '\\n');
+].map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
 const statEpisode = directStory({ cues: statSrt, ...ctx });
 check('generated financial stat is explicitly owned by the visible hero character', statEpisode.shots.some(s => (s.overlays || []).some(o => o.type === 'stat' && o.actor === 'hero')), JSON.stringify(statEpisode.shots.map(s => s.overlays || [])));
 
