@@ -55,6 +55,13 @@ const statSrt = parseSrt([
 const statEpisode = directStory({ cues: statSrt, ...ctx });
 check('generated financial stat is explicitly owned by the visible hero character', statEpisode.shots.some(s => (s.overlays || []).some(o => o.type === 'stat' && o.actor === 'hero')), JSON.stringify(statEpisode.shots.map(s => s.overlays || [])));
 
+const namedStatSrt = parseSrt([
+  'The scientist steps into the laboratory.',
+  'The scientist is worth fifty million dollars.'
+].map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
+const namedStatEpisode = directStory({ cues: namedStatSrt, ...ctx });
+check('financial stat follows the explicitly named supporting character', namedStatEpisode.shots.some(s => (s.overlays || []).some(o => o.type === 'stat' && o.actor === 'scientist')), JSON.stringify(namedStatEpisode.shots.map(s => ({ actors:s.actors.map(a => a.id), overlays:s.overlays || [] }))));
+
 check('uses >= 5 distinct environments on generic engine fixture', a.report.uniqueSets.length >= 5, a.report.uniqueSets.join());
 check('no two adjacent shots share the same shot size inside a scene', a.shots.every((s, i) => i === 0 || s.set !== a.shots[i - 1].set || s.camera.shot !== a.shots[i - 1].camera.shot));
 check('multi-actor staging exists (not single-actor only)', a.shots.some(s => s.actors.length > 1));
