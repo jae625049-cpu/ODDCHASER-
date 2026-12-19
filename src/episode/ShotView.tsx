@@ -15,7 +15,7 @@ import { WorldProp } from '../sets/props';
 import { Flash, SpeedLines } from '../overlays/Energy';
 import type { CardShot, CastMember, Shot, Shot3D, Vec3 } from '../types';
 import { OverlayLayer } from './overlays';
-import { projectBubbleObstacle } from './smart-layout';
+import { projectActorObstacle, projectBubbleObstacle } from './smart-layout';
 import { cue, type Words } from './cue';
 import { evalShot, seedOf, type ShotCtx } from './scene';
 import { ReviewOverlay } from './ReviewOverlay';
@@ -108,16 +108,34 @@ const Scene3D: React.FC<{ ctx: ShotCtx; t: number; cast: Record<string, CastMemb
         for (const sample of layoutSamples) {
           for (const actor of sample.states) {
             if (actor.spec.ghost || actor.spec.hidden) continue;
-            const points = [actor.anchors.headTop, actor.anchors.head, actor.anchors.hips, actor.anchors.feet, actor.anchors.handL, actor.anchors.handR].map(v => project(v, sample.cam, W, H)).filter(v => v.visible);
-            if (!points.length) continue;
             const scale = pxPerMetre(actor.anchors.head, sample.cam, H);
-            const head = project(actor.anchors.head, sample.cam, W, H);
-            const facePadX = Math.max(20, scale * 0.22), facePadY = Math.max(24, scale * 0.30);
-            const faceBounds = head.visible ? { left:Math.max(0,head.x-facePadX), top:Math.max(0,head.y-facePadY), right:Math.min(W,head.x+facePadX), bottom:Math.min(H,head.y+facePadY) } : undefined;
-            const pad = Math.max(24, scale * 0.22);
-            const box = { left: Math.max(0, Math.min(...points.map(v=>v.x))-pad), top: Math.max(0, Math.min(...points.map(v=>v.y))-pad), right: Math.min(W, Math.max(...points.map(v=>v.x))+pad), bottom: Math.min(H, Math.max(...points.map(v=>v.y))+pad) };
+            const projectedObstacle = projectActorObstacle({
+              id: actor.spec.id,
+              head: project(actor.anchors.head, sample.cam, W, H),
+              feet: project(actor.anchors.feet, sample.cam, W, H),
+              hips: project(actor.anchors.hips, sample.cam, W, H),
+              left: project(actor.anchors.handL, sample.cam, W, H),
+              right: project(actor.anchors.handR, sample.cam, W, H),
+              scale,
+            });
+            if (!projectedObstacle.visible) continue;
             const old = merged.get(actor.spec.id);
-            merged.set(actor.spec.id, { id: actor.spec.id, visible: true, bounds: old?.bounds ? { left:Math.min(old.bounds.left,box.left), top:Math.min(old.bounds.top,box.top), right:Math.max(old.bounds.right,box.right), bottom:Math.max(old.bounds.bottom,box.bottom) } : box, faceBounds: faceBounds ? old?.faceBounds ? { left:Math.min(old.faceBounds.left,faceBounds.left), top:Math.min(old.faceBounds.top,faceBounds.top), right:Math.max(old.faceBounds.right,faceBounds.right), bottom:Math.max(old.faceBounds.bottom,faceBounds.bottom) } : faceBounds : old?.faceBounds });
+            merged.set(actor.spec.id, {
+              id: actor.spec.id,
+              visible: true,
+              bounds: old?.bounds ? {
+                left:Math.min(old.bounds.left,projectedObstacle.bounds.left),
+                top:Math.min(old.bounds.top,projectedObstacle.bounds.top),
+                right:Math.max(old.bounds.right,projectedObstacle.bounds.right),
+                bottom:Math.max(old.bounds.bottom,projectedObstacle.bounds.bottom),
+              } : projectedObstacle.bounds,
+              faceBounds: projectedObstacle.faceBounds ? old?.faceBounds ? {
+                left:Math.min(old.faceBounds.left,projectedObstacle.faceBounds.left),
+                top:Math.min(old.faceBounds.top,projectedObstacle.faceBounds.top),
+                right:Math.max(old.faceBounds.right,projectedObstacle.faceBounds.right),
+                bottom:Math.max(old.faceBounds.bottom,projectedObstacle.faceBounds.bottom),
+              } : projectedObstacle.faceBounds : old?.faceBounds,
+            });
             for (const bubble of (shot as Shot3D).overlays || []) if ((bubble.type === 'bubble' || bubble.type === 'thought') && bubble.actor === actor.spec.id) {
               const projected = project(actor.anchors.headTop, sample.cam, W, H);
               const reserved = projectBubbleObstacle(`bubble-${actor.spec.id}-${bubble.type}`, projected, bubble.text, scale, W, H, bubble.type === 'thought' ? 'thought' : 'speech');

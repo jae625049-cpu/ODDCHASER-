@@ -72,11 +72,38 @@ export function groupBeats(cues) {
  * beat, so a location stays "in context" for a sentence after it was named); switching sets costs `switchPenalty`.
  * This removes the V4 behaviour of changing set for every beat that contains a different keyword.
  */
+function hasExplicitLocationTransition(text, keywords) {
+  const t = norm(text);
+  const locative = /^\s*(?:(?:then|later|next|meanwhile|suddenly|now)\s+)?(?:at|in|inside|outside|within|near|across|through|into|onto|back in|back at|back to|في|داخل|خارج|عند|إلى)\s+(?:(?:the|a|an)\s+)?(?:[\p{L}\p{N}'-]+\s+){0,3}$/u;
+  const arrival = /(?:arriv\w*\s+(?:in|at)|enter\w*|walk\w* into|step\w* into|move\w* to|shift\w* to|return\w* to|back to|leave\w*|left|travel\w* to|drive\w* to|fly\w* to|board\w*|land\w* at|head\w* to|the scene (?:moves|shifts|returns) to|the action shifts to|the camera reveals)\s+(?:(?:the|a|an)\s+)?(?:[\p{L}\p{N}'-]+\s+){0,4}$/u;
+  const subjectVenue = /^\s*(?:(?:then|next|meanwhile|suddenly)\s+)?(?:a|an|the)\s+(?:[\p{L}\p{N}'-]+\s+){0,3}$/u;
+  const venueAction = /^\s+(?:opens?|fills?|gathers?|waits?|prepare\w*|provides?|launch\w*|hosts?|stands?|sits?|appears?|bustles?|welcomes?|lights up|is full|are waiting|is bustling|comes alive)\b/i;
+  for (const keyword of [...keywords].sort((a,b)=>b.length-a.length)) {
+    const k = norm(keyword);
+    if (!k) continue;
+    let from = 0, at;
+    while ((at = t.indexOf(k, from)) >= 0) {
+      const prefix = t.slice(Math.max(0, at - 100), at);
+      const suffix = t.slice(at + k.length);
+      if (locative.test(prefix) || arrival.test(prefix) || (subjectVenue.test(prefix) && venueAction.test(suffix))) return true;
+      from = at + k.length;
+    }
+  }
+  return false;
+}
+
+/**
+ * Scene selection uses Viterbi for global context, then a continuity guard:
+ * the set can change only when the destination has direct location evidence and
+ * a narrative transition cue (or unusually strong, unambiguous evidence).
+ * Topic mentions such as "bank account" or "market value" do not teleport the scene.
+ */
 export function planScenes(beats, rules, registry, opts = {}) {
-  const switchPenalty = opts.switchPenalty ?? 0.6;
+  if (!beats.length) return [];
+  const switchPenalty = opts.switchPenalty ?? 1.8;
   const rulesBySet = new Map();
   for (const r of rules.environmentRules) {
-    if (!registry.sets[r.set]) continue; // only runtime-registered sets are eligible
+    if (!registry.sets[r.set]) continue;
     if (!rulesBySet.has(r.set)) rulesBySet.set(r.set, []);
     rulesBySet.get(r.set).push(...r.keywords);
   }
@@ -85,7 +112,7 @@ export function planScenes(beats, rules, registry, opts = {}) {
   const evidence = beats.map((b, i) => sets.map(s => {
     const kws = rulesBySet.get(s) || [];
     const own = scoreKeywords(b.text, kws);
-    const ctx = i > 0 ? scoreKeywords(beats[i - 1].text, kws) * 0.3 : 0;
+    const ctx = i > 0 ? scoreKeywords(beats[i - 1].text, kws) * 0.55 + (i > 1 ? scoreKeywords(beats[i - 2].text, kws) * 0.2 : 0) : 0;
     return { own, ctx, score: own + ctx + (s === fallbackSet ? 0.15 : 0), hits: matchedKeywords(b.text, kws) };
   }));
   const N = beats.length, S = sets.length;
@@ -94,16 +121,39 @@ export function planScenes(beats, rules, registry, opts = {}) {
   for (let s = 0; s < S; s++) best[0][s] = evidence[0][s].score;
   for (let i = 1; i < N; i++) for (let s = 0; s < S; s++) {
     let bp = 0, bv = -Infinity;
-    for (let p = 0; p < S; p++) { const v = best[i - 1][p] - (p === s ? 0 : switchPenalty); if (v > bv + 1e-9) { bv = v; bp = p; } }
-    best[i][s] = bv + evidence[i][s].score; back[i][s] = bp;
+    for (let p = 0; p < S; p++) {
+      const v = best[i - 1][p] - (p === s ? 0 : switchPenalty);
+      if (v > bv + 1e-9) { bv = v; bp = p; }
+    }
+    best[i][s] = bv + evidence[i][s].score;
+    back[i][s] = bp;
   }
   let cur = best[N - 1].reduce((bi, v, i, a) => (v > a[bi] + 1e-9 ? i : bi), 0);
   const path = new Array(N);
   for (let i = N - 1; i >= 0; i--) { path[i] = cur; cur = back[i][cur]; }
+
+  // Hysteresis: inspect every destination against this beat's direct evidence. Viterbi smooths
+  // the global plan, but must not veto a clear, explicitly narrated physical move.
+  let active = sets[path[0]];
   return beats.map((b, i) => {
-    const e = evidence[i][path[i]];
+    if (i > 0) {
+      const directCandidates = sets.map((set, idx) => ({ set, idx, score: evidence[i][idx].own }))
+        .filter(x => x.set !== active && x.score >= 0.85
+          && hasExplicitLocationTransition(b.text, rulesBySet.get(x.set) || []))
+        .sort((x, y) => y.score - x.score || x.set.localeCompare(y.set));
+      if (directCandidates.length) active = directCandidates[0].set;
+      else {
+        const proposed = sets[path[i]];
+        if (proposed !== active) {
+          const next = evidence[i][sets.indexOf(proposed)];
+          const here = evidence[i][sets.indexOf(active)];
+          if (next.own >= 3.25 && next.own >= here.own + 1.5) active = proposed;
+        }
+      }
+    }
+    const e = evidence[i][sets.indexOf(active)];
     const own = e.own + e.ctx;
-    return { set: sets[path[i]], evidence: e.hits, confidence: own >= 2 ? 'high' : own > 0 ? 'medium' : 'inherited' };
+    return { set: active, evidence: e.hits, confidence: own >= 2 ? 'high' : own > 0 ? 'medium' : 'inherited' };
   });
 }
 
@@ -113,24 +163,70 @@ function numberOf(token, words) {
   return words[token];
 }
 /** Quantity extraction: "$12", "twelve dollars", "one billion dollars", "43 minutes", "20 percent". */
+function parseNumberPhrase(tokens, start, lex) {
+  const words = { ...lex.numberWords, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19 };
+  const scales = { thousand:1e3, million:1e6, billion:1e9 };
+  let i = start, total = 0, current = 0, sign = 1, saw = false, scaleCount = 0, decimalMode = false, decimalDigits = '';
+  if (['minus','negative'].includes(tokens[i])) { sign = -1; i++; }
+  while (i < tokens.length) {
+    const token = tokens[i];
+    if (token === 'and') { i++; continue; }
+    if (token === 'point' || token === 'dot') { if (!saw || decimalMode) break; decimalMode = true; i++; continue; }
+    if (decimalMode) {
+      const digit = /^\d$/.test(token) ? token : Object.entries(words).find(([w,n]) => w === token && n >= 0 && n <= 9)?.[1];
+      if (digit !== undefined) {
+        decimalDigits += String(digit);
+        i++;
+        saw = true;
+        continue;
+      }
+      current += Number('0.' + decimalDigits);
+      decimalDigits = '';
+      decimalMode = false;
+      // Reprocess this token as a scale or unit, e.g. "point nine billion dollars".
+    }
+    if (/^\d+(?:\.\d+)?$/.test(token)) { current += Number(token); saw = true; i++; continue; }
+    const n = words[token];
+    if (n !== undefined) {
+      if (n === 100) current = (current || 1) * 100;
+      else current += n;
+      saw = true; i++; continue;
+    }
+    const scale = scales[token];
+    if (scale) { total += (current || 1) * scale; current = 0; scaleCount++; i++; continue; }
+    break;
+  }
+  if (!saw) return null;
+  if (decimalDigits) current += Number('0.' + decimalDigits);
+  return { value: sign * (total + current), next: i, scaleCount, compactScale: scaleCount === 1 && current === 0 };
+}
+
+/** Quantity extraction supports currency symbols, compound number words, scale words and negative values. */
 export function extractQuantity(text, lex) {
   const t = norm(text);
-  const money = /([$€£])\s?(\d[\d,.]*)\s?(thousand|million|billion|k|m|b)?/.exec(t);
+  const money = /([$€£])\s?(\d[\d,.]*)\s?(thousand|million|billion|k|m|b)?/i.exec(t);
   if (money) {
-    const mult = { thousand: 'K', k: 'K', million: 'M', m: 'M', billion: 'B', b: 'B' }[money[3]] || '';
-    return { kind: 'money', value: `${money[1]}${money[2]}${mult}`, label: 'AMOUNT' };
+    const before = t.slice(Math.max(0, money.index - 16), money.index);
+    const negative = /(?:minus|negative|-)\s*$/.test(before);
+    const mult = { thousand:'K', k:'K', million:'M', m:'M', billion:'B', b:'B' }[money[3]] || '';
+    return { kind:'money', value:`${money[1]}${negative ? '-' : ''}${money[2]}${mult}`, label:'AMOUNT' };
   }
   const toks = tokenise(text);
-  const scale = { thousand: 'K', million: 'M', billion: 'B' };
+  const scales = { thousand:'K', million:'M', billion:'B' };
   for (let i = 0; i < toks.length; i++) {
-    const n = numberOf(toks[i], lex.numberWords);
-    if (n === undefined) continue;
-    let value = n, j = i + 1, suffix = '';
-    if (scale[toks[j]]) { suffix = scale[toks[j]]; j++; }
-    const unit = toks[j];
-    if (lex.units.money.includes(unit) || (suffix && toks.slice(j, j + 2).some(u => lex.units.money.includes(u)))) return { kind: 'money', value: `$${value}${suffix}`, label: 'AMOUNT' };
-    if (lex.units.time.includes(unit)) return { kind: 'time', value: `${value} ${unit.replace(/s$/, '')}${value === 1 ? '' : 's'}`.toUpperCase(), label: 'TIME' };
-    if (unit === 'percent') return { kind: 'ratio', value: `${value}%`, label: 'RATE' };
+    const parsed = parseNumberPhrase(toks, i, lex);
+    if (!parsed) continue;
+    const unit = toks[parsed.next];
+    const isMoney = lex.units.money.includes(unit) || Boolean(parsed.scaleCount && ['dollar','dollars','usd','euro','euros','pounds','cent','cents'].includes(unit));
+    if (isMoney) {
+      const suffix = parsed.compactScale ? (scales[toks[parsed.next - 1]] || '') : '';
+      const value = parsed.compactScale
+        ? `$${parsed.value / (suffix === 'K' ? 1e3 : suffix === 'M' ? 1e6 : suffix === 'B' ? 1e9 : 1)}${suffix}`
+        : `$${parsed.value}`;
+      return { kind:'money', value, label:'AMOUNT' };
+    }
+    if (lex.units.time.includes(unit)) return { kind:'time', value:`${parsed.value} ${unit.toUpperCase()}`, label:'TIME' };
+    if (lex.units.ratio.includes(unit)) return { kind:'ratio', value:`${parsed.value}%`, label:'RATE' };
   }
   return undefined;
 }
@@ -180,6 +276,7 @@ function detectStopTimeStory(cues) {
 }
 
 export function directStory({ cues, registry, library, presets, rules, lexicon, options = {} }) {
+  if (!Array.isArray(cues) || !cues.length) throw new Error('Story Director requires at least one readable narration cue.');
   const beats = groupBeats(cues);
   const timeStop = detectStopTimeStory(cues);
   const plannedScenes = planScenes(beats, rules, registry, options);
@@ -218,9 +315,25 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     const present = Object.entries(lastMention).filter(([, at]) => i - at <= 3 && at >= sceneStartIdx).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2).map(([id]) => id);
     const preset = presetOf.get(setId);
     const markNames = Object.keys(set.marks);
-    const heroMark = preset?.defaultMark && set.marks[preset.defaultMark] ? preset.defaultMark : markNames[0];
+    const furnitureZones = Object.values(set.furniture || {}).filter(f => ['chair','sofa','aircraft-seat','bed','table'].includes(f.kind) && Array.isArray(f.center) && Array.isArray(f.halfExtents));
+    const isClearStandingPoint = point => Array.isArray(point) && point.length === 3
+      && point.every(Number.isFinite)
+      && !furnitureZones.some(f => Math.abs(point[0] - f.center[0]) < f.halfExtents[0] + 0.18
+        && Math.abs(point[2] - f.center[2]) < f.halfExtents[2] + 0.18)
+      && (!set.room || (point[0] >= set.room.min[0] + 0.25 && point[0] <= set.room.max[0] - 0.25
+        && point[2] >= set.room.min[2] + 0.25 && point[2] <= set.room.max[2] - 0.25));
+    const safeMarks = markNames.filter(m => isClearStandingPoint(set.marks[m]));
+    const preferredHeroMark = preset?.defaultMark && set.marks[preset.defaultMark] ? preset.defaultMark : markNames[0];
+    const heroMark = isClearStandingPoint(set.marks[preferredHeroMark])
+      ? preferredHeroMark
+      : safeMarks.sort((a, b) => {
+        const pa = set.marks[a], pb = set.marks[b], target = set.marks[preferredHeroMark];
+        return Math.hypot(pa[0]-target[0], pa[2]-target[2]) - Math.hypot(pb[0]-target[0], pb[2]-target[2]) || a.localeCompare(b);
+      })[0] || preferredHeroMark;
     const hp = set.marks[heroMark];
-    const spare = markNames.filter(m => m !== heroMark).map(m => ({ m, d: Math.hypot(set.marks[m][0] - hp[0], set.marks[m][2] - hp[2]) })).sort((a, b) => Math.abs(a.d - 2.4) - Math.abs(b.d - 2.4) || a.m.localeCompare(b.m));
+    const spare = safeMarks.filter(m => m !== heroMark).map(m => ({ m, d: Math.hypot(set.marks[m][0] - hp[0], set.marks[m][2] - hp[2]) }))
+      .filter(x => x.d >= 1.2)
+      .sort((a, b) => Math.abs(a.d - 2.4) - Math.abs(b.d - 2.4) || a.m.localeCompare(b.m));
     const actors = [];
     const hero = { id: 'hero', pos: timeStop && setId === 'city' && stopTimeHeroPos ? stopTimeHeroPos : heroMark };
 
@@ -292,10 +405,21 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     }
     actors.push(hero);
 
+    const occupiedActorPoints = [hp];
+    const fallbackOffsets = [[2.0,0,0],[-2.0,0,0],[0,0,2.0],[0,0,-2.0],[2.0,0,1.8],[-2.0,0,1.8],[2.0,0,-1.8],[-2.0,0,-1.8],[3.2,0,0],[-3.2,0,0]];
     present.forEach((castId, k) => {
-      const spot = spare.find((s, idx) => !actors.slice(1).some(a => a.pos === s.m) && idx >= 0) || spare[k];
-      const a = { id: castId, pos: spot ? spot.m : `${heroMark}+${(k + 1) * 1.4},0,0`, look: 'hero', acting: { mode: 'auto', role: ({ mom: 'parent', dad: 'parent', scientist: 'medical', kid: 'patient-child' })[castId] || 'bystander', intensity: 'natural' } };
-      if (spot && Math.hypot(set.marks[spot.m][0] - hp[0], set.marks[spot.m][2] - hp[2]) < 1.2) a.pos = `${heroMark}+${(k + 1) * 1.5},0,0.2`;
+      const spot = spare.find(candidate => {
+        const p = set.marks[candidate.m];
+        return occupiedActorPoints.every(other => Math.hypot(p[0]-other[0], p[2]-other[2]) >= 1.2);
+      });
+      let sidePoint = spot ? set.marks[spot.m] : undefined;
+      if (!sidePoint) {
+        sidePoint = fallbackOffsets.map(([dx,dy,dz]) => [hp[0]+dx, hp[1]+dy, hp[2]+dz])
+          .find(point => isClearStandingPoint(point) && occupiedActorPoints.every(other => Math.hypot(point[0]-other[0], point[2]-other[2]) >= 1.2));
+      }
+      if (!sidePoint) sidePoint = [hp[0] + (k + 1) * 1.5, hp[1], hp[2]];
+      occupiedActorPoints.push(sidePoint);
+      const a = { id: castId, pos: spot ? spot.m : sidePoint, look: 'hero', acting: { mode: 'auto', role: ({ mom: 'parent', dad: 'parent', scientist: 'medical', kid: 'patient-child' })[castId] || 'bystander', intensity: 'natural' } };
       if (/["“”]/.test(text)) a.talk = [[0.1, Math.max(0.6, dur - 0.2)]];
       actors.push(a);
     });
@@ -393,7 +517,17 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     const overlays = [];
     const qty = extractQuantity(text, lexicon);
     sinceStat++;
-    if (qty && sinceStat >= 3 && size !== 'xclose') { overlays.push({ type: 'stat', value: qty.value, label: qty.label, pos: 'right', at: 0.35 }); sinceStat = 0; }
+    if (qty && sinceStat >= 3 && size !== 'xclose') {
+      const namedOwners = present
+        .map(id => ({ id, score: scoreKeywords(text, lexicon.characters[id] || []) }))
+        .filter(x => x.score > 0)
+        .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
+      const refersToRecentPerson = /\b(?:his|her|their)\s+(?:head|number|net worth|wealth|fortune|balance|value)\b|\babove\s+(?:his|her|their)\s+head\b/.test(norm(text));
+      const contextualOwner = refersToRecentPerson ? present[0] : undefined;
+      const owner = namedOwners[0]?.id || contextualOwner || 'hero';
+      overlays.push({ type: 'stat', value: qty.value, label: qty.label, actor: owner, pos: 'above', at: 0.35 });
+      sinceStat = 0;
+    }
     if (changed && sceneLen >= 2 && envOf.get(setId)?.displayName) overlays.push({ type: 'label', text: envOf.get(setId).displayName.toUpperCase(), corner: 'bl', at: 0.4, until: Math.min(3.2, dur) });
     const ruleMatch = /\brule\s+(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/i.exec(text);
     if (ruleMatch && !overlays.some(o => o.type === 'title')) overlays.push({ type: 'title', small: 'RULE', big: ruleMatch[1].toUpperCase(), at: 0.2, until: Math.min(2.6, dur) });

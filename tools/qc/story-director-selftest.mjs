@@ -3,12 +3,13 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadTs, ROOT } from './node-harness.mjs';
-import { parseSrt, directStory, tokenise } from '../production/lib/story-director-core.mjs';
+import { parseSrt, directStory, tokenise, extractQuantity } from '../production/lib/story-director-core.mjs';
 
 const j = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const registry = (await loadTs('src/episode/director-registry.ts')).registrySnapshot();
 const ctx = { registry, library: j('data/engine/universal-library.json'), presets: j('data/engine/environment-presets.json'), rules: j('data/engine/director-rules.json'), lexicon: j('data/engine/story-lexicon.json') };
 let failed = 0; const check = (name, ok, d = '') => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : ' — ' + d}`); if (!ok) failed++; };
+check('runtime registry exports bed/table footprints for deterministic actor staging', Array.isArray(registry.sets.hospitalCorridor.furniture.bedB.halfExtents) && registry.sets.hospitalCorridor.furniture.bedB.halfExtents.length === 3);
 
 const srt1 = parseSrt(fs.readFileSync(path.join(ROOT, 'tests/fixtures/engine-validation/engine-test.srt'), 'utf8'));
 const a = directStory({ cues: srt1, ...ctx }), b = directStory({ cues: srt1, ...ctx });
@@ -25,6 +26,83 @@ const srtOne = parseSrt(oneLoc.map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${st
 const aOne = directStory({ cues: srtOne, ...ctx });
 const swOne = aOne.shots.filter((s, i) => i && s.set !== aOne.shots[i - 1].set).length;
 check('scene continuity (single-location story: at most 1 scene switch, < 20% of shots)', swOne < Math.max(2, aOne.shots.length * 0.2), `${swOne}/${aOne.shots.length}: ${aOne.shots.map(s => s.set).join()}`);
+
+// Topic mentions of other places must not move the camera to those places.
+const financeBeats = [
+  'The founder is working in the office.',
+  'The company valuation rises to fifty million dollars.',
+  'Investors compare the bank account with last year.',
+  'The market value keeps climbing.',
+  'The business is becoming more profitable.',
+  'The founder reviews the numbers on his desk.'
+];
+const srtFinance = parseSrt(financeBeats.map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
+const finance = directStory({ cues: srtFinance, ...ctx });
+const financeSwitches = finance.shots.filter((s, i) => i && s.set !== finance.shots[i - 1].set).length;
+check('topic mentions (bank account / market value) do not cause false location changes', financeSwitches === 0, finance.shots.map(s => s.set).join(' → '));
+
+const contextualLocationSrt = parseSrt([
+  'At the cafe, Maya is serving coffee.',
+  'Her mom has been in the hospital for months.',
+  'At work, my boss announces layoffs.',
+  'The biggest client walks into the office.'
+].map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
+const contextualLocation = directStory({ cues: contextualLocationSrt, ...ctx });
+check('a relative hospital-status reference does not teleport the current cafe scene', contextualLocation.shots[1].set === contextualLocation.shots[0].set && contextualLocation.shots[1].set !== 'hospitalCorridor', contextualLocation.shots.map(s => s.set).join(' → '));
+check('the explicit at-work cue moves the scene to the office and preserves it', contextualLocation.shots[2].set === 'officeTower' && contextualLocation.shots[3].set === 'officeTower', contextualLocation.shots.map(s => s.set).join(' → '));
+
+const transitionSrt = parseSrt([
+  'The founder remains in the office.',
+  'Then he walks into the bank.',
+  'The bank manager reviews the documents.'
+].map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
+const transition = directStory({ cues: transitionSrt, ...ctx });
+check('explicit physical transition selects the new bank location', transition.shots[1].set === 'bank' && transition.shots[2].set === 'bank', transition.shots.map(s => s.set).join(' → '));
+
+const statSrt = parseSrt([
+  'A founder enters the office.',
+  'The company was worth fifty million dollars.'
+].map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
+const statEpisode = directStory({ cues: statSrt, ...ctx });
+check('generated financial stat is explicitly owned by the visible hero character', statEpisode.shots.some(s => (s.overlays || []).some(o => o.type === 'stat' && o.actor === 'hero')), JSON.stringify(statEpisode.shots.map(s => s.overlays || [])));
+
+const namedStatSrt = parseSrt([
+  'The scientist steps into the laboratory.',
+  'The scientist is worth fifty million dollars.'
+].map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
+const namedStatEpisode = directStory({ cues: namedStatSrt, ...ctx });
+check('financial stat follows the explicitly named supporting character', namedStatEpisode.shots.some(s => (s.overlays || []).some(o => o.type === 'stat' && o.actor === 'scientist')), JSON.stringify(namedStatEpisode.shots.map(s => ({ actors:s.actors.map(a => a.id), overlays:s.overlays || [] }))));
+
+check('compound financial amount parses ninety-one billion correctly', extractQuantity('ninety-one billion dollars', ctx.lexicon)?.value === '$91B', JSON.stringify(extractQuantity('ninety-one billion dollars', ctx.lexicon)));
+check('negative compound amount preserves its negative sign', extractQuantity('minus eighteen thousand four hundred and twenty dollars', ctx.lexicon)?.value === '$-18420', JSON.stringify(extractQuantity('minus eighteen thousand four hundred and twenty dollars', ctx.lexicon)));
+check('decimal amount parses point-nine billion correctly', extractQuantity('ninety point nine billion dollars', ctx.lexicon)?.value === '$90.9B', JSON.stringify(extractQuantity('ninety point nine billion dollars', ctx.lexicon)));
+
+const pronounStatSrt = parseSrt([
+  'A strange man in a gray coat steps into the room.',
+  'Above his head, ninety-one billion dollars.'
+].map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
+const pronounStatEpisode = directStory({ cues: pronounStatSrt, ...ctx });
+check('pronoun-linked net-worth callout follows the recently introduced rival', pronounStatEpisode.shots.some(s => (s.overlays || []).some(o => o.type === 'stat' && o.actor === 'rival' && o.value === '$91B')), JSON.stringify(pronounStatEpisode.shots.map(s => ({ actors:s.actors.map(a => a.id), overlays:s.overlays || [] }))));
+
+const hospitalSrt = parseSrt([
+  'At the hospital, the family waits in the corridor.',
+  'Her mom has been in the hospital for months.',
+  'Her dad arrives to visit her.'
+].map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
+const hospitalEpisode = directStory({ cues: hospitalSrt, ...ctx });
+const hospitalStaging = hospitalEpisode.shots.filter(s => s.set === 'hospitalCorridor').flatMap(s => {
+  const set = registry.sets[s.set];
+  return s.actors.filter(a => a.id !== 'hero').map(a => {
+    const p = typeof a.pos === 'string' ? set.marks[a.pos.split('+')[0]] : a.pos;
+    const overlaps = Object.entries(set.furniture || {}).filter(([,f]) =>
+      Math.abs(p[0]-f.center[0]) < f.halfExtents[0] + 0.08 &&
+      Math.abs(p[2]-f.center[2]) < f.halfExtents[2] + 0.08).map(([id]) => id);
+    return { actor:a.id, pos:a.pos, overlaps };
+  });
+});
+check('hospital support cast is never spawned inside a bed/furniture footprint', hospitalStaging.length > 0 && hospitalStaging.every(x => x.overlaps.length === 0), JSON.stringify(hospitalStaging));
+
+
 check('uses >= 5 distinct environments on generic engine fixture', a.report.uniqueSets.length >= 5, a.report.uniqueSets.join());
 check('no two adjacent shots share the same shot size inside a scene', a.shots.every((s, i) => i === 0 || s.set !== a.shots[i - 1].set || s.camera.shot !== a.shots[i - 1].camera.shot));
 check('multi-actor staging exists (not single-actor only)', a.shots.some(s => s.actors.length > 1));

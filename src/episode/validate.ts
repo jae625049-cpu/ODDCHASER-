@@ -28,7 +28,13 @@ export function validate(ep: Episode): string[] {
     if (shot.who && !speakers.includes(shot.who)) out.push(`${at}: unknown speaker who:"${shot.who}" (have: ${speakers.join(', ')})`);
     if (!shot.vo && !shot.hold) out.push(`${at}: needs "vo" or "hold"`);
     (shot.sfx || []).forEach(c => { if (!SFX_NAMES.includes(c.name)) out.push(`${at}: unknown sfx "${c.name}"`); });
-    (shot.overlays || []).forEach(o => { if (!OVERLAYS.includes(o.type)) out.push(`${at}: unknown overlay "${o.type}"`); });
+    (shot.overlays || []).forEach(o => {
+      if (!OVERLAYS.includes(o.type)) out.push(`${at}: unknown overlay "${o.type}"`);
+      if (o.type === 'stat' && o.actor) {
+        const ownerExists = shot.kind !== 'card' && ((shot as Shot3D).actors || []).some(a => a.id === o.actor && !a.hidden);
+        if (!ownerExists) out.push(`${at}: actor-anchored stat references missing/hidden actor "${o.actor}"`);
+      }
+    });
     if (shot.kind === 'card') {
       if (!CARDS[shot.card as string]) out.push(`${at}: unknown card "${shot.card}" (have: ${Object.keys(CARDS).join(', ')})`);
       return;
