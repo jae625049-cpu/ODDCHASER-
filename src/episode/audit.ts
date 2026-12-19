@@ -6,7 +6,7 @@ import { project, pxPerMetre, type CamState } from '../engine/cam';
 import type { CastMember, Episode, Shot3D, Timing } from '../types';
 import { castOf } from './resolve';
 import { evalShot, flowInfo, framingDelta, type ShotCtx } from './scene';
-import { solveOverlayLayout, projectActorObstacle, projectBubbleObstacle, type ActorObstacle, type LayoutOverlay } from './smart-layout';
+import { solveActorAnchoredPlacement, solveOverlayLayout, projectActorObstacle, projectBubbleObstacle, type ActorObstacle, type LayoutOverlay } from './smart-layout';
 import { cue } from './cue';
 
 export type Finding = { sev: 'error' | 'warn'; shot: number; id?: string; t?: number; check: string; msg: string };
@@ -174,11 +174,14 @@ export function auditEpisode(ep: Episode, timing: Timing): AuditReport {
       }
     }
     const layoutable = new Set(['stat','stopwatch','title','news','counter','label','caption','hudList']);
-    const overlaySpecs = (s3.overlays || []).filter(o=>layoutable.has(o.type)).map(o=>{
+    const overlaySpecs = (s3.overlays || []).filter(o=>layoutable.has(o.type) && !(o.type === 'stat' && Boolean(o.actor))).map(o=>{
       const raw = o as unknown as Omit<LayoutOverlay, 'at' | 'until'> & { at?: number | string; until?: number | string };
       return { ...raw, at: typeof raw.at === 'string' ? cue(raw.at,words,0) : raw.at ?? 0, until: typeof raw.until === 'string' ? cue(raw.until,words,ctx.dur) : raw.until ?? ctx.dur };
     });
+    const actorStatSpecs = (s3.overlays || []).filter(o => o.type === 'stat' && Boolean(o.actor))
+      .map(o => ({ ...o, at: o.at ?? 0, until: o.until ?? ctx.dur }));
     const overlayLayoutChecks = new Set<string>();
+    const actorStatChecks = new Set<string>();
     for (let f = 0; f < n; f++) {
       const t = f / fps;
       const sc = evalShot(ctx, t, cast, prev);
@@ -245,6 +248,48 @@ export function auditEpisode(ep: Episode, timing: Timing): AuditReport {
             }
             void key;
           });
+        }
+      }
+      // Actor-owned metrics use the same projected-head placement solver as the renderer.
+      // Check these separately from screen-space overlays so the generic corner solver does not
+      // incorrectly judge a head-anchored graphic as a free-floating stat card.
+      if (f % 15 === 0 && actorStatSpecs.length) {
+        for (const spec of actorStatSpecs) {
+          if (t < spec.at || t > spec.until) continue;
+          const actorId = spec.actor!;
+          const checkKey = `actor-stat|${actorId}`;
+          const owner = sc.byId[actorId];
+          if (!owner) {
+            if (!actorStatChecks.has(checkKey)) {
+              actorStatChecks.add(checkKey);
+              add({ sev:'error', shot:i, id:sid, t, check:'actor-stat-owner', msg:`Required statistic has no visible scene owner "${actorId}".` }, `${i}|actor-stat-missing|${actorId}`);
+            }
+            continue;
+          }
+          const point = project(owner.anchors.headTop, sc.cam, W, H);
+          if (!point.visible) {
+            if (!actorStatChecks.has(checkKey)) {
+              actorStatChecks.add(checkKey);
+              add({ sev:'error', shot:i, id:sid, t, check:'actor-stat-framing', msg:`Statistic owner "${actorId}" is outside the camera frame; its head-anchored graphic would be suppressed.` }, `${i}|actor-stat-offscreen|${actorId}`);
+            }
+            continue;
+          }
+          const scale = pxPerMetre(owner.anchors.head, sc.cam, H);
+          const width = Math.min(520, Math.max(340, scale * 1.9));
+          const hasSmall = Boolean(spec.label || (spec.unit && spec.unit.length > 2));
+          const height = hasSmall ? 220 : 170;
+          const placement = solveActorAnchoredPlacement(point, width, height, [...obstacleMap.values()], W, H, 64, 44, actorId);
+          if (placement.overlapsFace && !actorStatChecks.has(checkKey)) {
+            actorStatChecks.add(checkKey);
+            add({ sev:'error', shot:i, id:sid, t, check:'actor-stat-face', msg:`Statistic for "${actorId}" cannot be placed without covering a character face; revise the camera framing or graphic scale.` }, `${i}|actor-stat-face|${actorId}`);
+          } else if (placement.overlapsSubject && !actorStatChecks.has(checkKey)) {
+            actorStatChecks.add(checkKey);
+            add({ sev:'warn', shot:i, id:sid, t, check:'actor-stat-body', msg:`Statistic for "${actorId}" avoids all faces but overlaps a character silhouette; review the sampled frame.` }, `${i}|actor-stat-body|${actorId}`);
+          }
+          if (!inFrame({ x: placement.x, y: placement.y, visible: true }, 0.02) && !actorStatChecks.has(checkKey)) {
+            actorStatChecks.add(checkKey);
+            add({ sev:'error', shot:i, id:sid, t, check:'actor-stat-safe-frame', msg:`Statistic for "${actorId}" is outside the frame-safe area.` }, `${i}|actor-stat-safe|${actorId}`);
+          }
         }
       }
       // swapper visible while blinking
