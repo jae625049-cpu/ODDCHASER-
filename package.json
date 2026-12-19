@@ -38,7 +38,7 @@
     "ai:claude-review": "node tools/ai/claude-review.mjs",
     "ai:apply-edits": "node tools/ai/apply-edit-plan.mjs",
     "ai:gate": "node tools/ai/production-gate.mjs",
-    "qc:ai-pipeline": "node tools/ai/pipeline-selftest.mjs",
+    "qc:ai-pipeline": "node tools/ai/pipeline-selftest.mjs && node tools/qc/contact-sheet-plan-selftest.mjs",
     "ai:repair-plan": "node tools/ai/plan-targeted-repair.mjs",
     "ai:rerender-shot": "node tools/ai/rerender-shot.mjs",
     "ai:apply-shot-repair": "node tools/ai/apply-shot-repair.mjs"

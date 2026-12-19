@@ -38,6 +38,10 @@ on:
       - "tools/qc/wide-shot-framing-selftest.mjs"
       - "tools/ai/apply-shot-repair.mjs"
       - "tools/ai/pipeline-selftest.mjs"
+      - "package.json"
+      - "tools/qc/contact-sheet.mjs"
+      - "tools/qc/contact-sheet-plan.mjs"
+      - "tools/qc/contact-sheet-plan-selftest.mjs"
       - ".github/workflows/ODDCHASER_GITHUB_UNIVERSAL_PRODUCTION.yml"
 
 permissions:

@@ -6,6 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { spawnSync } from 'node:child_process';
+import { planContactSheets } from './contact-sheet-plan.mjs';
 
 const [video, timingFile, outputArg] = process.argv.slice(2);
 if (!video || !timingFile) {
@@ -41,9 +42,12 @@ for (const name of fs.readdirSync(outDir)) {
   if (/^timeline-sheet-\d+\.jpg$/.test(name) || name === 'contact-sheet-index.json') fs.rmSync(path.join(outDir, name));
 }
 const perSheet = 15;
-const sheetCount = Math.ceil(sampleCount / perSheet);
+const { sheetCount, paddingFrames } = planContactSheets(sampleCount, perSheet);
 const outputPattern = path.join(outDir, 'timeline-sheet-%02d.jpg');
-const filter = `fps=${reviewRate},signalstats,metadata=print:file=${metadataFile},scale=480:270:force_original_aspect_ratio=decrease,pad=480:270:(ow-iw)/2:(oh-ih)/2:color=black,tile=3x5:nb_frames=${perSheet}:padding=10:margin=10:color=0x202638`;
+// The fps filter can emit one fewer sample than ceil(duration * rate) at EOF.
+// Add blank safety frames AFTER metadata collection so the final partial tile is
+// flushed without inventing visual-signal samples or duplicating the last frame.
+const filter = `fps=${reviewRate},signalstats,metadata=print:file=${metadataFile},tpad=stop_mode=add:stop=${paddingFrames}:color=0x202638,scale=480:270:force_original_aspect_ratio=decrease,pad=480:270:(ow-iw)/2:(oh-ih)/2:color=black,tile=3x5:nb_frames=${perSheet}:padding=10:margin=10:color=0x202638`;
 const result = spawnSync('ffmpeg', [
   '-hide_banner', '-loglevel', 'error', '-y', '-i', video,
   '-vf', filter, '-fps_mode', 'vfr', '-frames:v', String(sheetCount), '-q:v', '3', outputPattern,
