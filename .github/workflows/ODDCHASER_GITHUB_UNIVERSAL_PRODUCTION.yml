@@ -39,6 +39,8 @@ on:
       - "src/episode/selftest.ts"
       - "data/engine/story-lexicon.json"
       - "data/engine/director-rules.json"
+      - "data/engine/character-design-lock.json"
+      - "tools/qc/character-design-lock.mjs"
       - "src/episode/audit.ts"
       - "src/episode/smart-layout.ts"
       - "tools/qc/wide-shot-framing-selftest.mjs"
