@@ -6,7 +6,7 @@
   "scripts": {
     "studio": "remotion studio",
     "typecheck": "tsc -p .",
-    "test": "node tools/qc/procedural-asset-selftest.mjs && node tools/qc/world-expansion-static-selftest.mjs && node tools/qc/cine-environments-selftest.mjs && node tools/qc/smart-layout-selftest.cjs && node tools/qc/seated-ik-static-selftest.mjs && node tools/qa.cjs selftest && node tools/qc/camera-plan-selftest.cjs && node tools/qc/crowd-layout-selftest.cjs && node tools/qc/universal-library-selftest.mjs && node tools/qc/world-pack-selftest.mjs && node tools/qc/asset-catalog-selftest.mjs && node tools/qc/episode-repair-selftest.mjs && node tools/qc/production-engine-selftest.mjs && node tools/qc/story-director-selftest.mjs && node tools/qc/room-aware-director-selftest.mjs && node tools/qc/episode-registry-validate.mjs --selftests && node tools/qc/cinematic-world-selftest.cjs && node tools/ai/pipeline-selftest.mjs && node tools/qc/retention-director-selftest.mjs && node tools/qc/production-systems-selftest.mjs",
+    "test": "node tools/qc/procedural-asset-selftest.mjs && node tools/qc/world-expansion-static-selftest.mjs && node tools/qc/cine-environments-selftest.mjs && node tools/qc/smart-layout-selftest.cjs && node tools/qc/seated-ik-static-selftest.mjs && node tools/qa.cjs selftest && node tools/qc/camera-plan-selftest.cjs && node tools/qc/crowd-layout-selftest.cjs && node tools/qc/universal-library-selftest.mjs && node tools/qc/world-pack-selftest.mjs && node tools/qc/asset-catalog-selftest.mjs && node tools/qc/episode-repair-selftest.mjs && node tools/qc/production-engine-selftest.mjs && node tools/qc/story-director-selftest.mjs && node tools/qc/room-aware-director-selftest.mjs && node tools/qc/episode-registry-validate.mjs --selftests && node tools/qc/cinematic-world-selftest.cjs && node tools/ai/pipeline-selftest.mjs && node tools/qc/retention-director-selftest.mjs && node tools/qc/production-systems-selftest.mjs && node tools/qc/av-sync-selftest.mjs",
     "episode:build": "node tools/build-episode.mjs",
     "episode:preview": "node tools/production/preview-render.mjs",
     "episode:preflight": "node tools/production/pre-render-gate.mjs",
@@ -44,7 +44,8 @@
     "ai:apply-shot-repair": "node tools/ai/apply-shot-repair.mjs",
     "qc:retention": "node tools/qc/retention-analysis.mjs",
     "qc:retention-selftest": "node tools/qc/retention-director-selftest.mjs && node tools/qc/crowd-layout-selftest.cjs",
-    "qc:production-systems": "node tools/qc/production-systems-selftest.mjs"
+    "qc:production-systems": "node tools/qc/production-systems-selftest.mjs",
+    "qc:av-sync": "node tools/qc/av-sync-selftest.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",
