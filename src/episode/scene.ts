@@ -61,7 +61,9 @@ export function talkIntervalsFromWords(words: Words | undefined, duration: numbe
   for (let i = 0; i < marks.length; i++) {
     const start = Math.max(0, marks[i] - 0.025);
     const next = marks[i + 1];
-    const end = Math.min(duration, Math.max(marks[i] + 0.11, next === undefined ? marks[i] + 0.22 : next - 0.025));
+    const gap = next === undefined ? Infinity : next - marks[i];
+    const naturalEnd = next !== undefined && gap <= 0.42 ? next - 0.025 : marks[i] + (next === undefined ? 0.22 : 0.18);
+    const end = Math.min(duration, Math.max(marks[i] + 0.11, naturalEnd));
     const prior = intervals[intervals.length - 1];
     if (prior && start <= prior[1] + 0.075) prior[1] = Math.max(prior[1], end);
     else intervals.push([start, end]);
