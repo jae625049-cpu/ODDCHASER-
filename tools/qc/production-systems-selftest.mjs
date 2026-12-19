@@ -11,7 +11,7 @@ assert.equal(out.shots[0].actors[0].id,'hero');
 assert.equal(out.productionSystemsReport.identity.hero.protectedHeroDesign,true);
 assert.equal(out.shots[0].actors[1].look,'hero');
 assert.equal(out.shots[0].crowd.count,120);
-assert.equal(out.shots[0].crowd.scale,1);
+assert.equal(out.shots[0].crowd.scale,0.92);
 assert.ok(out.shots[0].fx.grade==='danger');
 assert.ok(out.shots[0].camera.shot);
 assert.ok(out.shots[2].overlays.some(o=>o.type==='label'));
