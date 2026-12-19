@@ -62,9 +62,11 @@ function chooseSize(shot,i,previous,generatedPlan,beat){
     else if(beat==='climax' || beat==='reversal' || has(text,/(whisper|realized|noticed|secret|shocked|فجأة|اكتشف|همس|صُدم)/)) desired='close';
     else if(has(text,/(eye|hand|finger|key|button|detail|عين|يد|مفتاح|زر)/)) desired='insert';
     else if(crowd>=20 || actors.length>=3) desired='wide';
-    else if(has(text,/(walk|move|run|chase|fight|يدخل|يمشي|يجري|يطارد|يقاتل)/)) desired='full';
+    else if(actors.some(a=>a.path?.length) && has(text,/(walk|move|run|chase|fight|يدخل|يمشي|يجري|يطارد|يقاتل)/)) desired='full';
     else if(has(text,/(talk|said|asked|replied|conversation|قال|سأل|أجاب|تحدث)/)) desired='medium';
-    else desired=['medium','close','medium','wide','medium'][i%5];
+    // Never invent a full-body or wide shot for a lone static actor: those sizes need real
+    // blocking or a crowd/world anchor or the hero's feet can drift out of frame at cut-in.
+    else desired=['medium','close','medium','medium','close'][i%5];
   }else if(!desired || desired==='auto'){
     if(i===0 || (i>0 && shot.set!==previous?.set)) desired='establishing';
     else if(has(text,/(eye|hand|finger|key|button|detail|close|عين|يد|مفتاح|زر)/)) desired='insert';
