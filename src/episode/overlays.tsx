@@ -9,7 +9,7 @@ import { Stopwatch } from '../overlays/Stopwatch';
 import { Bubble } from '../overlays/Bubble';
 import { NewsBar } from '../overlays/NewsBar';
 import type { Overlay } from '../types';
-import { solveOverlayLayout, type ActorObstacle, type LayoutPlacement } from './smart-layout';
+import { solveActorAnchoredPlacement, solveOverlayLayout, type ActorObstacle, type LayoutPlacement } from './smart-layout';
 
 export type ProjectedActor = { x: number; y: number; visible: boolean; scale: number; bounds?: { left: number; top: number; right: number; bottom: number }; faceBounds?: { left: number; top: number; right: number; bottom: number } };
 export type Projector = ((actorId: string) => ProjectedActor | null) & { actors?: { id: string; visible: boolean; bounds?: { left: number; top: number; right: number; bottom: number }; faceBounds?: { left: number; top: number; right: number; bottom: number } }[] };
@@ -45,52 +45,8 @@ export const OverlayLayer: React.FC<{ overlays: Overlay[]; t: number; dur: numbe
             const height = small ? 220 : 170;
             const safe = 64;
             const registry = project.actors || [];
-            const owner = registry.find(a => a.id === o.actor);
-            const ownerBounds = owner?.bounds;
-            // Use the live projected head anchor for vertical placement on every frame.
-            // The union bounds are only for collision avoidance; they must not pin the graphic
-            // to the highest position the actor occupied in a different sample frame.
-            const candidates = [
-              { left: target.x - width / 2, top: target.y - height - 44, align: 'center' as const },
-              ...(ownerBounds ? [
-                { left: ownerBounds.left - width - 18, top: target.y - height / 2, align: 'right' as const },
-                { left: ownerBounds.right + 18, top: target.y - height / 2, align: 'left' as const },
-              ] : []),
-              { left: safe, top: safe, align: 'left' as const },
-              { left: 1920 - safe - width, top: safe, align: 'right' as const },
-              { left: safe, top: 1080 - safe - height, align: 'left' as const },
-              { left: 1920 - safe - width, top: 1080 - safe - height, align: 'right' as const },
-            ];
-            const obstacles = registry.filter(a => a.visible && a.bounds).map(a => a.bounds!);
-            const faces = registry.filter(a => a.visible && a.faceBounds).map(a => a.faceBounds!);
-            const rectFor = (c: typeof candidates[number]) => ({ left:c.left, top:c.top, right:c.left+width, bottom:c.top+height });
-            const inFrame = (r: {left:number;top:number;right:number;bottom:number}) =>
-              r.left >= safe && r.right <= 1920-safe && r.top >= safe && r.bottom <= 1080-safe;
-            const overlaps = (r: {left:number;top:number;right:number;bottom:number}, b: {left:number;top:number;right:number;bottom:number}) =>
-              !(r.right <= b.left || r.left >= b.right || r.bottom <= b.top || r.top >= b.bottom);
-            const clear = candidates.find(c => {
-              const r = rectFor(c);
-              return inFrame(r) && !obstacles.some(o => overlaps(r,o));
-            });
-            // If the shot is crowded, never cover a face. Choose the safe-frame candidate
-            // with the smallest body overlap instead of dropping the required graphic.
-            const leastObstructed = clear || candidates
-              .filter(c => {
-                const r = rectFor(c);
-                return inFrame(r) && !faces.some(o => overlaps(r,o));
-              })
-              .map(c => ({ c, score: obstacles.reduce((sum,o) => {
-                const r = rectFor(c);
-                const w = Math.max(0, Math.min(r.right,o.right)-Math.max(r.left,o.left));
-                const h = Math.max(0, Math.min(r.bottom,o.bottom)-Math.max(r.top,o.top));
-                return sum + w*h;
-              },0) }))
-              .sort((a,b) => a.score-b.score)[0]?.c;
-            const chosen = leastObstructed || {
-              left: safe, top: safe, align: 'left' as const,
-            };
-            const x = chosen.align === 'left' ? chosen.left : chosen.align === 'right' ? chosen.left + width : chosen.left + width / 2;
-            return <StatCallout key={item.index} t={lt} big={big} small={small} x={x} y={chosen.top} align={chosen.align} size={104} maxWidth={width} />;
+            const placement = solveActorAnchoredPlacement(target, width, height, registry, 1920, 1080, safe, 44, o.actor);
+            return <StatCallout key={item.index} t={lt} big={big} small={small} x={placement.x} y={placement.y} align={placement.align} size={104} maxWidth={width} />;
           }
           return <StatCallout key={item.index} t={lt} big={big} small={small} x={placement.x} y={placement.y} align={placement.align} size={150 * placement.scale} maxWidth={placement.rect.right - placement.rect.left} />;
         }
