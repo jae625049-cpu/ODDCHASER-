@@ -11,8 +11,8 @@ import { NewsBar } from '../overlays/NewsBar';
 import type { Overlay } from '../types';
 import { solveOverlayLayout, type ActorObstacle, type LayoutPlacement } from './smart-layout';
 
-export type ProjectedActor = { x: number; y: number; visible: boolean; scale: number; bounds?: { left: number; top: number; right: number; bottom: number } };
-export type Projector = (actorId: string) => ProjectedActor | null;
+export type ProjectedActor = { x: number; y: number; visible: boolean; scale: number; bounds?: { left: number; top: number; right: number; bottom: number }; faceBounds?: { left: number; top: number; right: number; bottom: number } };
+export type Projector = ((actorId: string) => ProjectedActor | null) & { actors?: { id: string; visible: boolean; bounds?: { left: number; top: number; right: number; bottom: number }; faceBounds?: { left: number; top: number; right: number; bottom: number } }[] };
 
 const fmt = (v: number, decimals = 0) => v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
 
@@ -25,7 +25,7 @@ export const OverlayLayer: React.FC<{ overlays: Overlay[]; t: number; dur: numbe
   const registry = (project as Projector & { actors?: { id: string; bounds?: {left:number;top:number;right:number;bottom:number}; faceBounds?: {left:number;top:number;right:number;bottom:number}; visible: boolean }[] }).actors || [];
   for (const actor of registry) if (actor.visible && actor.bounds) actors.push({ id: actor.id, visible: true, bounds: actor.bounds, faceBounds: actor.faceBounds });
   const layoutable = new Set(['stat','stopwatch','title','news','counter','label','caption','hudList']);
-  const layoutIndexes = active.map((x,i) => layoutable.has(x.o.type) ? i : -1).filter(i => i >= 0);
+  const layoutIndexes = active.map((x,i) => layoutable.has(x.o.type) && !(x.o.type === 'stat' && Boolean(x.o.actor)) ? i : -1).filter(i => i >= 0);
   const planned = solveOverlayLayout(layoutIndexes.map(i => active[i].o as unknown as import('./smart-layout').LayoutOverlay), actors);
   const placementByIndex = new Map(layoutIndexes.map((i,j) => [i, planned[j]]));
   return <>
@@ -36,12 +36,38 @@ export const OverlayLayer: React.FC<{ overlays: Overlay[]; t: number; dur: numbe
       switch (o.type) {
         case 'stat': {
           const num = typeof o.value === 'number' ? o.value : null;
-          return (
-            <StatCallout key={item.index} t={lt}
-              big={k => `${o.prefix ?? ''}${num !== null ? fmt(num * k, o.decimals ?? 0) : o.value}${o.unit && o.unit.length <= 2 ? o.unit : ''}`}
-              small={o.label || (o.unit && o.unit.length > 2) ? () => [o.unit && o.unit.length > 2 ? o.unit : '', o.label || ''].filter(Boolean).join(' · ').toUpperCase() : undefined}
-              x={placement.x} y={placement.y} align={placement.align} size={150 * placement.scale} maxWidth={placement.rect.right-placement.rect.left} />
-          );
+          const big = (k: number) => (o.prefix ?? '') + (num !== null ? fmt(num * k, o.decimals ?? 0) : o.value) + (o.unit && o.unit.length <= 2 ? o.unit : '');
+          const small = o.label || (o.unit && o.unit.length > 2) ? () => [o.unit && o.unit.length > 2 ? o.unit : '', o.label || ''].filter(Boolean).join(' · ').toUpperCase() : undefined;
+          if (o.actor) {
+            const target = project(o.actor);
+            if (!target || !target.visible) return null;
+            const width = Math.min(520, Math.max(340, target.scale * 1.9));
+            const height = small ? 220 : 170;
+            const safe = 64;
+            const registry = project.actors || [];
+            const owner = registry.find(a => a.id === o.actor);
+            const ownerBounds = owner?.bounds;
+            const candidates = [
+              { left: target.x - width / 2, top: (ownerBounds?.top ?? target.y) - height - 18, align: 'center' as const },
+              ...(ownerBounds ? [
+                { left: ownerBounds.left - width - 18, top: target.y - height / 2, align: 'right' as const },
+                { left: ownerBounds.right + 18, top: target.y - height / 2, align: 'left' as const },
+              ] : []),
+            ];
+            const obstacles = registry.filter(a => a.visible && a.bounds).map(a => a.bounds!);
+            const chosen = candidates.find(c => {
+              const r = { left: c.left, top: c.top, right: c.left + width, bottom: c.top + height };
+              if (r.left < safe || r.right > 1920 - safe || r.top < safe || r.bottom > 1080 - safe) return false;
+              return !obstacles.some(b => !(r.right <= b.left || r.left >= b.right || r.bottom <= b.top || r.top >= b.bottom));
+            }) || {
+              left: Math.max(safe, Math.min(1920 - safe - width, target.x - width / 2)),
+              top: Math.max(safe, Math.min(1080 - safe - height, (ownerBounds?.top ?? target.y) - height - 18)),
+              align: 'center' as const,
+            };
+            const x = chosen.align === 'left' ? chosen.left : chosen.align === 'right' ? chosen.left + width : chosen.left + width / 2;
+            return <StatCallout key={item.index} t={lt} big={big} small={small} x={x} y={chosen.top} align={chosen.align} size={104} maxWidth={width} />;
+          }
+          return <StatCallout key={item.index} t={lt} big={big} small={small} x={placement.x} y={placement.y} align={placement.align} size={150 * placement.scale} maxWidth={placement.rect.right - placement.rect.left} />;
         }
         case 'flash':
           return <Flash key={item.index} t={t} at={at} color={o.color} />;
