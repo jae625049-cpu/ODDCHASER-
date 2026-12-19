@@ -269,9 +269,25 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     const present = Object.entries(lastMention).filter(([, at]) => i - at <= 3 && at >= sceneStartIdx).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2).map(([id]) => id);
     const preset = presetOf.get(setId);
     const markNames = Object.keys(set.marks);
-    const heroMark = preset?.defaultMark && set.marks[preset.defaultMark] ? preset.defaultMark : markNames[0];
+    const furnitureZones = Object.values(set.furniture || {}).filter(f => ['chair','sofa','aircraft-seat','bed','table'].includes(f.kind));
+    const isClearStandingPoint = point => Array.isArray(point) && point.length === 3
+      && point.every(Number.isFinite)
+      && !furnitureZones.some(f => Math.abs(point[0] - f.center[0]) < f.halfExtents[0] + 0.18
+        && Math.abs(point[2] - f.center[2]) < f.halfExtents[2] + 0.18)
+      && (!set.room || (point[0] >= set.room.min[0] + 0.25 && point[0] <= set.room.max[0] - 0.25
+        && point[2] >= set.room.min[2] + 0.25 && point[2] <= set.room.max[2] - 0.25));
+    const safeMarks = markNames.filter(m => isClearStandingPoint(set.marks[m]));
+    const preferredHeroMark = preset?.defaultMark && set.marks[preset.defaultMark] ? preset.defaultMark : markNames[0];
+    const heroMark = isClearStandingPoint(set.marks[preferredHeroMark])
+      ? preferredHeroMark
+      : safeMarks.sort((a, b) => {
+        const pa = set.marks[a], pb = set.marks[b], target = set.marks[preferredHeroMark];
+        return Math.hypot(pa[0]-target[0], pa[2]-target[2]) - Math.hypot(pb[0]-target[0], pb[2]-target[2]) || a.localeCompare(b);
+      })[0] || preferredHeroMark;
     const hp = set.marks[heroMark];
-    const spare = markNames.filter(m => m !== heroMark).map(m => ({ m, d: Math.hypot(set.marks[m][0] - hp[0], set.marks[m][2] - hp[2]) })).sort((a, b) => Math.abs(a.d - 2.4) - Math.abs(b.d - 2.4) || a.m.localeCompare(b.m));
+    const spare = safeMarks.filter(m => m !== heroMark).map(m => ({ m, d: Math.hypot(set.marks[m][0] - hp[0], set.marks[m][2] - hp[2]) }))
+      .filter(x => x.d >= 1.2)
+      .sort((a, b) => Math.abs(a.d - 2.4) - Math.abs(b.d - 2.4) || a.m.localeCompare(b.m));
     const actors = [];
     const hero = { id: 'hero', pos: timeStop && setId === 'city' && stopTimeHeroPos ? stopTimeHeroPos : heroMark };
 
@@ -343,10 +359,21 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     }
     actors.push(hero);
 
+    const occupiedActorPoints = [hp];
+    const fallbackOffsets = [[2.0,0,0],[-2.0,0,0],[0,0,2.0],[0,0,-2.0],[2.0,0,1.8],[-2.0,0,1.8],[2.0,0,-1.8],[-2.0,0,-1.8],[3.2,0,0],[-3.2,0,0]];
     present.forEach((castId, k) => {
-      const spot = spare.find((s, idx) => !actors.slice(1).some(a => a.pos === s.m) && idx >= 0) || spare[k];
-      const a = { id: castId, pos: spot ? spot.m : `${heroMark}+${(k + 1) * 1.4},0,0`, look: 'hero', acting: { mode: 'auto', role: ({ mom: 'parent', dad: 'parent', scientist: 'medical', kid: 'patient-child' })[castId] || 'bystander', intensity: 'natural' } };
-      if (spot && Math.hypot(set.marks[spot.m][0] - hp[0], set.marks[spot.m][2] - hp[2]) < 1.2) a.pos = `${heroMark}+${(k + 1) * 1.5},0,0.2`;
+      const spot = spare.find(candidate => {
+        const p = set.marks[candidate.m];
+        return occupiedActorPoints.every(other => Math.hypot(p[0]-other[0], p[2]-other[2]) >= 1.2);
+      });
+      let sidePoint = spot ? set.marks[spot.m] : undefined;
+      if (!sidePoint) {
+        sidePoint = fallbackOffsets.map(([dx,dy,dz]) => [hp[0]+dx, hp[1]+dy, hp[2]+dz])
+          .find(point => isClearStandingPoint(point) && occupiedActorPoints.every(other => Math.hypot(point[0]-other[0], point[2]-other[2]) >= 1.2));
+      }
+      if (!sidePoint) sidePoint = [hp[0] + (k + 1) * 1.5, hp[1], hp[2]];
+      occupiedActorPoints.push(sidePoint);
+      const a = { id: castId, pos: spot ? spot.m : sidePoint, look: 'hero', acting: { mode: 'auto', role: ({ mom: 'parent', dad: 'parent', scientist: 'medical', kid: 'patient-child' })[castId] || 'bystander', intensity: 'natural' } };
       if (/["“”]/.test(text)) a.talk = [[0.1, Math.max(0.6, dur - 0.2)]];
       actors.push(a);
     });
