@@ -42,7 +42,8 @@
     "ai:repair-plan": "node tools/ai/plan-targeted-repair.mjs",
     "ai:rerender-shot": "node tools/ai/rerender-shot.mjs",
     "ai:apply-shot-repair": "node tools/ai/apply-shot-repair.mjs",
-    "qc:retention": "node tools/qc/retention-analysis.mjs"
+    "qc:retention": "node tools/qc/retention-analysis.mjs",
+    "qc:retention-selftest": "node tools/qc/retention-director-selftest.mjs && node tools/qc/crowd-layout-selftest.cjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",
