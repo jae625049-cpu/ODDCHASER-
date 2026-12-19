@@ -11,6 +11,7 @@ assert.equal(out.shots.length,4);
 assert.equal(out.shots[0].actors[0].id,'hero');
 assert.equal(out.productionSystemsReport.identity.hero.protectedHeroDesign,true);
 assert.equal(out.shots[0].actors[1].look,'hero');
+assert.deepEqual(out.shots[0].camera.target,['hero','friend'],'group scenes should be framed around all visible principals');
 assert.equal(out.shots[0].crowd.count,120);
 assert.equal(out.shots[0].crowd.scale,0.92);
 assert.ok(out.shots[0].fx.grade==='danger');
