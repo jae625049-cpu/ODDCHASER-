@@ -439,7 +439,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     const overlays = [];
     const qty = extractQuantity(text, lexicon);
     sinceStat++;
-    if (qty && sinceStat >= 3 && size !== 'xclose') { overlays.push({ type: 'stat', value: qty.value, label: qty.label, pos: 'right', at: 0.35 }); sinceStat = 0; }
+    if (qty && sinceStat >= 3 && size !== 'xclose') { overlays.push({ type: 'stat', value: qty.value, label: qty.label, actor: 'hero', pos: 'above', at: 0.35 }); sinceStat = 0; }
     if (changed && sceneLen >= 2 && envOf.get(setId)?.displayName) overlays.push({ type: 'label', text: envOf.get(setId).displayName.toUpperCase(), corner: 'bl', at: 0.4, until: Math.min(3.2, dur) });
     const ruleMatch = /\brule\s+(one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/i.exec(text);
     if (ruleMatch && !overlays.some(o => o.type === 'title')) overlays.push({ type: 'title', small: 'RULE', big: ruleMatch[1].toUpperCase(), at: 0.2, until: Math.min(2.6, dur) });
