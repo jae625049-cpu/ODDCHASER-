@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { applyProductionSystems } from '../production/lib/production-systems.mjs';
-const input={slug:'systems-fixture',shots:[
+const input={slug:'systems-fixture',production:{generatedBy:'ODDCHASER story director v2'},cast:{hero:{name:'ODDCHASER Hero',top:'none',height:1}},shots:[
  {id:'a',set:'city',vo:'Suddenly the danger begins and he runs.',actors:[{id:'hero'},{id:'friend'}],camera:{move:'auto',shot:'medium'},crowd:{count:300,scale:0.4}},
  {id:'b',set:'city',vo:'He notices a secret key in the dark.',actors:[{id:'hero'},{id:'friend'}],camera:{move:'auto'}},
- {id:'c',set:'laboratory',vo:'The experiment reveals a beautiful discovery.',actors:[{id:'hero'}],camera:{move:'auto'}}
+ {id:'c',set:'laboratory',vo:'The experiment reveals a beautiful discovery.',actors:[{id:'hero'}],camera:{move:'auto'}},
+ {id:'d',set:'laboratory',vo:'The final battle begins. There is no way out.',actors:[{id:'hero'},{id:'friend'}],camera:{move:'auto'}}
 ]};
 const out=applyProductionSystems(input);
 assert.equal(out.shots.length,3);
@@ -13,9 +14,13 @@ assert.equal(out.shots[0].actors[1].look,'hero');
 assert.equal(out.shots[0].crowd.count,120);
 assert.equal(out.shots[0].crowd.scale,0.92);
 assert.ok(out.shots[0].fx.grade==='danger');
-assert.ok(out.shots[0].camera.shot);
+assert.equal(out.shots[0].camera.shot,'establishing');
 assert.ok(out.shots[2].overlays.some(o=>o.type==='label'));
 assert.ok(out.productionSystemsReport.events.some(e=>e.type==='environment-transition'));
+assert.equal(out.productionSystemsReport.identity.hero.castIdentity.top,'none');
+assert.equal(out.productionSystemsReport.storyProgression.beats.length,4);
+assert.ok(out.productionSystemsReport.storyProgression.beats.some(b=>b.beat==='climax'));
+assert.ok(out.productionSystemsReport.events.some(e=>e.type==='story-beat'));
 assert.deepEqual(applyProductionSystems(input).shots,out.shots);
 assert.throws(()=>applyProductionSystems({shots:[]}),/non-empty/);
 console.log('INTEGRATED PRODUCTION SYSTEMS SELFTEST: PASS | identity | interaction | camera | environment | visual info | crowd | lighting | deterministic');
