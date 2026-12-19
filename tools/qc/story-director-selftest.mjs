@@ -46,7 +46,7 @@ const contextualLocationSrt = parseSrt([
   'Her mom has been in the hospital for months.',
   'At work, my boss announces layoffs.',
   'The biggest client walks into the office.'
-].map((t, i) => `${i + 1}\\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\\n${t}`).join('\\n\\n') + '\\n');
+].map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
 const contextualLocation = directStory({ cues: contextualLocationSrt, ...ctx });
 check('a relative hospital-status reference does not teleport the current cafe scene', contextualLocation.shots[1].set === contextualLocation.shots[0].set && contextualLocation.shots[1].set !== 'hospitalCorridor', contextualLocation.shots.map(s => s.set).join(' → '));
 check('the explicit at-work cue moves the scene to the office and preserves it', contextualLocation.shots[2].set === 'officeTower' && contextualLocation.shots[3].set === 'officeTower', contextualLocation.shots.map(s => s.set).join(' → '));
