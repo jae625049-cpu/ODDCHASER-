@@ -62,8 +62,9 @@ if (!args.includes('--legacy')) {
       subtitles: path.relative(ROOT, srtFile).replace(/\\/g, '/'), subtitleCueCount: cues2.length, subtitleEndSeconds: Number(Math.max(...cues2.map(c => c.end)).toFixed(3)),
       shotGrouping: 'sentence-aware subtitle beats; exact subtitle wording preserved', humanReviewRequired: true },
   };
+  const integratedEpisode = applyProductionSystems(episode2);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(episodeFile, JSON.stringify(episode2, null, 2) + '\n');
+  fs.writeFileSync(episodeFile, JSON.stringify(integratedEpisode, null, 2) + '\n');
   const full = { status: 'AUTO_DIRECTOR_PLAN_CREATED', plannedShots: shots2.length, ...report2, integratedSystems: integratedEpisode.productionSystemsReport, slug, perShot: shots2.map((s, i) => ({ shot: i, set: s.set, ...s.director })) };
   fs.writeFileSync(path.join(dir, 'auto-director-report.json'), JSON.stringify(full, null, 2) + '\n');
   const { perShot, ...summary2 } = full;
