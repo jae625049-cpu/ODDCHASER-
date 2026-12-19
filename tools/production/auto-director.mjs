@@ -55,7 +55,7 @@ if (!args.includes('--legacy')) {
   const { shots: shots2, report: report2 } = directStory({ cues: cues2, registry, library, presets, rules, lexicon });
   const title2 = value('--title') || cues2.map(c => c.text).join(' ').slice(0, 72).trim();
   const episode2 = {
-    slug, title: title2, fps: 60, voice: { id: 'original-user-supplied-master-audio' },
+    slug, title: title2, fps: 60, voice: { id: 'original-user-supplied-master-audio' }, cast: registry.castDetails,
     music: [{ shot: 0, mood: 'curious', vol: 0.18 }],
     shots: shots2.map(({ director, ...rest }) => rest),
     production: { generatedBy: 'ODDCHASER story director v2', directorRulesVersion: rules.version, environmentRegistryVersion: library.version,
