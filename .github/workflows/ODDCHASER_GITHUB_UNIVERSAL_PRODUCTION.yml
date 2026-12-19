@@ -113,6 +113,8 @@ jobs:
         run: |
           node tools/qc/scene-repair-selftest.cjs
           node tools/qc/wide-shot-framing-selftest.mjs
+      - name: Run focused retention and crowd regression tests
+        run: npm run qc:retention-selftest
       - name: Typecheck, engine self-tests and full scene audit
         run: |
           npm run typecheck
