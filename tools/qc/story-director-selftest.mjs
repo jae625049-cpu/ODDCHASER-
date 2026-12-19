@@ -70,7 +70,7 @@ check('decimal amount parses point-nine billion correctly', extractQuantity('nin
 const pronounStatSrt = parseSrt([
   'A strange man in a gray coat steps into the room.',
   'Above his head, ninety-one billion dollars.'
-].map((t, i) => `${i + 1}\\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\\n${t}`).join('\\n\\n') + '\\n');
+].map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
 const pronounStatEpisode = directStory({ cues: pronounStatSrt, ...ctx });
 check('pronoun-linked net-worth callout follows the recently introduced rival', pronounStatEpisode.shots.some(s => (s.overlays || []).some(o => o.type === 'stat' && o.actor === 'rival' && o.value === '$91B')), JSON.stringify(pronounStatEpisode.shots.map(s => ({ actors:s.actors.map(a => a.id), overlays:s.overlays || [] }))));
 
@@ -78,7 +78,7 @@ const hospitalSrt = parseSrt([
   'At the hospital, the family waits in the corridor.',
   'Her mom has been in the hospital for months.',
   'Her dad arrives to visit her.'
-].map((t, i) => `${i + 1}\\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\\n${t}`).join('\\n\\n') + '\\n');
+].map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
 const hospitalEpisode = directStory({ cues: hospitalSrt, ...ctx });
 const hospitalStaging = hospitalEpisode.shots.filter(s => s.set === 'hospitalCorridor').flatMap(s => {
   const set = registry.sets[s.set];
