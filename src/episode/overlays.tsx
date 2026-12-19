@@ -47,8 +47,11 @@ export const OverlayLayer: React.FC<{ overlays: Overlay[]; t: number; dur: numbe
             const registry = project.actors || [];
             const owner = registry.find(a => a.id === o.actor);
             const ownerBounds = owner?.bounds;
+            // Use the live projected head anchor for vertical placement on every frame.
+            // The union bounds are only for collision avoidance; they must not pin the graphic
+            // to the highest position the actor occupied in a different sample frame.
             const candidates = [
-              { left: target.x - width / 2, top: (ownerBounds?.top ?? target.y) - height - 18, align: 'center' as const },
+              { left: target.x - width / 2, top: target.y - height - 22, align: 'center' as const },
               ...(ownerBounds ? [
                 { left: ownerBounds.left - width - 18, top: target.y - height / 2, align: 'right' as const },
                 { left: ownerBounds.right + 18, top: target.y - height / 2, align: 'left' as const },
@@ -61,7 +64,7 @@ export const OverlayLayer: React.FC<{ overlays: Overlay[]; t: number; dur: numbe
               return !obstacles.some(b => !(r.right <= b.left || r.left >= b.right || r.bottom <= b.top || r.top >= b.bottom));
             }) || {
               left: Math.max(safe, Math.min(1920 - safe - width, target.x - width / 2)),
-              top: Math.max(safe, Math.min(1080 - safe - height, (ownerBounds?.top ?? target.y) - height - 18)),
+              top: Math.max(safe, Math.min(1080 - safe - height, target.y - height - 22)),
               align: 'center' as const,
             };
             const x = chosen.align === 'left' ? chosen.left : chosen.align === 'right' ? chosen.left + width : chosen.left + width / 2;
