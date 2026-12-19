@@ -441,7 +441,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     const crowdy = wideish && (scoreKeywords(text, lexicon.crowd) > 0 || Boolean(timeStop && setId === 'city'));
     const shot = {
       kind: '3d', id: `story-${String(i + 1).padStart(3, '0')}`, vo: text, set: setId, time, variant: (i * 7 + 3) % 97,
-      actors, camera, cut: changed ? 'cut' : 'flow',
+      actors, ...(speakerActor && actors.some(a => a.id === speakerActor) ? { speakerActor } : {}), camera, cut: changed ? 'cut' : 'flow',
     };
     if (crowdy) {
       const c = timeStop && setId === 'city' ? [0, 0, -2.6] : (set.marks.center || hp);
