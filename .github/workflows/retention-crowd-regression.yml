@@ -1,13 +1,16 @@
 name: ODDCHASER Retention and Crowd Regression
 on:
   push:
-    branches: [feature/retention-cinematic-engine]
+    branches: [feature/retention-cinematic-engine, feature/oddchaser-integrated-cinematic-systems]
     paths:
       - "package.json"
       - "package-lock.json"
       - "src/engine/CrowdField.tsx"
       - "src/engine/crowd-layout.ts"
       - "tools/production/lib/retention-director.mjs"
+      - "tools/production/lib/production-systems.mjs"
+      - "tools/production/auto-director.mjs"
+      - "tools/qc/production-systems-selftest.mjs"
       - "tools/qc/retention-analysis.mjs"
       - "tools/qc/retention-director-selftest.mjs"
       - "tools/qc/crowd-layout-selftest.cjs"
@@ -37,7 +40,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Run focused retention and crowd self-tests
-        run: npm run qc:retention-selftest
+        run: npm run qc:retention-selftest && npm run qc:production-systems
       - name: Run TypeScript typecheck
         run: npm run typecheck
       - name: Run complete preserved engine test suite
