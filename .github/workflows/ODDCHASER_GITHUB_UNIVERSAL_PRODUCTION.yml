@@ -1,6 +1,7 @@
 name: ODDCHASER — Universal AI Production (60 FPS)
 
 # ONE-CLICK PRODUCTION
+# Net Worth episode 1 production trigger: use the committed 9m22 master voiceover and synchronized SRT.
 # Dispatch with the repository-relative MP3/SRT paths for the episode to produce.
 # The defaults remain the small 37-second technical fixture, never the intended 6-minute release.
 on:
