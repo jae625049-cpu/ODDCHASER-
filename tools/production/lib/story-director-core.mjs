@@ -74,7 +74,7 @@ export function groupBeats(cues) {
  */
 function hasExplicitLocationTransition(text, keywords) {
   const t = norm(text);
-  const movement = /\\b(?:arriv\\w*|enter\\w*|walk\\w* into|step\\w* into|move\\w* to|shift\\w* to|return\\w* to|back to|leave\\w*|left the|travel\\w* to|drive\\w* to|fly\\w* to|board\\w*|land\\w* at|head\\w* to|launch\\w*|the scene (?:moves|shifts|returns) to|the action shifts to|the camera reveals)\\b/.test(t)
+  const movement = /\b(?:arriv\w*|enter\w*|walk\w* into|step\w* into|move\w* to|shift\w* to|return\w* to|back to|leave\w*|left the|travel\w* to|drive\w* to|fly\w* to|board\w*|land\w* at|head\w* to|launch\w*|the scene (?:moves|shifts|returns) to|the action shifts to|the camera reveals)\b/.test(t)
     || /(?:دخل|وصل|انتقل|عاد|رجع|غادر|سافر|اتجه|دخلت|وصلت|انتقلت|عادت|غادرت)/u.test(t);
   if (movement) return true;
   // A place keyword preceded by a locative phrase is stronger than a topical mention
@@ -85,7 +85,7 @@ function hasExplicitLocationTransition(text, keywords) {
     let from = 0, at;
     while ((at = t.indexOf(k, from)) >= 0) {
       const prefix = t.slice(Math.max(0, at - 72), at);
-      if (/(?:^|[\\s,;:.!?])(?:at|in|inside|outside|within|near|across|through|into|onto|back to|في|داخل|خارج|عند|إلى)\\s+(?:(?:the|a|an)\\s+)?(?:[\\p{L}\\p{N}'-]+\\s+){0,3}$/u.test(prefix)) return true;
+      if (/(?:^|[\s,;:.!?])(?:at|in|inside|outside|within|near|across|through|into|onto|back to|في|داخل|خارج|عند|إلى)\s+(?:(?:the|a|an)\s+)?(?:[\p{L}\p{N}'-]+\s+){0,3}$/u.test(prefix)) return true;
       from = at + k.length;
     }
   }
@@ -140,11 +140,8 @@ export function planScenes(beats, rules, registry, opts = {}) {
       const nextIdx = sets.indexOf(proposed), activeIdx = sets.indexOf(active);
       const next = evidence[i][nextIdx], here = evidence[i][activeIdx];
       const transition = hasExplicitLocationTransition(b.text, rulesBySet.get(proposed) || []);
-      const strong = next.own >= 2.25 && next.own >= here.own + 1.0;
-      const confirmed = i + 1 < N
-        && evidence[i + 1][nextIdx].own >= 1.0
-        && evidence[i + 1][nextIdx].own >= evidence[i + 1][activeIdx].own + 0.5;
-      if (next.own >= 0.85 && (transition || strong || confirmed)) active = proposed;
+      const strong = next.own >= 3.25 && next.own >= here.own + 1.5;
+      if (next.own >= 0.85 && (transition || strong)) active = proposed;
     } else if (i === 0) active = proposed;
     const idx = sets.indexOf(active);
     const e = evidence[i][idx];
