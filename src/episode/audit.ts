@@ -257,19 +257,19 @@ export function auditEpisode(ep: Episode, timing: Timing): AuditReport {
         for (const spec of actorStatSpecs) {
           if (t < spec.at || t > spec.until) continue;
           const actorId = spec.actor!;
-          const checkKey = `actor-stat|${actorId}`;
+          const ownerKey = `actor-stat-owner|${actorId}`;
           const owner = sc.byId[actorId];
           if (!owner) {
-            if (!actorStatChecks.has(checkKey)) {
-              actorStatChecks.add(checkKey);
+            if (!actorStatChecks.has(ownerKey)) {
+              actorStatChecks.add(ownerKey);
               add({ sev:'error', shot:i, id:sid, t, check:'actor-stat-owner', msg:`Required statistic has no visible scene owner "${actorId}".` }, `${i}|actor-stat-missing|${actorId}`);
             }
             continue;
           }
           const point = project(owner.anchors.headTop, sc.cam, W, H);
           if (!point.visible) {
-            if (!actorStatChecks.has(checkKey)) {
-              actorStatChecks.add(checkKey);
+            if (!actorStatChecks.has(ownerKey)) {
+              actorStatChecks.add(ownerKey);
               add({ sev:'error', shot:i, id:sid, t, check:'actor-stat-framing', msg:`Statistic owner "${actorId}" is outside the camera frame; its head-anchored graphic would be suppressed.` }, `${i}|actor-stat-offscreen|${actorId}`);
             }
             continue;
@@ -279,15 +279,15 @@ export function auditEpisode(ep: Episode, timing: Timing): AuditReport {
           const hasSmall = Boolean(spec.label || (spec.unit && spec.unit.length > 2));
           const height = hasSmall ? 220 : 170;
           const placement = solveActorAnchoredPlacement(point, width, height, [...obstacleMap.values()], W, H, 64, 44, actorId);
-          if (placement.overlapsFace && !actorStatChecks.has(checkKey)) {
-            actorStatChecks.add(checkKey);
+          if (placement.overlapsFace && !actorStatChecks.has(`actor-stat-face|${actorId}`)) {
+            actorStatChecks.add(`actor-stat-face|${actorId}`);
             add({ sev:'error', shot:i, id:sid, t, check:'actor-stat-face', msg:`Statistic for "${actorId}" cannot be placed without covering a character face; revise the camera framing or graphic scale.` }, `${i}|actor-stat-face|${actorId}`);
-          } else if (placement.overlapsSubject && !actorStatChecks.has(checkKey)) {
-            actorStatChecks.add(checkKey);
+          } else if (placement.overlapsSubject && !actorStatChecks.has(`actor-stat-body|${actorId}`)) {
+            actorStatChecks.add(`actor-stat-body|${actorId}`);
             add({ sev:'warn', shot:i, id:sid, t, check:'actor-stat-body', msg:`Statistic for "${actorId}" avoids all faces but overlaps a character silhouette; review the sampled frame.` }, `${i}|actor-stat-body|${actorId}`);
           }
-          if (!inFrame({ x: placement.x, y: placement.y, visible: true }, 0.02) && !actorStatChecks.has(checkKey)) {
-            actorStatChecks.add(checkKey);
+          if (!inFrame({ x: placement.x, y: placement.y, visible: true }, 0.02) && !actorStatChecks.has(`actor-stat-frame|${actorId}`)) {
+            actorStatChecks.add(`actor-stat-frame|${actorId}`);
             add({ sev:'error', shot:i, id:sid, t, check:'actor-stat-safe-frame', msg:`Statistic for "${actorId}" is outside the frame-safe area.` }, `${i}|actor-stat-safe|${actorId}`);
           }
         }
