@@ -430,6 +430,22 @@ export function runSelfTests(): TestResult[] {
     return late.brow > 0.5 ? true : `after the swap the face is not "scared" (brow ${late.brow.toFixed(2)})`;
   }));
 
+  out.push(test('camera director keeps the lens outside every character head exclusion zone', () => {
+    const shot: Shot3D = { set: 'void', vo: 'x', actors: [{ id: 'hero', pos: 'center' }], camera: { shot: 'close', target: 'hero', move: 'static' } };
+    const initial = evalShot(ctx(shot), 0.5, cast);
+    const hero = initial.byId.hero;
+    const unsafe = {
+      ...initial.cam,
+      pos: hero.anchors.head.clone(),
+      look: hero.anchors.head.clone().add(new THREE.Vector3(0, 0, 1)),
+    };
+    const corrected = directCameraPlacement(unsafe, initial.def, { hero }, { shot: 'close', target: 'hero' });
+    const clearance = corrected.cam.pos.distanceTo(hero.anchors.head);
+    return clearance >= 0.42 * hero.scale
+      ? true
+      : `camera remained ${clearance.toFixed(3)} m from hero head (required ${(0.42 * hero.scale).toFixed(3)} m); blocker=${corrected.unresolved || corrected.blocker || 'none'}`;
+  }));
+
   out.push(test('a camera placed behind a room wall is pulled back inside', () => {
     const shot: Shot3D = { set: 'cafeteria', vo: 'x', actors: [{ id: 'hero', pos: 'aisle+0,0,-3.2', rot: 180 }], camera: { pos: [0, 1.5, -7], look: [0, 1.2, -2.8], fov: 40 } };
     const sc = evalShot(ctx(shot), 0.1, cast);
