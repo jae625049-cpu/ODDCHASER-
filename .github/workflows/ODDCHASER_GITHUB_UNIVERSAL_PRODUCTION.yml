@@ -36,6 +36,8 @@ on:
       - "src/episode/selftest.ts"
       - "data/engine/story-lexicon.json"
       - "tools/qc/wide-shot-framing-selftest.mjs"
+      - "tools/ai/apply-shot-repair.mjs"
+      - "tools/ai/pipeline-selftest.mjs"
       - ".github/workflows/ODDCHASER_GITHUB_UNIVERSAL_PRODUCTION.yml"
 
 permissions:
