@@ -3,7 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadTs, ROOT } from './node-harness.mjs';
-import { parseSrt, directStory, tokenise } from '../production/lib/story-director-core.mjs';
+import { parseSrt, directStory, tokenise, extractQuantity } from '../production/lib/story-director-core.mjs';
 
 const j = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const registry = (await loadTs('src/episode/director-registry.ts')).registrySnapshot();
@@ -61,6 +61,17 @@ const namedStatSrt = parseSrt([
 ].map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
 const namedStatEpisode = directStory({ cues: namedStatSrt, ...ctx });
 check('financial stat follows the explicitly named supporting character', namedStatEpisode.shots.some(s => (s.overlays || []).some(o => o.type === 'stat' && o.actor === 'scientist')), JSON.stringify(namedStatEpisode.shots.map(s => ({ actors:s.actors.map(a => a.id), overlays:s.overlays || [] }))));
+
+check('compound financial amount parses ninety-one billion correctly', extractQuantity('ninety-one billion dollars', ctx.lexicon)?.value === '$91B', JSON.stringify(extractQuantity('ninety-one billion dollars', ctx.lexicon)));
+check('negative compound amount preserves its negative sign', extractQuantity('minus eighteen thousand four hundred and twenty dollars', ctx.lexicon)?.value === '$-18420', JSON.stringify(extractQuantity('minus eighteen thousand four hundred and twenty dollars', ctx.lexicon)));
+check('decimal amount parses point-nine billion correctly', extractQuantity('ninety point nine billion dollars', ctx.lexicon)?.value === '$90.9B', JSON.stringify(extractQuantity('ninety point nine billion dollars', ctx.lexicon)));
+
+const pronounStatSrt = parseSrt([
+  'A strange man in a gray coat steps into the room.',
+  'Above his head, ninety-one billion dollars.'
+].map((t, i) => `${i + 1}\\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\\n${t}`).join('\\n\\n') + '\\n');
+const pronounStatEpisode = directStory({ cues: pronounStatSrt, ...ctx });
+check('pronoun-linked net-worth callout follows the recently introduced rival', pronounStatEpisode.shots.some(s => (s.overlays || []).some(o => o.type === 'stat' && o.actor === 'rival' && o.value === '$91B')), JSON.stringify(pronounStatEpisode.shots.map(s => ({ actors:s.actors.map(a => a.id), overlays:s.overlays || [] }))));
 
 const hospitalSrt = parseSrt([
   'At the hospital, the family waits in the corridor.',
