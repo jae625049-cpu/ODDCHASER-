@@ -74,8 +74,8 @@ export function groupBeats(cues) {
  */
 function hasExplicitLocationTransition(text, keywords) {
   const t = norm(text);
-  const locative = /(?:^|[\\s,;:.!?])(?:at|in|inside|outside|within|near|across|through|into|onto|back to|في|داخل|خارج|عند|إلى)\\s+(?:(?:the|a|an)\\s+)?(?:[\\p{L}\\p{N}'-]+\\s+){0,3}$/u;
-  const arrival = /(?:arriv\\w*\\s+(?:in|at)|enter\\w*|walk\\w* into|step\\w* into|move\\w* to|shift\\w* to|return\\w* to|back to|leave\\w*|left|travel\\w* to|drive\\w* to|fly\\w* to|board\\w*|land\\w* at|head\\w* to|launch\\w*|the scene (?:moves|shifts|returns) to|the action shifts to|the camera reveals)\\s+(?:(?:the|a|an)\\s+)?(?:[\\p{L}\\p{N}'-]+\\s+){0,4}$/u;
+  const locative = /(?:^|[\s,;:.!?])(?:at|in|inside|outside|within|near|across|through|into|onto|back to|في|داخل|خارج|عند|إلى)\s+(?:(?:the|a|an)\s+)?(?:[\p{L}\p{N}'-]+\s+){0,3}$/u;
+  const arrival = /(?:arriv\w*\s+(?:in|at)|enter\w*|walk\w* into|step\w* into|move\w* to|shift\w* to|return\w* to|back to|leave\w*|left|travel\w* to|drive\w* to|fly\w* to|board\w*|land\w* at|head\w* to|launch\w*|the scene (?:moves|shifts|returns) to|the action shifts to|the camera reveals)\s+(?:(?:the|a|an)\s+)?(?:[\p{L}\p{N}'-]+\s+){0,4}$/u;
   for (const keyword of [...keywords].sort((a,b)=>b.length-a.length)) {
     const k = norm(keyword);
     if (!k) continue;
