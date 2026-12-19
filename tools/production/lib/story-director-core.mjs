@@ -74,18 +74,15 @@ export function groupBeats(cues) {
  */
 function hasExplicitLocationTransition(text, keywords) {
   const t = norm(text);
-  const movement = /\b(?:arriv\w*|enter\w*|walk\w* into|step\w* into|move\w* to|shift\w* to|return\w* to|back to|leave\w*|left the|travel\w* to|drive\w* to|fly\w* to|board\w*|land\w* at|head\w* to|launch\w*|the scene (?:moves|shifts|returns) to|the action shifts to|the camera reveals)\b/.test(t)
-    || /(?:دخل|وصل|انتقل|عاد|رجع|غادر|سافر|اتجه|دخلت|وصلت|انتقلت|عادت|غادرت)/u.test(t);
-  if (movement) return true;
-  // A place keyword preceded by a locative phrase is stronger than a topical mention
-  // ("bank account", "market value", "office hours") elsewhere in the narration.
+  const locative = /(?:^|[\\s,;:.!?])(?:at|in|inside|outside|within|near|across|through|into|onto|back to|في|داخل|خارج|عند|إلى)\\s+(?:(?:the|a|an)\\s+)?(?:[\\p{L}\\p{N}'-]+\\s+){0,3}$/u;
+  const arrival = /(?:arriv\\w*\\s+(?:in|at)|enter\\w*|walk\\w* into|step\\w* into|move\\w* to|shift\\w* to|return\\w* to|back to|leave\\w*|left|travel\\w* to|drive\\w* to|fly\\w* to|board\\w*|land\\w* at|head\\w* to|launch\\w*|the scene (?:moves|shifts|returns) to|the action shifts to|the camera reveals)\\s+(?:(?:the|a|an)\\s+)?(?:[\\p{L}\\p{N}'-]+\\s+){0,4}$/u;
   for (const keyword of [...keywords].sort((a,b)=>b.length-a.length)) {
     const k = norm(keyword);
     if (!k) continue;
     let from = 0, at;
     while ((at = t.indexOf(k, from)) >= 0) {
-      const prefix = t.slice(Math.max(0, at - 72), at);
-      if (/(?:^|[\s,;:.!?])(?:at|in|inside|outside|within|near|across|through|into|onto|back to|في|داخل|خارج|عند|إلى)\s+(?:(?:the|a|an)\s+)?(?:[\p{L}\p{N}'-]+\s+){0,3}$/u.test(prefix)) return true;
+      const prefix = t.slice(Math.max(0, at - 100), at);
+      if (locative.test(prefix) || arrival.test(prefix)) return true;
       from = at + k.length;
     }
   }
