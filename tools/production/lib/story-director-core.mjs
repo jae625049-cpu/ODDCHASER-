@@ -72,11 +72,38 @@ export function groupBeats(cues) {
  * beat, so a location stays "in context" for a sentence after it was named); switching sets costs `switchPenalty`.
  * This removes the V4 behaviour of changing set for every beat that contains a different keyword.
  */
+function hasExplicitLocationTransition(text, keywords) {
+  const t = norm(text);
+  const movement = /\\b(?:arriv\\w*|enter\\w*|walk\\w* into|step\\w* into|move\\w* to|shift\\w* to|return\\w* to|back to|leave\\w*|left the|travel\\w* to|drive\\w* to|fly\\w* to|board\\w*|land\\w* at|head\\w* to|launch\\w*|the scene (?:moves|shifts|returns) to|the action shifts to|the camera reveals)\\b/.test(t)
+    || /(?:دخل|وصل|انتقل|عاد|رجع|غادر|سافر|اتجه|دخلت|وصلت|انتقلت|عادت|غادرت)/u.test(t);
+  if (movement) return true;
+  // A place keyword preceded by a locative phrase is stronger than a topical mention
+  // ("bank account", "market value", "office hours") elsewhere in the narration.
+  for (const keyword of [...keywords].sort((a,b)=>b.length-a.length)) {
+    const k = norm(keyword);
+    if (!k) continue;
+    let from = 0, at;
+    while ((at = t.indexOf(k, from)) >= 0) {
+      const prefix = t.slice(Math.max(0, at - 72), at);
+      if (/(?:^|[\\s,;:.!?])(?:at|in|inside|outside|within|near|across|through|into|onto|back to|في|داخل|خارج|عند|إلى)\\s+(?:(?:the|a|an)\\s+)?(?:[\\p{L}\\p{N}'-]+\\s+){0,3}$/u.test(prefix)) return true;
+      from = at + k.length;
+    }
+  }
+  return false;
+}
+
+/**
+ * Scene selection uses Viterbi for global context, then a continuity guard:
+ * the set can change only when the destination has direct location evidence and
+ * a narrative transition cue (or unusually strong, unambiguous evidence).
+ * Topic mentions such as "bank account" or "market value" do not teleport the scene.
+ */
 export function planScenes(beats, rules, registry, opts = {}) {
-  const switchPenalty = opts.switchPenalty ?? 0.6;
+  if (!beats.length) return [];
+  const switchPenalty = opts.switchPenalty ?? 1.8;
   const rulesBySet = new Map();
   for (const r of rules.environmentRules) {
-    if (!registry.sets[r.set]) continue; // only runtime-registered sets are eligible
+    if (!registry.sets[r.set]) continue;
     if (!rulesBySet.has(r.set)) rulesBySet.set(r.set, []);
     rulesBySet.get(r.set).push(...r.keywords);
   }
@@ -85,7 +112,7 @@ export function planScenes(beats, rules, registry, opts = {}) {
   const evidence = beats.map((b, i) => sets.map(s => {
     const kws = rulesBySet.get(s) || [];
     const own = scoreKeywords(b.text, kws);
-    const ctx = i > 0 ? scoreKeywords(beats[i - 1].text, kws) * 0.3 : 0;
+    const ctx = i > 0 ? scoreKeywords(beats[i - 1].text, kws) * 0.55 + (i > 1 ? scoreKeywords(beats[i - 2].text, kws) * 0.2 : 0) : 0;
     return { own, ctx, score: own + ctx + (s === fallbackSet ? 0.15 : 0), hits: matchedKeywords(b.text, kws) };
   }));
   const N = beats.length, S = sets.length;
@@ -94,16 +121,35 @@ export function planScenes(beats, rules, registry, opts = {}) {
   for (let s = 0; s < S; s++) best[0][s] = evidence[0][s].score;
   for (let i = 1; i < N; i++) for (let s = 0; s < S; s++) {
     let bp = 0, bv = -Infinity;
-    for (let p = 0; p < S; p++) { const v = best[i - 1][p] - (p === s ? 0 : switchPenalty); if (v > bv + 1e-9) { bv = v; bp = p; } }
-    best[i][s] = bv + evidence[i][s].score; back[i][s] = bp;
+    for (let p = 0; p < S; p++) {
+      const v = best[i - 1][p] - (p === s ? 0 : switchPenalty);
+      if (v > bv + 1e-9) { bv = v; bp = p; }
+    }
+    best[i][s] = bv + evidence[i][s].score;
+    back[i][s] = bp;
   }
   let cur = best[N - 1].reduce((bi, v, i, a) => (v > a[bi] + 1e-9 ? i : bi), 0);
   const path = new Array(N);
   for (let i = N - 1; i >= 0; i--) { path[i] = cur; cur = back[i][cur]; }
+
+  // Hysteresis: an isolated topic keyword cannot change the physical location.
+  let active = sets[path[0]];
   return beats.map((b, i) => {
-    const e = evidence[i][path[i]];
+    const proposed = sets[path[i]];
+    if (i > 0 && proposed !== active) {
+      const nextIdx = sets.indexOf(proposed), activeIdx = sets.indexOf(active);
+      const next = evidence[i][nextIdx], here = evidence[i][activeIdx];
+      const transition = hasExplicitLocationTransition(b.text, rulesBySet.get(proposed) || []);
+      const strong = next.own >= 2.25 && next.own >= here.own + 1.0;
+      const confirmed = i + 1 < N
+        && evidence[i + 1][nextIdx].own >= 1.0
+        && evidence[i + 1][nextIdx].own >= evidence[i + 1][activeIdx].own + 0.5;
+      if (next.own >= 0.85 && (transition || strong || confirmed)) active = proposed;
+    } else if (i === 0) active = proposed;
+    const idx = sets.indexOf(active);
+    const e = evidence[i][idx];
     const own = e.own + e.ctx;
-    return { set: sets[path[i]], evidence: e.hits, confidence: own >= 2 ? 'high' : own > 0 ? 'medium' : 'inherited' };
+    return { set: active, evidence: e.hits, confidence: own >= 2 ? 'high' : own > 0 ? 'medium' : 'inherited' };
   });
 }
 
