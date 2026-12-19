@@ -522,7 +522,9 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
         .map(id => ({ id, score: scoreKeywords(text, lexicon.characters[id] || []) }))
         .filter(x => x.score > 0)
         .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id));
-      const owner = namedOwners[0]?.id || 'hero';
+      const refersToRecentPerson = /\\b(?:his|her|their)\\s+(?:head|number|net worth|wealth|fortune|balance|value)\\b|\\babove\\s+(?:his|her|their)\\s+head\\b/.test(norm(text));
+      const contextualOwner = refersToRecentPerson ? present[0] : undefined;
+      const owner = namedOwners[0]?.id || contextualOwner || 'hero';
       overlays.push({ type: 'stat', value: qty.value, label: qty.label, actor: owner, pos: 'above', at: 0.35 });
       sinceStat = 0;
     }
