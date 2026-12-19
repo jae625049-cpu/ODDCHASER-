@@ -11,6 +11,8 @@ on:
       - "src/engine/rig.ts"
       - "src/types.ts"
       - "tools/qc/av-sync-selftest.mjs"
+      - "tools/ai/apply-shot-repair.mjs"
+      - "tools/ai/pipeline-selftest.mjs"
       - "tools/production/lib/retention-director.mjs"
       - "tools/production/lib/production-systems.mjs"
       - "tools/production/auto-director.mjs"
