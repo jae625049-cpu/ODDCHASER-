@@ -162,6 +162,37 @@ function cueFor(toks, i) {
 }
 
 // ------------------------------------------------------------------------------------------------ main
+/** Resolve an explicitly attributed dialogue speaker to a registered actor.
+ * Conservative by design: no speaker is invented for un-attributed narration or quoted thoughts.
+ */
+function detectSpeakerActor(text, present, lexicon) {
+  const speechPattern = /\b(said|says|asked|asks|replied|replies|whispered|whispers|shouted|shouts|yelled|yells|muttered|called|told)\b|قالت|قال|سأل|أجاب|همس|صرخ|تحدث/giu;
+  const speechMatches = [...text.matchAll(speechPattern)];
+  if (!speechMatches.length) return null;
+  const wordsByActor = lexicon.characters || {};
+  const lower = norm(text);
+  const candidates = present.map(id => {
+    const positions = [];
+    for (const keyword of (wordsByActor[id] || [])) {
+      const k = norm(keyword);
+      if (!k) continue;
+      let at = -1;
+      while ((at = lower.indexOf(k, at + 1)) >= 0) positions.push(at);
+    }
+    const distance = positions.length
+      ? Math.min(...positions.flatMap(at => speechMatches.map(m => Math.abs(at - m.index))))
+      : Infinity;
+    return { id, distance };
+  }).filter(x => Number.isFinite(x.distance)).sort((a,b)=>a.distance-b.distance || a.id.localeCompare(b.id));
+  if (candidates.length && candidates[0].distance <= 72) {
+    if (candidates.length > 1 && candidates[0].distance === candidates[1].distance) return null;
+    return candidates[0].id;
+  }
+  if (/\b(you\s+(said|say|asked|ask|replied|reply|whispered|shouted)|i\s+(said|say|asked|ask|replied|reply|whispered|shouted))\b|قلت|أقول|سألت/iu.test(text)) return 'hero';
+  if (present.length === 1 && /["“][^"”]{2,}["”]/u.test(text)) return present[0];
+  return null;
+}
+
 function detectStopTimeStory(cues) {
   const full = cues.map(c => c.text).join(' ').toLowerCase();
   const describesStop = /\bstop\s+time\b|\btime\s+(?:stops|stopped|freezes)\b/.test(full);
@@ -216,6 +247,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     // ---- characters present: hero + recently mentioned supporting cast (max 2), staged at distinct marks
     for (const [castId, words] of Object.entries(lexicon.characters)) if (castOK(castId) && scoreKeywords(text, words) > 0) lastMention[castId] = i;
     const present = Object.entries(lastMention).filter(([, at]) => i - at <= 3 && at >= sceneStartIdx).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 2).map(([id]) => id);
+    const speakerActor = detectSpeakerActor(text, present, lexicon);
     const preset = presetOf.get(setId);
     const markNames = Object.keys(set.marks);
     const heroMark = preset?.defaultMark && set.marks[preset.defaultMark] ? preset.defaultMark : markNames[0];
@@ -296,7 +328,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
       const spot = spare.find((s, idx) => !actors.slice(1).some(a => a.pos === s.m) && idx >= 0) || spare[k];
       const a = { id: castId, pos: spot ? spot.m : `${heroMark}+${(k + 1) * 1.4},0,0`, look: 'hero', acting: { mode: 'auto', role: ({ mom: 'parent', dad: 'parent', scientist: 'medical', kid: 'patient-child' })[castId] || 'bystander', intensity: 'natural' } };
       if (spot && Math.hypot(set.marks[spot.m][0] - hp[0], set.marks[spot.m][2] - hp[2]) < 1.2) a.pos = `${heroMark}+${(k + 1) * 1.5},0,0.2`;
-      if (/["“”]/.test(text)) a.talk = [[0.1, Math.max(0.6, dur - 0.2)]];
+
       actors.push(a);
     });
 
@@ -409,7 +441,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     const crowdy = wideish && (scoreKeywords(text, lexicon.crowd) > 0 || Boolean(timeStop && setId === 'city'));
     const shot = {
       kind: '3d', id: `story-${String(i + 1).padStart(3, '0')}`, vo: text, set: setId, time, variant: (i * 7 + 3) % 97,
-      actors, camera, cut: changed ? 'cut' : 'flow',
+      actors, ...(speakerActor && actors.some(a => a.id === speakerActor) ? { speakerActor } : {}), camera, cut: changed ? 'cut' : 'flow',
     };
     if (crowdy) {
       const c = timeStop && setId === 'city' ? [0, 0, -2.6] : (set.marks.center || hp);
@@ -458,7 +490,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     engine: 'story-director-v2', deterministic: true, usesNetwork: false,
     beats: beats.length, scenes: sceneChanges + 1, uniqueSets: [...new Set(shots.map(s => s.set))],
     shotSizes: sizeCounts, actorsPerShot: shots.reduce((a, s) => { a[s.actors.length] = (a[s.actors.length] || 0) + 1; return a; }, {}),
-    overlays: shots.reduce((n, s) => n + (s.overlays?.length || 0), 0), sfxCues: shots.reduce((n, s) => n + (s.sfx?.length || 0), 0),
+    overlays: shots.reduce((n, s) => n + (s.overlays?.length || 0), 0), speechActorShots: shots.filter(s => s.speakerActor).length, sfxCues: shots.reduce((n, s) => n + (s.sfx?.length || 0), 0),
     seatedShots: shots.filter(s => s.actors[0].support).length, crowdShots: shots.filter(s => s.crowd).length,
     lowConfidenceDecisions: notes, humanReviewRequired: true,
     specialSequence: timeStop ? { type: 'coordinated-time-stop', freezeAt: timeStop.freezeAt, resumeAt: timeStop.resumeAt, synchronized: ['traffic', 'pedestrian crowd', 'rain', 'environment lighting'] } : undefined,

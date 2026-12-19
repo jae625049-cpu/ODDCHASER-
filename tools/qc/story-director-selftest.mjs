@@ -9,6 +9,7 @@ const j = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const registry = (await loadTs('src/episode/director-registry.ts')).registrySnapshot();
 const ctx = { registry, library: j('data/engine/universal-library.json'), presets: j('data/engine/environment-presets.json'), rules: j('data/engine/director-rules.json'), lexicon: j('data/engine/story-lexicon.json') };
 let failed = 0; const check = (name, ok, d = '') => { console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${ok ? '' : ' — ' + d}`); if (!ok) failed++; };
+check('runtime cast identity metadata is available and protects the all-black hero design', registry.castDetails?.hero?.top === 'none' && registry.castDetails?.hero?.bottom === 'none' && registry.castDetails?.bestie?.topColor === '#3f9a5c');
 
 const srt1 = parseSrt(fs.readFileSync(path.join(ROOT, 'tests/fixtures/engine-validation/engine-test.srt'), 'utf8'));
 const a = directStory({ cues: srt1, ...ctx }), b = directStory({ cues: srt1, ...ctx });
@@ -44,6 +45,9 @@ check('hero has word-timed walk, reach and turn actions', stop.shots.some(s => s
 check('rain and a tangible three-dimensional droplet are authored', stop.shots.some(s => s.fx?.particles === 'rain') && stop.shots.some(s => s.props?.some(p => p.type === 'ball' && p.color === '#b9d9f0')));
 check('cinematic camera moves vary deliberately through the sequence', new Set(stop.shots.map(s => s.camera.move)).size >= 4);
 
+const dialogueSrt = parseSrt(`1\n00:00:00,000 --> 00:00:03,000\nThe scientist entered the laboratory.\n\n2\n00:00:03,100 --> 00:00:06,000\nThe scientist said, "The experiment is ready."\n`);
+const dialoguePlan = directStory({ cues: dialogueSrt, ...ctx });
+check('attributed dialogue resolves to the visible registered speaker for word-timed lip sync', dialoguePlan.shots.some(s => s.speakerActor === 'scientist' && s.actors.some(a => a.id === 'scientist')));
 const bad = (() => { try { directStory({ cues: [], ...ctx }); return false; } catch { return true; } })();
 check('empty input rejected', bad);
 console.log(failed ? `\n${failed} story-director check(s) FAILED` : '\nstory-director self-test: all checks passed');

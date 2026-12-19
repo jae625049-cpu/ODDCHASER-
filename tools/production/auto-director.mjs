@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { applyProductionSystems } from './lib/production-systems.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -54,16 +55,17 @@ if (!args.includes('--legacy')) {
   const { shots: shots2, report: report2 } = directStory({ cues: cues2, registry, library, presets, rules, lexicon });
   const title2 = value('--title') || cues2.map(c => c.text).join(' ').slice(0, 72).trim();
   const episode2 = {
-    slug, title: title2, fps: 60, voice: { id: 'original-user-supplied-master-audio' },
+    slug, title: title2, fps: 60, voice: { id: 'original-user-supplied-master-audio' }, cast: registry.castDetails,
     music: [{ shot: 0, mood: 'curious', vol: 0.18 }],
     shots: shots2.map(({ director, ...rest }) => rest),
     production: { generatedBy: 'ODDCHASER story director v2', directorRulesVersion: rules.version, environmentRegistryVersion: library.version,
       subtitles: path.relative(ROOT, srtFile).replace(/\\/g, '/'), subtitleCueCount: cues2.length, subtitleEndSeconds: Number(Math.max(...cues2.map(c => c.end)).toFixed(3)),
       shotGrouping: 'sentence-aware subtitle beats; exact subtitle wording preserved', humanReviewRequired: true },
   };
+  const integratedEpisode = applyProductionSystems(episode2);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(episodeFile, JSON.stringify(episode2, null, 2) + '\n');
-  const full = { status: 'AUTO_DIRECTOR_PLAN_CREATED', plannedShots: shots2.length, ...report2, slug, perShot: shots2.map((s, i) => ({ shot: i, set: s.set, ...s.director })) };
+  fs.writeFileSync(episodeFile, JSON.stringify(integratedEpisode, null, 2) + '\n');
+  const full = { status: 'AUTO_DIRECTOR_PLAN_CREATED', plannedShots: shots2.length, ...report2, integratedSystems: integratedEpisode.productionSystemsReport, slug, perShot: shots2.map((s, i) => ({ shot: i, set: s.set, ...s.director })) };
   fs.writeFileSync(path.join(dir, 'auto-director-report.json'), JSON.stringify(full, null, 2) + '\n');
   const { perShot, ...summary2 } = full;
   console.log(JSON.stringify({ status: 'STORY_DIRECTOR_V2_PLAN_CREATED', ...summary2, episodePath: path.relative(ROOT, episodeFile).replace(/\\/g, '/'), note: 'First-pass plan. Review lowConfidenceDecisions; not a certified final edit.' }, null, 2));

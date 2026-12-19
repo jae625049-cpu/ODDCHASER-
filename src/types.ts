@@ -206,6 +206,7 @@ export type Shot3D = {
   id?: string;
   vo?: string; // narration covered by this shot, in script order. Fish tags like [whispering] are allowed.
   who?: string; // speaker key in episode.voices (default 'narrator')
+  speakerActor?: string; // cast/actor ID whose mouth is synchronized to this shot's word timings
   hold?: number; // extra seconds after the narration (or the whole shot if no vo). Ends a voice section.
   set: string; // SETS key
   time?: string; // PALETTES key (default: the set's palette)

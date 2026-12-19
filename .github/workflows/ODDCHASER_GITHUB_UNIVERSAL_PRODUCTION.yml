@@ -1,6 +1,7 @@
 name: ODDCHASER — Universal AI Production (60 FPS)
 
 # ONE-CLICK PRODUCTION
+# Branch push validation intentionally re-renders the 37-second fixture on the integrated cinematic engine.
 # Dispatch with the repository-relative MP3/SRT paths for the episode to produce.
 # The defaults remain the small 37-second technical fixture, never the intended 6-minute release.
 on:
@@ -23,7 +24,7 @@ on:
         type: string
   # Camera-repair validation runs only on its dedicated branch, never on ordinary main pushes.
   push:
-    branches: [fix/wide-shot-auto-framing, feature/time-stop-cinematic-upgrade]
+    branches: [fix/wide-shot-auto-framing, feature/time-stop-cinematic-upgrade, feature/retention-cinematic-engine, feature/oddchaser-integrated-cinematic-systems]
     paths:
       - "src/episode/director.ts"
       - "src/episode/scene.ts"
@@ -31,10 +32,27 @@ on:
       - "src/types.ts"
       - "src/sets/city.tsx"
       - "tools/production/lib/story-director-core.mjs"
+      - "tools/production/auto-director.mjs"
+      - "src/episode/director-registry.ts"
       - "tools/qc/story-director-selftest.mjs"
       - "src/episode/selftest.ts"
       - "data/engine/story-lexicon.json"
       - "tools/qc/wide-shot-framing-selftest.mjs"
+      - "tools/production/lib/retention-director.mjs"
+      - "tools/qc/retention-analysis.mjs"
+      - "tools/qc/retention-director-selftest.mjs"
+      - "package.json"
+      - "src/engine/CrowdField.tsx"
+      - "src/engine/crowd-layout.ts"
+      - "tools/qc/crowd-layout-selftest.cjs"
+      - "tools/production/lib/production-systems.mjs"
+      - "tools/qc/production-systems-selftest.mjs"
+      - "tools/qc/av-sync-selftest.mjs"
+      - "tools/ai/apply-shot-repair.mjs"
+      - "tools/ai/pipeline-selftest.mjs"
+      - "src/engine/rig.ts"
+      - "src/episode/scene.ts"
+      - "src/types.ts"
       - ".github/workflows/ODDCHASER_GITHUB_UNIVERSAL_PRODUCTION.yml"
 
 permissions:
@@ -101,10 +119,16 @@ jobs:
         run: |
           node tools/qc/smart-layout-selftest.cjs
           node tools/qc/cinematic-analysis.cjs "public/episodes/$EPISODE_SLUG/episode.json"
+          node tools/qc/retention-analysis.mjs "public/episodes/$EPISODE_SLUG/episode.json" "public/episodes/$EPISODE_SLUG/timing.json"
       - name: Run camera, grounding and overlay regression checks
         run: |
           node tools/qc/scene-repair-selftest.cjs
           node tools/qc/wide-shot-framing-selftest.mjs
+      - name: Run integrated story, crowd and audio-visual regressions
+        run: |
+          npm run qc:retention-selftest
+          npm run qc:production-systems
+          npm run qc:av-sync
       - name: Typecheck, engine self-tests and full scene audit
         run: |
           npm run typecheck
@@ -304,6 +328,7 @@ jobs:
         run: |
           node tools/qc/asset-integrity.mjs "$EPISODE_SLUG" "$VOICEOVER_PATH" "$SUBTITLE_PATH"
           node tools/qc/cinematic-analysis.cjs "public/episodes/$EPISODE_SLUG/episode.json"
+          node tools/qc/retention-analysis.mjs "public/episodes/$EPISODE_SLUG/episode.json" "public/episodes/$EPISODE_SLUG/timing.json"
       - name: Run offline AI-assisted technical video inspection
         if: ${{ needs.audio.result == 'success' }}
         run: |

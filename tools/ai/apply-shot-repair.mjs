@@ -36,7 +36,10 @@ try{
   const list=path.join(temp,'concat.txt');fs.writeFileSync(list,parts.map(p=>`file '${p.replace(/'/g,"'\\''")}'`).join('\n')+'\n');
   const videoOnly=path.join(temp,'joined-video.mp4');run('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','concat','-safe','0','-i',list,'-c','copy','-video_track_timescale','60000',videoOnly]);
   const candidate=path.join(temp,'candidate.mp4');
-  run('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',videoOnly,'-i',source,'-map','0:v:0','-map','1:a?','-map_metadata','1','-c:v','copy','-c:a','copy','-movflags','+faststart','-shortest',candidate]);
+  // Do not use -shortest here: an AAC stream can end a few milliseconds before the final
+  // video frame, causing FFmpeg to silently discard 1–2 source frames. Bound the mux by the
+  // master's measured duration instead, preserving the exact video frame count and source audio.
+  run('ffmpeg',['-hide_banner','-loglevel','error','-y','-i',videoOnly,'-i',source,'-map','0:v:0','-map','1:a?','-map_metadata','1','-c:v','copy','-c:a','copy','-movflags','+faststart','-t',duration.toFixed(6),candidate]);
   const c=probe(candidate),cv=c.streams.find(x=>x.codec_type==='video');
   const outFrames=Number(cv.nb_read_frames||cv.nb_frames),outDur=Number(c.format.duration);
   if(outFrames!==sourceFrames)throw new Error(`Final frame count ${outFrames} differs from source ${sourceFrames}.`);

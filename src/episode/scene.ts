@@ -47,6 +47,29 @@ export function seedOf(id: string, dup = 0) {
 }
 
 type PreparedActors = { setKey: string; words?: Words; duration: number; actors: ActorInShot[] };
+
+/**
+ * Build speech windows from aligned word onsets. This synchronizes mouth activity to actual
+ * word timing while leaving phoneme shapes to the existing facial rig. Long pauses remain silent.
+ */
+export function talkIntervalsFromWords(words: Words | undefined, duration: number): [number, number][] {
+  const marks = (words || []).map(([, time]) => Number(time))
+    .filter(time => Number.isFinite(time) && time >= 0 && time <= duration)
+    .sort((a, b) => a - b);
+  if (!marks.length) return [];
+  const intervals: [number, number][] = [];
+  for (let i = 0; i < marks.length; i++) {
+    const start = Math.max(0, marks[i] - 0.025);
+    const next = marks[i + 1];
+    const gap = next === undefined ? Infinity : next - marks[i];
+    const naturalEnd = next !== undefined && gap <= 0.42 ? next - 0.025 : marks[i] + (next === undefined ? 0.22 : 0.18);
+    const end = Math.min(duration, Math.max(marks[i] + 0.11, naturalEnd));
+    const prior = intervals[intervals.length - 1];
+    if (prior && start <= prior[1] + 0.075) prior[1] = Math.max(prior[1], end);
+    else intervals.push([start, end]);
+  }
+  return intervals.filter(([start, end]) => end > start);
+}
 const preparedActorCache = new WeakMap<Shot3D, PreparedActors>();
 
 /** Resolve marks/cues, stage bodies and assign director acting once per shot, not once per frame. */
@@ -59,6 +82,12 @@ function prepareShotActors(shot: Shot3D, words: Words, setKey: string, duration:
     faces: a.faces?.map(k => ({ ...k, t: cue(k.t as number | string, words, 0) })),
     path: a.path?.map(w => ({ ...w, t: cue(w.t as number | string, words, 0) })),
   }, setKey));
+  const speakerId = shot.speakerActor ||
+    (shot.who && shot.who !== 'narrator' && actors.some(a => a.id === shot.who) ? shot.who : undefined);
+  if (speakerId && words?.length) {
+    const generatedTalk = talkIntervalsFromWords(words, duration);
+    actors = actors.map(a => a.id === speakerId && !a.talk?.length ? { ...a, talk: generatedTalk } : a);
+  }
   actors = directActorStaging(actors, SETS[setKey]).actors;
   actors = directActorPerformance(shot, actors, duration);
   preparedActorCache.set(shot, { setKey, words, duration, actors });

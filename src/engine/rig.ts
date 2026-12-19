@@ -281,11 +281,14 @@ export const GAIT_STRIDE: Record<Gait, number> = { walk: 1.3, jog: 1.9, run: 2.6
 export function idleOffset(p: FullPose, t: number, seed: number, amount = 1): FullPose {
   const breath = S(t * 1.35 + seed) * amount;
   const settle = S(t * 0.42 + seed * 0.7) * amount;
+  // Subtle deterministic upper-body counter-sway adds life to held poses. Arms remain
+  // exactly on authored keyframes: all hand and arm gestures stay explicit in the episode plan.
+  const idleWeight = Math.min(1, Math.max(0, amount * 10));
+  const counterSway = S(t * 0.61 + seed * 2.17) * 0.55 * idleWeight;
   return {
     ...p,
-    spine: [p.spine[0] + breath * 0.45, p.spine[1] + settle * 0.22, p.spine[2]],
-    head: [p.head[0] - breath * 0.25, p.head[1] + settle * 0.35, p.head[2]],
-    // Arms remain exactly on their authored keyframes while idle.
+    spine: [p.spine[0] + breath * 0.45, p.spine[1] + settle * 0.22, p.spine[2] + counterSway * 0.22],
+    head: [p.head[0] - breath * 0.25, p.head[1] + settle * 0.35, p.head[2] + counterSway * 0.12],
   };
 }
 
