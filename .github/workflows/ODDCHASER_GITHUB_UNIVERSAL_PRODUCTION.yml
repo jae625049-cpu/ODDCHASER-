@@ -1,6 +1,7 @@
 name: ODDCHASER — Universal AI Production (60 FPS)
 
 # ONE-CLICK PRODUCTION
+# Branch push validation intentionally re-renders the 37-second fixture on the integrated cinematic engine.
 # Dispatch with the repository-relative MP3/SRT paths for the episode to produce.
 # The defaults remain the small 37-second technical fixture, never the intended 6-minute release.
 on:
