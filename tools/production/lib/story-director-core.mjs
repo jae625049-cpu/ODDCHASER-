@@ -163,24 +163,65 @@ function numberOf(token, words) {
   return words[token];
 }
 /** Quantity extraction: "$12", "twelve dollars", "one billion dollars", "43 minutes", "20 percent". */
+function parseNumberPhrase(tokens, start, lex) {
+  const words = { ...lex.numberWords, fifteen:15, sixteen:16, seventeen:17, eighteen:18, nineteen:19 };
+  const scales = { thousand:1e3, million:1e6, billion:1e9 };
+  let i = start, total = 0, current = 0, sign = 1, saw = false, scaleCount = 0, decimalMode = false, decimalDigits = '';
+  if (['minus','negative'].includes(tokens[i])) { sign = -1; i++; }
+  while (i < tokens.length) {
+    const token = tokens[i];
+    if (token === 'and') { i++; continue; }
+    if (token === 'point' || token === 'dot') { if (!saw || decimalMode) break; decimalMode = true; i++; continue; }
+    if (decimalMode) {
+      const digit = /^\\d$/.test(token) ? token : Object.entries(words).find(([w,n]) => w === token && n >= 0 && n <= 9)?.[1];
+      if (digit === undefined) break;
+      decimalDigits += String(digit);
+      i++;
+      saw = true;
+      continue;
+    }
+    if (/^\\d+(?:\\.\\d+)?$/.test(token)) { current += Number(token); saw = true; i++; continue; }
+    const n = words[token];
+    if (n !== undefined) {
+      if (n === 100) current = (current || 1) * 100;
+      else current += n;
+      saw = true; i++; continue;
+    }
+    const scale = scales[token];
+    if (scale) { total += (current || 1) * scale; current = 0; scaleCount++; i++; continue; }
+    break;
+  }
+  if (!saw) return null;
+  if (decimalDigits) current += Number('0.' + decimalDigits);
+  return { value: sign * (total + current), next: i, scaleCount, compactScale: scaleCount === 1 && current === 0 };
+}
+
+/** Quantity extraction supports currency symbols, compound number words, scale words and negative values. */
 export function extractQuantity(text, lex) {
   const t = norm(text);
-  const money = /([$€£])\s?(\d[\d,.]*)\s?(thousand|million|billion|k|m|b)?/.exec(t);
+  const money = /([$€£])\\s?(\\d[\\d,.]*)\\s?(thousand|million|billion|k|m|b)?/i.exec(t);
   if (money) {
-    const mult = { thousand: 'K', k: 'K', million: 'M', m: 'M', billion: 'B', b: 'B' }[money[3]] || '';
-    return { kind: 'money', value: `${money[1]}${money[2]}${mult}`, label: 'AMOUNT' };
+    const before = t.slice(Math.max(0, money.index - 16), money.index);
+    const negative = /(?:minus|negative|-)\\s*$/.test(before);
+    const mult = { thousand:'K', k:'K', million:'M', m:'M', billion:'B', b:'B' }[money[3]] || '';
+    return { kind:'money', value:`${money[1]}${negative ? '-' : ''}${money[2]}${mult}`, label:'AMOUNT' };
   }
   const toks = tokenise(text);
-  const scale = { thousand: 'K', million: 'M', billion: 'B' };
+  const scales = { thousand:'K', million:'M', billion:'B' };
   for (let i = 0; i < toks.length; i++) {
-    const n = numberOf(toks[i], lex.numberWords);
-    if (n === undefined) continue;
-    let value = n, j = i + 1, suffix = '';
-    if (scale[toks[j]]) { suffix = scale[toks[j]]; j++; }
-    const unit = toks[j];
-    if (lex.units.money.includes(unit) || (suffix && toks.slice(j, j + 2).some(u => lex.units.money.includes(u)))) return { kind: 'money', value: `$${value}${suffix}`, label: 'AMOUNT' };
-    if (lex.units.time.includes(unit)) return { kind: 'time', value: `${value} ${unit.replace(/s$/, '')}${value === 1 ? '' : 's'}`.toUpperCase(), label: 'TIME' };
-    if (unit === 'percent') return { kind: 'ratio', value: `${value}%`, label: 'RATE' };
+    const parsed = parseNumberPhrase(toks, i, lex);
+    if (!parsed) continue;
+    const unit = toks[parsed.next];
+    const isMoney = lex.units.money.includes(unit) || Boolean(parsed.scaleCount && ['dollar','dollars','usd','euro','euros','pounds','cent','cents'].includes(unit));
+    if (isMoney) {
+      const suffix = parsed.compactScale ? (scales[toks[parsed.next - 1]] || '') : '';
+      const value = parsed.compactScale
+        ? `$${parsed.value / (suffix === 'K' ? 1e3 : suffix === 'M' ? 1e6 : suffix === 'B' ? 1e9 : 1)}${suffix}`
+        : `$${parsed.value}`;
+      return { kind:'money', value, label:'AMOUNT' };
+    }
+    if (lex.units.time.includes(unit)) return { kind:'time', value:`${parsed.value} ${unit.toUpperCase()}`, label:'TIME' };
+    if (lex.units.ratio.includes(unit)) return { kind:'ratio', value:`${parsed.value}%`, label:'RATE' };
   }
   return undefined;
 }
