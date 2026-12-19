@@ -22,13 +22,15 @@ on:
         required: true
         default: "Net_Worth_Voiceover_Subtitles.srt"
         type: string
-  # Camera-repair validation runs only on its dedicated branch, never on ordinary main pushes.
+  # Production engine regression and preflight validation on protected feature/production branches.
   push:
-    branches: [fix/wide-shot-auto-framing, feature/time-stop-cinematic-upgrade, production/net-worth-episode-1]
+    branches: [fix/wide-shot-auto-framing, feature/time-stop-cinematic-upgrade, feature/cinematic-master-upgrade, production/net-worth-episode-1]
     paths:
       - "src/episode/director.ts"
       - "src/episode/scene.ts"
       - "src/episode/ShotView.tsx"
+      - "src/episode/overlays.tsx"
+      - "src/episode/validate.ts"
       - "src/types.ts"
       - "src/sets/city.tsx"
       - "tools/production/lib/story-director-core.mjs"
