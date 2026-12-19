@@ -1,0 +1,44 @@
+name: ODDCHASER Retention and Crowd Regression
+on:
+  push:
+    branches: [feature/retention-cinematic-engine]
+    paths:
+      - "package.json"
+      - "package-lock.json"
+      - "src/engine/CrowdField.tsx"
+      - "src/engine/crowd-layout.ts"
+      - "tools/production/lib/retention-director.mjs"
+      - "tools/qc/retention-analysis.mjs"
+      - "tools/qc/retention-director-selftest.mjs"
+      - "tools/qc/crowd-layout-selftest.cjs"
+      - ".github/workflows/retention-crowd-regression.yml"
+permissions:
+  contents: read
+concurrency:
+  group: oddchaser-retention-crowd-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  regression:
+    name: Retention and crowd regression suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout exact branch commit
+        uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install FFmpeg for media-backed engine tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Run focused retention and crowd self-tests
+        run: npm run qc:retention-selftest
+      - name: Run TypeScript typecheck
+        run: npm run typecheck
+      - name: Run complete preserved engine test suite
+        run: npm test
