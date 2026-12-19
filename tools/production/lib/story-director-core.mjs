@@ -74,7 +74,7 @@ export function groupBeats(cues) {
  */
 function hasExplicitLocationTransition(text, keywords) {
   const t = norm(text);
-  const locative = /(?:^|[\s,;:.!?])(?:at|in|inside|outside|within|near|across|through|into|onto|back to|في|داخل|خارج|عند|إلى)\s+(?:(?:the|a|an)\s+)?(?:[\p{L}\p{N}'-]+\s+){0,3}$/u;
+  const locative = /^\s*(?:(?:then|later|next|meanwhile|suddenly|now)\s+)?(?:at|in|inside|outside|within|near|across|through|into|onto|back in|back at|back to|في|داخل|خارج|عند|إلى)\s+(?:(?:the|a|an)\s+)?(?:[\p{L}\p{N}'-]+\s+){0,3}$/u;
   const arrival = /(?:arriv\w*\s+(?:in|at)|enter\w*|walk\w* into|step\w* into|move\w* to|shift\w* to|return\w* to|back to|leave\w*|left|travel\w* to|drive\w* to|fly\w* to|board\w*|land\w* at|head\w* to|the scene (?:moves|shifts|returns) to|the action shifts to|the camera reveals)\s+(?:(?:the|a|an)\s+)?(?:[\p{L}\p{N}'-]+\s+){0,4}$/u;
   const subjectVenue = /^\s*(?:(?:then|next|meanwhile|suddenly)\s+)?(?:a|an|the)\s+(?:[\p{L}\p{N}'-]+\s+){0,3}$/u;
   const venueAction = /^\s+(?:opens?|fills?|gathers?|waits?|prepare\w*|provides?|launch\w*|hosts?|stands?|sits?|appears?|bustles?|welcomes?|lights up|is full|are waiting|is bustling|comes alive)\b/i;
