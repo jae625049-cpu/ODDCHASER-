@@ -46,6 +46,8 @@ on:
       - "tools/qc/production-systems-selftest.mjs"
       - "tools/qc/av-sync-selftest.mjs"
       - "src/engine/rig.ts"
+      - "src/episode/scene.ts"
+      - "src/types.ts"
       - ".github/workflows/ODDCHASER_GITHUB_UNIVERSAL_PRODUCTION.yml"
 
 permissions:
@@ -117,8 +119,11 @@ jobs:
         run: |
           node tools/qc/scene-repair-selftest.cjs
           node tools/qc/wide-shot-framing-selftest.mjs
-      - name: Run focused retention and crowd regression tests
-        run: npm run qc:retention-selftest
+      - name: Run integrated story, crowd and audio-visual regressions
+        run: |
+          npm run qc:retention-selftest
+          npm run qc:production-systems
+          npm run qc:av-sync
       - name: Typecheck, engine self-tests and full scene audit
         run: |
           npm run typecheck
