@@ -11,7 +11,7 @@ export function registrySnapshot() {
     sets: Object.fromEntries(Object.entries(SETS).map(([id, d]) => [id, {
       interior: Boolean(d.interior), palette: d.palette,
       marks: d.marks,
-      furniture: Object.fromEntries(Object.entries(d.furniture || {}).map(([fid, f]) => [fid, { kind: f.kind, center: f.center, seatHeight: f.seatHeight, exit: f.exit }])),
+      furniture: Object.fromEntries(Object.entries(d.furniture || {}).map(([fid, f]) => [fid, { kind: f.kind, center: f.center, halfExtents: f.halfExtents, seatHeight: f.seatHeight, exit: f.exit }])),
       room: d.room ? { min: d.room.min, max: d.room.max } : undefined,
     }])),
     poses: Object.keys(POSES), faces: Object.keys(FACES), cast: Object.keys(CAST), props: PROPS, sfx: SFX_NAMES,
