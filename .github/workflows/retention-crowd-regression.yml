@@ -30,6 +30,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Install FFmpeg for media-backed engine tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
       - name: Install locked dependencies
         run: npm ci
       - name: Run focused retention and crowd self-tests
