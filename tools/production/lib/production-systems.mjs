@@ -18,6 +18,16 @@ const norm=s=>String(s||'').toLocaleLowerCase();
 const has=(s,re)=>re.test(norm(s));
 const stable=(s)=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;};
 const unique=a=>[...new Set(a)];
+function actingRoleOf(id){
+  const key=norm(id).replace(/[^a-z-]/g,'');
+  if(/merchant|seller|vendor|shopkeeper/.test(key))return 'merchant';
+  if(/parent|mother|father/.test(key))return 'parent';
+  if(/doctor|nurse|medic|surgeon/.test(key))return 'medical';
+  if(/patient-child|sick-child|child-patient/.test(key))return 'patient-child';
+  if(/hospital|staff|paramedic/.test(key))return 'hospital-staff';
+  if(/customer|buyer|client/.test(key))return 'customer';
+  return 'bystander';
+}
 function moodOf(text){
   if(has(text,/(attack|chase|run|explode|crash|fight|يطارد|انفجار|يهرب|هجوم)/))return 'action';
   if(has(text,/(danger|threat|afraid|dark|secret|mystery|خطر|تهديد|خائف|سر|لغز)/))return 'tension';
@@ -83,7 +93,7 @@ function enrichShot(shot,i,previous,identity,events,generatedPlan,total,progress
     identity[a.id]??={firstSeenShot:i+1, appearances:0};
     identity[a.id].appearances++;
     if(a.id==='hero') identity[a.id].protectedHeroDesign=true;
-    if(!a.acting) a.acting={mode:'auto',role:a.id==='hero'?'hero':'bystander',intensity:'natural'};
+    if(!a.acting) a.acting={mode:'auto',role:a.id==='hero'?'hero':actingRoleOf(a.id),intensity:'natural'};
   }
   // Interaction: establish eyelines between present characters only when no authored eyeline exists.
   if(next.actors.length>1){
@@ -94,6 +104,10 @@ function enrichShot(shot,i,previous,identity,events,generatedPlan,total,progress
   const size=chooseSize(next,i,previous,generatedPlan,beat);
   const move=chooseMove(next,size,i,previous?.camera?.move);
   next.camera={...(next.camera||{}),shot:size,move:next.camera?.move==='auto'||!next.camera?.move?move:next.camera.move};
+  // Auto-generated two/three-person scenes are framed as a group, not around the hero alone.
+  if(generatedPlan && next.actors.length>1 && (!next.camera.target || next.camera.target==='hero')){
+    next.camera.target=next.actors.slice(0,3).map(a=>a.id);
+  }
   // Mood/lighting: explicit grade always wins. Existing particle cues are preserved.
   next.fx={...(next.fx||{})};
   if(!next.fx.grade || next.fx.grade==='none'){
@@ -137,7 +151,7 @@ export function applyProductionSystems(episode){
     if(id==='hero')identity[id].protectedHeroDesign=true;
   }
   const report={
-    version:'1.1.0',deterministic:true,systems:[
+    version:'1.2.0',deterministic:true,systems:[
       'story-progression-and-cause-effect-audit','character-identity-continuity','character-interaction-eyelines',
       'cinematic-camera-coverage','dynamic-environment-state-transitions','visual-information-overlays',
       'crowd-intelligence-safety','lighting-and-atmosphere-grading','secondary-character-motion',
@@ -152,5 +166,5 @@ export function applyProductionSystems(episode){
     ],
     humanReviewRequired:true
   };
-  return {...episode,shots,production:{...(episode.production||{}),integratedSystemsVersion:'1.1.0',integratedSystems:report.systems},productionSystemsReport:report};
+  return {...episode,shots,production:{...(episode.production||{}),integratedSystemsVersion:'1.2.0',integratedSystems:report.systems},productionSystemsReport:report};
 }
