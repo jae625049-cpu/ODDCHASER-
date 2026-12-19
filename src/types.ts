@@ -163,7 +163,7 @@ export type Overlay =
   | { type: 'label'; text: string; at?: number; until?: number; corner?: 'tl' | 'tr' | 'bl' | 'br'; mode?: 'type' | 'slide' }
   | { type: 'title'; small?: string; big: string; at?: number; until?: number }
   | { type: 'stopwatch'; from?: string; to?: string; switchAt?: number | string; corner?: 'tl' | 'tr' | 'bl' | 'br'; at?: number; until?: number; persist?: boolean } // switchAt may be a word cue ("@two")
-  | { type: 'stat'; value: number | string; unit?: string; label?: string; at?: number; prefix?: string; decimals?: number; pos?: 'center' | 'top' | 'right' | 'left' | 'bottom-right' | 'bottom-left' }
+  | { type: 'stat'; value: number | string; unit?: string; label?: string; at?: number; prefix?: string; decimals?: number; actor?: string; pos?: 'center' | 'top' | 'right' | 'left' | 'bottom-right' | 'bottom-left' | 'above' }
   | { type: 'bubble'; text: string; actor: string; at?: number; until?: number }
   | { type: 'thought'; text: string; actor: string; at?: number; until?: number }
   | { type: 'caption'; text: string; at?: number; until?: number }
