@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { at, type ActorState } from '../engine/actor';
 import { project, pxPerMetre, type CamState } from '../engine/cam';
-import type { CastMember, Episode, Shot3D, Timing } from '../types';
+import type { CastMember, Episode, Overlay, Shot3D, Timing } from '../types';
 import { castOf } from './resolve';
 import { evalShot, flowInfo, framingDelta, type ShotCtx } from './scene';
 import { solveActorAnchoredPlacement, solveOverlayLayout, projectActorObstacle, projectBubbleObstacle, type ActorObstacle, type LayoutOverlay } from './smart-layout';
@@ -178,7 +178,7 @@ export function auditEpisode(ep: Episode, timing: Timing): AuditReport {
       const raw = o as unknown as Omit<LayoutOverlay, 'at' | 'until'> & { at?: number | string; until?: number | string };
       return { ...raw, at: typeof raw.at === 'string' ? cue(raw.at,words,0) : raw.at ?? 0, until: typeof raw.until === 'string' ? cue(raw.until,words,ctx.dur) : raw.until ?? ctx.dur };
     });
-    const actorStatSpecs = (s3.overlays || []).filter(o => o.type === 'stat' && Boolean(o.actor))
+    const actorStatSpecs = (s3.overlays || []).filter((o): o is Extract<Overlay, { type:'stat' }> => o.type === 'stat' && Boolean(o.actor))
       .map(o => ({ ...o, at: o.at ?? 0, until: o.until ?? ctx.dur }));
     const overlayLayoutChecks = new Set<string>();
     const actorStatChecks = new Set<string>();
