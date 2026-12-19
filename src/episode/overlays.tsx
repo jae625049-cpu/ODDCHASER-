@@ -44,7 +44,9 @@ export const OverlayLayer: React.FC<{ overlays: Overlay[]; t: number; dur: numbe
             const width = Math.min(520, Math.max(340, target.scale * 1.9));
             const height = small ? 220 : 170;
             const safe = 64;
-            const registry = project.actors || [];
+            const registry: ActorObstacle[] = (project.actors || [])
+              .filter(a => a.visible && Boolean(a.bounds))
+              .map(a => ({ id:a.id, visible:a.visible, bounds:a.bounds!, faceBounds:a.faceBounds }));
             const placement = solveActorAnchoredPlacement(target, width, height, registry, 1920, 1080, safe, 44, o.actor);
             return <StatCallout key={item.index} t={lt} big={big} small={small} x={placement.x} y={placement.y} align={placement.align} size={104} maxWidth={width} />;
           }
