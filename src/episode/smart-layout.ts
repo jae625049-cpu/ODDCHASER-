@@ -250,7 +250,6 @@ export function solveActorAnchoredPlacement(
   ];
   const visible = actors.filter(a => a.visible);
   const inFrame = (r: Rect) => r.left >= safe && r.top >= safe && r.right <= frameWidth-safe && r.bottom <= frameHeight-safe;
-  const intersects = (a: Rect, b: Rect) => !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
   const overlapAreaOf = (a: Rect, b: Rect) => {
     const w = Math.max(0, Math.min(a.right,b.right)-Math.max(a.left,b.left));
     const h = Math.max(0, Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
