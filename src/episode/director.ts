@@ -277,6 +277,12 @@ export function directCameraPlacement(base: CamState, def: SetDef, states: Recor
     if (!inRoom(c.pos, def.room)) return 'room-boundary';
     const occupied = blockers.find(b => insideExpanded(c.pos, b, radius));
     if (occupied) return occupied.id;
+    // The lens must never enter a character's head, regardless of shot size. Tight coverage
+    // may approach the subject, but it may not cross this actor-specific exclusion volume.
+    const headBlocker = Object.values(states).find(st =>
+      c.pos.distanceTo(st.anchors.head) < Math.max(0.48 * st.scale, 0.48),
+    );
+    if (headBlocker) return `actor-head:${headBlocker.spec.id}`;
     // never let "avoid the obstacle" collapse a medium/wide/full shot into a lens-on-the-face shot
     if (!tightShot && c.pos.distanceTo(c.look) < Math.max(Math.min(1.1, baseDistance * 0.9), baseDistance * 0.7)) return 'lens-too-close-to-subject';
     const sightBlocker = sightBlockers.find(b => segmentHitsBox(c.pos, c.look, b, 0.10));
