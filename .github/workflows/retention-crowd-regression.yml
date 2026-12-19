@@ -48,7 +48,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Run focused cinematic, crowd and AV sync self-tests
-        run: npm run qc:retention-selftest && npm run qc:production-systems && npm run qc:av-sync && npm run qc:production-systems && npm run qc:av-sync
+        run: npm run qc:retention-selftest && npm run qc:production-systems && npm run qc:av-sync
       - name: Run TypeScript typecheck
         run: npm run typecheck
       - name: Run complete preserved engine test suite
