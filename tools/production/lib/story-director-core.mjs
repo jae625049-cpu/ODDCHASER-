@@ -173,7 +173,7 @@ function parseNumberPhrase(tokens, start, lex) {
     if (token === 'and') { i++; continue; }
     if (token === 'point' || token === 'dot') { if (!saw || decimalMode) break; decimalMode = true; i++; continue; }
     if (decimalMode) {
-      const digit = /^\\d$/.test(token) ? token : Object.entries(words).find(([w,n]) => w === token && n >= 0 && n <= 9)?.[1];
+      const digit = /^\d$/.test(token) ? token : Object.entries(words).find(([w,n]) => w === token && n >= 0 && n <= 9)?.[1];
       if (digit !== undefined) {
         decimalDigits += String(digit);
         i++;
@@ -185,7 +185,7 @@ function parseNumberPhrase(tokens, start, lex) {
       decimalMode = false;
       // Reprocess this token as a scale or unit, e.g. "point nine billion dollars".
     }
-    if (/^\\d+(?:\\.\\d+)?$/.test(token)) { current += Number(token); saw = true; i++; continue; }
+    if (/^\d+(?:\.\d+)?$/.test(token)) { current += Number(token); saw = true; i++; continue; }
     const n = words[token];
     if (n !== undefined) {
       if (n === 100) current = (current || 1) * 100;
@@ -204,10 +204,10 @@ function parseNumberPhrase(tokens, start, lex) {
 /** Quantity extraction supports currency symbols, compound number words, scale words and negative values. */
 export function extractQuantity(text, lex) {
   const t = norm(text);
-  const money = /([$€£])\\s?(\\d[\\d,.]*)\\s?(thousand|million|billion|k|m|b)?/i.exec(t);
+  const money = /([$€£])\s?(\d[\d,.]*)\s?(thousand|million|billion|k|m|b)?/i.exec(t);
   if (money) {
     const before = t.slice(Math.max(0, money.index - 16), money.index);
-    const negative = /(?:minus|negative|-)\\s*$/.test(before);
+    const negative = /(?:minus|negative|-)\s*$/.test(before);
     const mult = { thousand:'K', k:'K', million:'M', m:'M', billion:'B', b:'B' }[money[3]] || '';
     return { kind:'money', value:`${money[1]}${negative ? '-' : ''}${money[2]}${mult}`, label:'AMOUNT' };
   }
