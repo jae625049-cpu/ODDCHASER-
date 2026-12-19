@@ -7,7 +7,7 @@ const input={slug:'systems-fixture',production:{generatedBy:'ODDCHASER story dir
  {id:'d',set:'laboratory',vo:'The final battle begins. There is no way out.',actors:[{id:'hero'},{id:'friend'}],camera:{move:'auto'}}
 ]};
 const out=applyProductionSystems(input);
-assert.equal(out.shots.length,3);
+assert.equal(out.shots.length,4);
 assert.equal(out.shots[0].actors[0].id,'hero');
 assert.equal(out.productionSystemsReport.identity.hero.protectedHeroDesign,true);
 assert.equal(out.shots[0].actors[1].look,'hero');
