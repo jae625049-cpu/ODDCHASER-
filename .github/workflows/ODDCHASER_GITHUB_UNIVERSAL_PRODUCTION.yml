@@ -23,7 +23,7 @@ on:
         type: string
   # Camera-repair validation runs only on its dedicated branch, never on ordinary main pushes.
   push:
-    branches: [fix/wide-shot-auto-framing, feature/time-stop-cinematic-upgrade, feature/retention-cinematic-engine]
+    branches: [fix/wide-shot-auto-framing, feature/time-stop-cinematic-upgrade, feature/retention-cinematic-engine, feature/oddchaser-integrated-cinematic-systems]
     paths:
       - "src/episode/director.ts"
       - "src/episode/scene.ts"
@@ -42,6 +42,10 @@ on:
       - "src/engine/CrowdField.tsx"
       - "src/engine/crowd-layout.ts"
       - "tools/qc/crowd-layout-selftest.cjs"
+      - "tools/production/lib/production-systems.mjs"
+      - "tools/qc/production-systems-selftest.mjs"
+      - "tools/qc/av-sync-selftest.mjs"
+      - "src/engine/rig.ts"
       - ".github/workflows/ODDCHASER_GITHUB_UNIVERSAL_PRODUCTION.yml"
 
 permissions:
