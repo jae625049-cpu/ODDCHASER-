@@ -75,14 +75,17 @@ export function groupBeats(cues) {
 function hasExplicitLocationTransition(text, keywords) {
   const t = norm(text);
   const locative = /(?:^|[\s,;:.!?])(?:at|in|inside|outside|within|near|across|through|into|onto|back to|في|داخل|خارج|عند|إلى)\s+(?:(?:the|a|an)\s+)?(?:[\p{L}\p{N}'-]+\s+){0,3}$/u;
-  const arrival = /(?:arriv\w*\s+(?:in|at)|enter\w*|walk\w* into|step\w* into|move\w* to|shift\w* to|return\w* to|back to|leave\w*|left|travel\w* to|drive\w* to|fly\w* to|board\w*|land\w* at|head\w* to|launch\w*|the scene (?:moves|shifts|returns) to|the action shifts to|the camera reveals)\s+(?:(?:the|a|an)\s+)?(?:[\p{L}\p{N}'-]+\s+){0,4}$/u;
+  const arrival = /(?:arriv\w*\s+(?:in|at)|enter\w*|walk\w* into|step\w* into|move\w* to|shift\w* to|return\w* to|back to|leave\w*|left|travel\w* to|drive\w* to|fly\w* to|board\w*|land\w* at|head\w* to|the scene (?:moves|shifts|returns) to|the action shifts to|the camera reveals)\s+(?:(?:the|a|an)\s+)?(?:[\p{L}\p{N}'-]+\s+){0,4}$/u;
+  const subjectVenue = /^\s*(?:(?:then|next|meanwhile|suddenly)\s+)?(?:a|an|the)\s+(?:[\p{L}\p{N}'-]+\s+){0,3}$/u;
+  const venueAction = /^\s+(?:opens?|fills?|gathers?|waits?|prepare\w*|provides?|launch\w*|hosts?|stands?|sits?|appears?|bustles?|welcomes?|lights up|is full|are waiting|is bustling|comes alive)\b/i;
   for (const keyword of [...keywords].sort((a,b)=>b.length-a.length)) {
     const k = norm(keyword);
     if (!k) continue;
     let from = 0, at;
     while ((at = t.indexOf(k, from)) >= 0) {
       const prefix = t.slice(Math.max(0, at - 100), at);
-      if (locative.test(prefix) || arrival.test(prefix)) return true;
+      const suffix = t.slice(at + k.length);
+      if (locative.test(prefix) || arrival.test(prefix) || (subjectVenue.test(prefix) && venueAction.test(suffix))) return true;
       from = at + k.length;
     }
   }
@@ -129,19 +132,26 @@ export function planScenes(beats, rules, registry, opts = {}) {
   const path = new Array(N);
   for (let i = N - 1; i >= 0; i--) { path[i] = cur; cur = back[i][cur]; }
 
-  // Hysteresis: an isolated topic keyword cannot change the physical location.
+  // Hysteresis: inspect every destination against this beat's direct evidence. Viterbi smooths
+  // the global plan, but must not veto a clear, explicitly narrated physical move.
   let active = sets[path[0]];
   return beats.map((b, i) => {
-    const proposed = sets[path[i]];
-    if (i > 0 && proposed !== active) {
-      const nextIdx = sets.indexOf(proposed), activeIdx = sets.indexOf(active);
-      const next = evidence[i][nextIdx], here = evidence[i][activeIdx];
-      const transition = hasExplicitLocationTransition(b.text, rulesBySet.get(proposed) || []);
-      const strong = next.own >= 3.25 && next.own >= here.own + 1.5;
-      if (next.own >= 0.85 && (transition || strong)) active = proposed;
-    } else if (i === 0) active = proposed;
-    const idx = sets.indexOf(active);
-    const e = evidence[i][idx];
+    if (i > 0) {
+      const directCandidates = sets.map((set, idx) => ({ set, idx, score: evidence[i][idx].own }))
+        .filter(x => x.set !== active && x.score >= 0.85
+          && hasExplicitLocationTransition(b.text, rulesBySet.get(x.set) || []))
+        .sort((x, y) => y.score - x.score || x.set.localeCompare(y.set));
+      if (directCandidates.length) active = directCandidates[0].set;
+      else {
+        const proposed = sets[path[i]];
+        if (proposed !== active) {
+          const next = evidence[i][sets.indexOf(proposed)];
+          const here = evidence[i][sets.indexOf(active)];
+          if (next.own >= 3.25 && next.own >= here.own + 1.5) active = proposed;
+        }
+      }
+    }
+    const e = evidence[i][sets.indexOf(active)];
     const own = e.own + e.ctx;
     return { set: active, evidence: e.hits, confidence: own >= 2 ? 'high' : own > 0 ? 'medium' : 'inherited' };
   });
@@ -220,6 +230,7 @@ function detectStopTimeStory(cues) {
 }
 
 export function directStory({ cues, registry, library, presets, rules, lexicon, options = {} }) {
+  if (!Array.isArray(cues) || !cues.length) throw new Error('Story Director requires at least one readable narration cue.');
   const beats = groupBeats(cues);
   const timeStop = detectStopTimeStory(cues);
   const plannedScenes = planScenes(beats, rules, registry, options);
