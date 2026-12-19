@@ -31,6 +31,7 @@ on:
       - "src/episode/ShotView.tsx"
       - "src/episode/overlays.tsx"
       - "src/episode/validate.ts"
+      - "src/episode/director-registry.ts"
       - "src/types.ts"
       - "src/sets/city.tsx"
       - "tools/production/lib/story-director-core.mjs"
