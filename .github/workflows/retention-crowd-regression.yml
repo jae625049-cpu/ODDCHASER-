@@ -7,6 +7,10 @@ on:
       - "package-lock.json"
       - "src/engine/CrowdField.tsx"
       - "src/engine/crowd-layout.ts"
+      - "src/episode/scene.ts"
+      - "src/engine/rig.ts"
+      - "src/types.ts"
+      - "tools/qc/av-sync-selftest.mjs"
       - "tools/production/lib/retention-director.mjs"
       - "tools/production/lib/production-systems.mjs"
       - "tools/production/auto-director.mjs"
@@ -40,7 +44,7 @@ jobs:
       - name: Install locked dependencies
         run: npm ci
       - name: Run focused retention and crowd self-tests
-        run: npm run qc:retention-selftest && npm run qc:production-systems
+        run: npm run qc:retention-selftest && npm run qc:production-systems && npm run qc:av-sync
       - name: Run TypeScript typecheck
         run: npm run typecheck
       - name: Run complete preserved engine test suite
