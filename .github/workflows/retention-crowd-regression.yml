@@ -17,6 +17,8 @@ on:
       - "tools/production/lib/production-systems.mjs"
       - "tools/production/auto-director.mjs"
       - "tools/qc/production-systems-selftest.mjs"
+      - "tools/qc/story-director-selftest.mjs"
+      - "src/episode/director-registry.ts"
       - "tools/qc/retention-analysis.mjs"
       - "tools/qc/retention-director-selftest.mjs"
       - "tools/qc/crowd-layout-selftest.cjs"
