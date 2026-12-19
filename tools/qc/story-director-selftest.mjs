@@ -25,6 +25,36 @@ const srtOne = parseSrt(oneLoc.map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${st
 const aOne = directStory({ cues: srtOne, ...ctx });
 const swOne = aOne.shots.filter((s, i) => i && s.set !== aOne.shots[i - 1].set).length;
 check('scene continuity (single-location story: at most 1 scene switch, < 20% of shots)', swOne < Math.max(2, aOne.shots.length * 0.2), `${swOne}/${aOne.shots.length}: ${aOne.shots.map(s => s.set).join()}`);
+
+// Topic mentions of other places must not move the camera to those places.
+const financeBeats = [
+  'The founder is working in the office.',
+  'The company valuation rises to fifty million dollars.',
+  'Investors compare the bank account with last year.',
+  'The market value keeps climbing.',
+  'The business is becoming more profitable.',
+  'The founder reviews the numbers on his desk.'
+];
+const srtFinance = parseSrt(financeBeats.map((t, i) => `${i + 1}\\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\\n${t}`).join('\\n\\n') + '\\n');
+const finance = directStory({ cues: srtFinance, ...ctx });
+const financeSwitches = finance.shots.filter((s, i) => i && s.set !== finance.shots[i - 1].set).length;
+check('topic mentions (bank account / market value) do not cause false location changes', financeSwitches === 0, finance.shots.map(s => s.set).join(' → '));
+
+const transitionSrt = parseSrt([
+  'The founder remains in the office.',
+  'Then he walks into the bank.',
+  'The bank manager reviews the documents.'
+].map((t, i) => `${i + 1}\\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\\n${t}`).join('\\n\\n') + '\\n');
+const transition = directStory({ cues: transitionSrt, ...ctx });
+check('explicit physical transition selects the new bank location', transition.shots[1].set === 'bank' && transition.shots[2].set === 'bank', transition.shots.map(s => s.set).join(' → '));
+
+const statSrt = parseSrt([
+  'A founder enters the office.',
+  'The company was worth fifty million dollars.'
+].map((t, i) => `${i + 1}\\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\\n${t}`).join('\\n\\n') + '\\n');
+const statEpisode = directStory({ cues: statSrt, ...ctx });
+check('generated financial stat is explicitly owned by the visible hero character', statEpisode.shots.some(s => (s.overlays || []).some(o => o.type === 'stat' && o.actor === 'hero')), JSON.stringify(statEpisode.shots.map(s => s.overlays || [])));
+
 check('uses >= 5 distinct environments on generic engine fixture', a.report.uniqueSets.length >= 5, a.report.uniqueSets.join());
 check('no two adjacent shots share the same shot size inside a scene', a.shots.every((s, i) => i === 0 || s.set !== a.shots[i - 1].set || s.camera.shot !== a.shots[i - 1].camera.shot));
 check('multi-actor staging exists (not single-actor only)', a.shots.some(s => s.actors.length > 1));
