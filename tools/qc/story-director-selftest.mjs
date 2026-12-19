@@ -41,6 +41,16 @@ const finance = directStory({ cues: srtFinance, ...ctx });
 const financeSwitches = finance.shots.filter((s, i) => i && s.set !== finance.shots[i - 1].set).length;
 check('topic mentions (bank account / market value) do not cause false location changes', financeSwitches === 0, finance.shots.map(s => s.set).join(' → '));
 
+const contextualLocationSrt = parseSrt([
+  'At the cafe, Maya is serving coffee.',
+  'Her mom has been in the hospital for months.',
+  'At work, my boss announces layoffs.',
+  'The biggest client walks into the office.'
+].map((t, i) => `${i + 1}\\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\\n${t}`).join('\\n\\n') + '\\n');
+const contextualLocation = directStory({ cues: contextualLocationSrt, ...ctx });
+check('a relative hospital-status reference does not teleport the current cafe scene', contextualLocation.shots[1].set === contextualLocation.shots[0].set && contextualLocation.shots[1].set !== 'hospitalCorridor', contextualLocation.shots.map(s => s.set).join(' → '));
+check('the explicit at-work cue moves the scene to the office and preserves it', contextualLocation.shots[2].set === 'officeTower' && contextualLocation.shots[3].set === 'officeTower', contextualLocation.shots.map(s => s.set).join(' → '));
+
 const transitionSrt = parseSrt([
   'The founder remains in the office.',
   'Then he walks into the bank.',
