@@ -39,6 +39,9 @@ on:
       - "tools/qc/retention-analysis.mjs"
       - "tools/qc/retention-director-selftest.mjs"
       - "package.json"
+      - "src/engine/CrowdField.tsx"
+      - "src/engine/crowd-layout.ts"
+      - "tools/qc/crowd-layout-selftest.cjs"
       - ".github/workflows/ODDCHASER_GITHUB_UNIVERSAL_PRODUCTION.yml"
 
 permissions:
