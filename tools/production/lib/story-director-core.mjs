@@ -174,11 +174,16 @@ function parseNumberPhrase(tokens, start, lex) {
     if (token === 'point' || token === 'dot') { if (!saw || decimalMode) break; decimalMode = true; i++; continue; }
     if (decimalMode) {
       const digit = /^\\d$/.test(token) ? token : Object.entries(words).find(([w,n]) => w === token && n >= 0 && n <= 9)?.[1];
-      if (digit === undefined) break;
-      decimalDigits += String(digit);
-      i++;
-      saw = true;
-      continue;
+      if (digit !== undefined) {
+        decimalDigits += String(digit);
+        i++;
+        saw = true;
+        continue;
+      }
+      current += Number('0.' + decimalDigits);
+      decimalDigits = '';
+      decimalMode = false;
+      // Reprocess this token as a scale or unit, e.g. "point nine billion dollars".
     }
     if (/^\\d+(?:\\.\\d+)?$/.test(token)) { current += Number(token); saw = true; i++; continue; }
     const n = words[token];
