@@ -62,6 +62,25 @@ const namedStatSrt = parseSrt([
 const namedStatEpisode = directStory({ cues: namedStatSrt, ...ctx });
 check('financial stat follows the explicitly named supporting character', namedStatEpisode.shots.some(s => (s.overlays || []).some(o => o.type === 'stat' && o.actor === 'scientist')), JSON.stringify(namedStatEpisode.shots.map(s => ({ actors:s.actors.map(a => a.id), overlays:s.overlays || [] }))));
 
+const hospitalSrt = parseSrt([
+  'At the hospital, the family waits in the corridor.',
+  'Her mom has been in the hospital for months.',
+  'Her dad arrives to visit her.'
+].map((t, i) => `${i + 1}\\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\\n${t}`).join('\\n\\n') + '\\n');
+const hospitalEpisode = directStory({ cues: hospitalSrt, ...ctx });
+const hospitalStaging = hospitalEpisode.shots.filter(s => s.set === 'hospitalCorridor').flatMap(s => {
+  const set = registry.sets[s.set];
+  return s.actors.filter(a => a.id !== 'hero').map(a => {
+    const p = typeof a.pos === 'string' ? set.marks[a.pos.split('+')[0]] : a.pos;
+    const overlaps = Object.entries(set.furniture || {}).filter(([,f]) =>
+      Math.abs(p[0]-f.center[0]) < f.halfExtents[0] + 0.08 &&
+      Math.abs(p[2]-f.center[2]) < f.halfExtents[2] + 0.08).map(([id]) => id);
+    return { actor:a.id, pos:a.pos, overlaps };
+  });
+});
+check('hospital support cast is never spawned inside a bed/furniture footprint', hospitalStaging.length > 0 && hospitalStaging.every(x => x.overlaps.length === 0), JSON.stringify(hospitalStaging));
+
+
 check('uses >= 5 distinct environments on generic engine fixture', a.report.uniqueSets.length >= 5, a.report.uniqueSets.join());
 check('no two adjacent shots share the same shot size inside a scene', a.shots.every((s, i) => i === 0 || s.set !== a.shots[i - 1].set || s.camera.shot !== a.shots[i - 1].camera.shot));
 check('multi-actor staging exists (not single-actor only)', a.shots.some(s => s.actors.length > 1));
