@@ -149,9 +149,13 @@ export function sampleCharacterPerformance(actions, t, baseHeld = {}) {
     wavePhase = u;
   }
 
+  const gait = type === "run" ? "run" : type === "walk" ? "walk" : undefined;
+  const gaitPhase = gait ? u * (gait === "run" ? 2.1 : 1.0) : undefined;
   return {
     action: type,
     pose,
+    gait,
+    gaitPhase,
     weight: chosen.weight,
     hand,
     handPose,
