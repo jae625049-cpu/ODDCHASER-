@@ -143,7 +143,7 @@ function narratedActionPlan(text: string, actors: ActorInShot[], duration: numbe
   selected.forEach((intent, index) => {
     const usesPartnerHandTarget = ['handshake', 'give', 'receive', 'hug', 'push', 'punch'].includes(intent.type);
     const defaultReachTarget: Vec3 | undefined =
-      intent.type === 'pickup' ? [-0.34, 0.76, 0.38] :
+      intent.type === 'pickup' ? [-0.22, 0.90, 0.30] :
       intent.type === 'receive' ? [-0.22, 1.02, 0.36] :
       undefined;
     const action: CharacterAction = {
