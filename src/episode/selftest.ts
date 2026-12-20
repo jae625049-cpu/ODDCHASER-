@@ -315,6 +315,46 @@ export function runSelfTests(): TestResult[] {
     return !inside ? true : 'corrected camera remains inside registered furniture volume';
   }));
 
+  out.push(test('camera safety correction follows a blocked lens path without a frame snap', () => {
+    const key = '__camera_smoothing_regression__';
+    const original = SETS[key];
+    SETS[key] = {
+      ...SETS.void,
+      cameraBlockers: [{
+        id: 'regression-box',
+        center: [0, 1.5, 3],
+        halfExtents: [0.55, 0.85, 0.55],
+        padding: 0.12,
+      }],
+    };
+    try {
+      const shot: Shot3D = {
+        set: key,
+        vo: 'The camera tracks around the obstacle.',
+        actors: [{ id: 'hero', pos: 'center' }],
+        camera: { path: [
+          { t: 0, pos: [-2, 1.5, 3], look: [0, 1, 0] },
+          { t: 3, pos: [2, 1.5, 3], look: [0, 1, 0] },
+        ] },
+      };
+      let previous: ReturnType<typeof evalShot> | undefined;
+      let worst = 0;
+      for (let frame = 0; frame <= 180; frame++) {
+        const state = evalShot(ctx(shot, 3), frame / 60, cast);
+        if (state.cameraBlocker) return 'interpolated camera path remains blocked: ' + state.cameraBlocker;
+        if (previous) {
+          const scale = Math.max(0.5, previous.cam.pos.distanceTo(previous.cam.look));
+          worst = Math.max(worst, state.cam.pos.distanceTo(previous.cam.pos) / scale);
+        }
+        previous = state;
+      }
+      return worst <= 0.12 ? true : 'camera jumps ' + (worst * 100).toFixed(1) + '% of its distance in one frame';
+    } finally {
+      if (original) SETS[key] = original;
+      else delete SETS[key];
+    }
+  }));
+
   out.push(test('cinematic director only emits valid authored pose and face names for every acting role', () => {
     const roles = ['hero','merchant','parent','medical','patient-child','hospital-staff','bystander','customer'] as const;
     const lines = [
