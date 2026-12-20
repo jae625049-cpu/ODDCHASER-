@@ -5,7 +5,7 @@ import type { ActorInShot, CastMember, Gait, Reach, Vec3 } from '../types';
 import { resolveCharacterOutfit, sampleCharacterPerformance } from './character-performance.mjs';
 import {
   blendFace, blendPose, deg, ease, FACE_BASE, full, gaitPose, GAIT_STRIDE, idleOffset,
-  resolveFace, resolvePose, talkOffset, track, withReach,
+  resolveFace, resolvePose, talkOffset, track,
 } from './rig';
 
 export type FullPose = ReturnType<typeof full>;
