@@ -69,7 +69,7 @@ const rigSource = fs.readFileSync(new URL("../../src/engine/rig.ts", import.meta
 
 assert.match(typeSource, /performance\?: CharacterAction\[\]/);
 assert.match(sceneSource, /performance: a\.performance\?\.map\(action => \(\{ \.\.\.action, t: cue\(/);
-assert.match(sceneSource, /actor:\(\.\+\):\(head\|headTop\|chest\|hips\|handL\|handR\)/);
+assert.ok(sceneSource.includes("const actorAnchor = /^actor:(.+):(head|headTop|chest|hips|handL|handR)$/"));
 assert.match(actorSource, /sampleCharacterPerformance\(a\.performance, t, a\.hold\)/);
 assert.match(actorSource, /withReach\(/);
 assert.match(actorSource, /const renderedActor = \{ \.\.\.a, hold: heldProps \}/);
