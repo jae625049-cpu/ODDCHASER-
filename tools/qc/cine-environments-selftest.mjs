@@ -12,11 +12,22 @@ const { buildLayout, MATERIALS } = await import('data:text/javascript;base64,' +
 const { environments } = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/engine/cinematic-environments.json'), 'utf8'));
 
 const R = 0.28, CELL = 0.2;
+const QUALITY = {
+  boardroom: { minPrims: 70, marks: ['headOfTable', 'presentation', 'entry'] },
+  cityBusInterior: { minPrims: 70, marks: ['aisle', 'front', 'rear', 'door'] },
+  executiveElevator: { minPrims: 28, marks: ['center', 'mirror', 'doors', 'panel'] },
+  rooftop: { minPrims: 45, marks: ['center', 'access', 'skyline', 'safeArea'] },
+};
 let failed = 0;
 const check = (ok, msg) => { if (!ok) { failed++; console.log('FAIL ', msg); } };
 for (const [id, entry] of Object.entries(environments)) {
   const L = buildLayout(entry);
   check(JSON.stringify(L) === JSON.stringify(buildLayout(entry)), `${id}: not deterministic`);
+  const quality = QUALITY[id];
+  if (quality) {
+    check(L.prims.length >= quality.minPrims, `${id}: too sparse (${L.prims.length} primitives; expected at least ${quality.minPrims})`);
+    for (const mark of quality.marks) check(Boolean(L.marks[mark]), `${id}: missing required mark "${mark}"`);
+  }
   for (const p of L.prims) check([...p.p, ...p.s, ...(p.r || [])].every(Number.isFinite) && p.s.every(v => v > 0) && MATERIALS[p.m], `${id}: bad primitive ${JSON.stringify(p)}`);
   // characters occupy y 0.05..1.7
   const obstacles = L.solids.filter(s => s.center[1] - s.halfExtents[1] < 1.7 && s.center[1] + s.halfExtents[1] > 0.1);
