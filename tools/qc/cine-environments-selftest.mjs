@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const src = fs.readFileSync(path.join(ROOT, 'src/sets/cine/layout.ts'), 'utf8');
+const renderer = fs.readFileSync(path.join(ROOT, 'src/sets/cine/render.tsx'), 'utf8');
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const { buildLayout, MATERIALS } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 const { environments } = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/engine/cinematic-environments.json'), 'utf8'));
@@ -14,6 +15,10 @@ const { environments } = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/engine
 const R = 0.28, CELL = 0.2;
 let failed = 0;
 const check = (ok, msg) => { if (!ok) { failed++; console.log('FAIL ', msg); } };
+check(/const target = pm\.fromScene\(room, 0\.03\)/.test(renderer) && /envMap: env\.texture/.test(renderer), 'cine renderer must retain the PMREM target and bind its texture');
+check(/temporaryMaterials\.forEach\(material => material\.dispose\(\)\)/.test(renderer), 'cine renderer must dispose temporary PMREM panel materials');
+check(/useLayoutEffect\(\(\) => \(\) => env\.dispose\(\), \[env\]\)/.test(renderer), 'cine renderer must dispose the PMREM target when the world unmounts');
+
 for (const [id, entry] of Object.entries(environments)) {
   const L = buildLayout(entry);
   check(JSON.stringify(L) === JSON.stringify(buildLayout(entry)), `${id}: not deterministic`);

@@ -93,15 +93,19 @@ export const CineWorld: React.FC<{ layout: Layout; colors?: Record<string, strin
     const pm = new THREE.PMREMGenerator(gl);
     const room = new THREE.Scene();
     room.background = new THREE.Color('#77808c');
+    const temporaryMaterials: THREE.Material[] = [];
     const panel = (c: string, p: [number, number, number], s: [number, number, number]) => {
-      const mesh = new THREE.Mesh(GEO.box, new THREE.MeshBasicMaterial({ color: c }));
+      const material = new THREE.MeshBasicMaterial({ color: c });
+      temporaryMaterials.push(material);
+      const mesh = new THREE.Mesh(GEO.box, material);
       mesh.position.set(...p); mesh.scale.set(...s); room.add(mesh);
     };
     panel('#ffffff', [0, 6, 0], [6, 0.2, 6]); panel('#ffd9a8', [-7, 1, 0], [0.2, 3, 5]);
     panel('#a8ccff', [7, 1, 0], [0.2, 3, 5]); panel('#403830', [0, -6, 0], [14, 0.2, 14]);
-    const rt = pm.fromScene(room, 0.03);
+    const target = pm.fromScene(room, 0.03);
     pm.dispose();
-    return rt.texture;
+    temporaryMaterials.forEach(material => material.dispose());
+    return target;
   }, [gl]);
 
   const meshes = useMemo(() => {
@@ -112,11 +116,14 @@ export const CineWorld: React.FC<{ layout: Layout; colors?: Record<string, strin
       const color = colors?.[key] || base;
       const material = tex === 'glow'
         ? new THREE.MeshBasicMaterial({ color, toneMapped: false })
-        : new THREE.MeshStandardMaterial({ color, map: texture(tex), bumpMap: texture(tex), bumpScale: tex === 'none' ? 0 : (tex === 'metalgrain' ? 0.012 : 0.025), roughness, metalness, envMap: env, envMapIntensity: roughness < 0.4 ? 0.85 : 0.2 });
+        : new THREE.MeshStandardMaterial({ color, map: texture(tex), bumpMap: texture(tex), bumpScale: tex === 'none' ? 0 : (tex === 'metalgrain' ? 0.012 : 0.025), roughness, metalness, envMap: env.texture, envMapIntensity: roughness < 0.4 ? 0.85 : 0.2 });
       return { key, geometry: mergePrims(prims), material, glow: tex === 'glow' };
     });
   }, [layout, colors, env]);
   useLayoutEffect(() => () => meshes.forEach(m => { m.geometry.dispose(); m.material.dispose(); }), [meshes]);
+  // Release the PMREM render target after this world leaves the scene; the generator is
+  // already disposed after baking, but the target owns a separate GPU allocation.
+  useLayoutEffect(() => () => env.dispose(), [env]);
 
   const contacts = layout.solids.filter(s => s.center[1] - s.halfExtents[1] < 0.05 && s.halfExtents[0] < 8);
   return (
