@@ -239,6 +239,121 @@ export const TEMPLATES: Record<string, Template> = {
     b.plant(-w / 2 + 0.5, 2.4); b.plant(w / 2 - 0.5, 2.4); b.lamp(4.6, h - 0.8, -1.8, '#fff1dc');
     return { lobby: [0, 0, 3], aisle: [0.8, 0, -1.5], boardroom: [4.6, 0, 1.4], window: [0.2, 0, -5] };
   } },
+  boardroom: { interior: true, w: 18, d: 14, h: 4.6, palette: 'interiorNight', description: 'Executive boardroom with long polished conference table, twelve seats, glass walls, city view, presentation display and practical lighting.', build: (b, { w, d, h }) => {
+    b.shell(w, d, h, 'marble', 'wall', false);
+    // Full-height glass facade and framed city-facing windows.
+    for (const x of [-7.2, -3.6, 0, 3.6, 7.2]) {
+      b.box('glass', [x, 2.1, -d / 2 + 0.12], [3.35, 3.55, 0.055]);
+      b.box('metal', [x - 1.7, 2.1, -d / 2 + 0.16], [0.07, 3.7, 0.09]);
+      b.box('metal', [x + 1.7, 2.1, -d / 2 + 0.16], [0.07, 3.7, 0.09]);
+    }
+    // Conference table, inlaid centre strip and cable ports.
+    b.table(0, -0.9, 8.2, 1.85, 'darkwood', 0.78);
+    b.box('marble', [0, 0.83, -0.9], [7.8, 0.025, 0.22]);
+    for (const x of [-2.8, 0, 2.8]) b.cyl('metal', x, 0.83, -0.9, 0.09, 0.035);
+    // Twelve individual executive chairs with authored support anchors.
+    let seat = 0;
+    for (const x of [-3.2, -1.6, 0, 1.6, 3.2]) {
+      b.chair(x, -2.25, 0, 'dark', `boardSeat${++seat}`);
+      b.chair(x, 0.45, Math.PI, 'dark', `boardSeat${++seat}`);
+    }
+    b.chair(-5.0, -0.9, Math.PI / 2, 'accent', `boardSeat${++seat}`);
+    b.chair(5.0, -0.9, -Math.PI / 2, 'accent', `boardSeat${++seat}`);
+    // Presentation wall, credenza, flags and ceiling fixtures.
+    b.block('dark', 0, -6.1, 5.8, 2.0, 0.42, 0.7);
+    b.box('screen', [0, 2.05, -5.86], [5.25, 1.55, 0.035]);
+    b.cabinet(-6.8, 3.6, 2.1, 1.0, 0.55, 'darkwood');
+    for (const x of [-6.2, 6.2]) { b.block('accent', x, -5.2, 0.22, 2.2, 0.22); b.box('gold', [x, 2.4, -5.2], [0.65, 0.42, 0.04]); }
+    for (const x of [-5.5, -1.8, 1.8, 5.5]) b.ceilingFixture(x, h - 0.16, 0, 1.5, '#fff0d8');
+    b.plant(-7.6, 4.7, 1.8); b.plant(7.6, 4.7, 1.8);
+    return { presentation: [0, 0, -5.0], headOfTable: [0, 0, -2.0], entry: [0, 0, 5.3], leftAisle: [-6.7, 0, 1.0], rightAisle: [6.7, 0, 1.0] };
+  } },
+  busInterior: { interior: true, w: 6.6, d: 15, h: 3.5, palette: 'interiorNight', particles: 'none', description: 'Modern city bus interior with paired passenger seats, central aisle, grab rails, route display, driver cockpit and rain-streaked windows.', build: (b, { w, d, h }) => {
+    b.shell(w, d, h, 'rubber', 'metal', false);
+    // Large side windows with structural mullions and exterior reflections.
+    for (const x of [-w / 2 + 0.08, w / 2 - 0.08]) {
+      b.box('glass', [x, 2.05, -0.2], [0.045, 1.45, 12.2]);
+      for (const z of [-5.3, -2.0, 1.3, 4.6]) b.box('metal', [x * 0.98, 2.05, z], [0.09, 1.6, 0.08]);
+      b.box('metal', [x * 0.98, 2.82, -0.2], [0.09, 0.08, 12.4]);
+    }
+    // Wheel housings and raised front driver's partition.
+    for (const x of [-2.6, 2.6]) b.block('dark', x, 4.8, 1.15, 0.65, 2.2, 0.18);
+    b.block('dark', 0, -6.25, 4.8, 1.35, 0.28, 0.8);
+    b.box('glass', [0, 1.8, -6.05], [4.6, 1.4, 0.045]);
+    b.monitor(-1.35, 2.35, -6.0, 0.8, 0.45);
+    b.chair(1.15, -5.35, Math.PI, 'dark', 'driverSeat');
+    // Passenger seating: paired rows, leaving a clear central aisle for boarding and movement.
+    let seat = 0;
+    for (const z of [-3.8, -1.3, 1.2, 3.7, 5.8]) {
+      b.chair(-2.0, z, Math.PI / 2, 'accent', `passengerSeat${++seat}`);
+      b.chair(2.0, z, -Math.PI / 2, 'accent', `passengerSeat${++seat}`);
+    }
+    // Grab poles, overhead rails, stop-request buttons and route signage.
+    for (const x of [-2.85, 2.85]) {
+      for (const z of [-4.4, -1.0, 2.4, 5.5]) {
+        b.cyl('stainless', x, 1.65, z, 0.045, 2.8);
+        b.solid(x, z, 0.12, 2.8, 0.12);
+      }
+      b.cyl('stainless', x, 2.95, 0, 0.035, 11.5, [Math.PI / 2, 0, 0]);
+    }
+    b.box('dark', [0, 3.05, -4.6], [2.4, 0.42, 0.12]);
+    b.box('screen', [0, 3.06, -4.52], [2.15, 0.25, 0.025]);
+    for (const z of [-3.0, 0.5, 4.0]) b.box('safety', [2.9, 2.3, z], [0.08, 0.12, 0.12]);
+    b.ceilingFixture(0, h - 0.12, -2.8, 2.4, '#e7f2ff');
+    b.ceilingFixture(0, h - 0.12, 1.8, 2.4, '#e7f2ff');
+    return { aisle: [0, 0, 0.2], front: [0, 0, -5.0], rear: [0, 0, 6.4], door: [0, 0, 4.9], windowLeft: [-2.8, 0, 0], windowRight: [2.8, 0, 0] };
+  } },
+  elevator: { interior: true, w: 6.4, d: 6.0, h: 3.8, palette: 'interiorNight', description: 'Premium executive elevator with brushed stainless panels, full-height mirror, warm ceiling coves, floor indicator and control panel.', build: (b, { w, d, h }) => {
+    b.shell(w, d, h, 'marble', 'stainless', false);
+    // Mirror back wall with clean vertical divisions.
+    b.box('glass', [0, 1.9, -d / 2 + 0.16], [w - 0.5, 3.35, 0.035]);
+    for (const x of [-w / 2 + 0.28, w / 2 - 0.28]) b.box('gold', [x, 1.9, -d / 2 + 0.12], [0.08, 3.45, 0.08]);
+    // Sliding doors and dark reveal.
+    b.box('dark', [0, 1.18, d / 2 - 0.08], [2.15, 2.45, 0.12]);
+    b.box('stainless', [-0.53, 1.18, d / 2 - 0.15], [1.02, 2.32, 0.06]);
+    b.box('stainless', [0.53, 1.18, d / 2 - 0.15], [1.02, 2.32, 0.06]);
+    // Button panel and floor readout.
+    b.box('dark', [w / 2 - 0.18, 1.55, 0.25], [0.08, 1.8, 0.72]);
+    b.box('screen', [w / 2 - 0.12, 2.45, 0.25], [0.025, 0.38, 0.48]);
+    for (let i = 0; i < 8; i++) b.cyl('gold', w / 2 - 0.12, 1.92 - i * 0.18, 0.25, 0.045, 0.035, [0, 0, Math.PI / 2]);
+    // Warm ceiling coves and low stainless handrail.
+    b.box('glow', [0, h - 0.18, 0], [w - 0.5, 0.06, d - 0.5]);
+    b.box('stainless', [0, 0.92, d / 2 - 0.52], [w - 1.0, 0.055, 0.055]);
+    b.box('stainless', [0, 0.92, -d / 2 + 0.52], [w - 1.0, 0.055, 0.055]);
+    b.lamp(-1.9, h - 0.5, -1.8, '#ffe0bb', 2.5); b.lamp(1.9, h - 0.5, 1.8, '#ffe0bb', 2.5);
+    return { center: [0, 0, 0], mirror: [0, 0, -2.45], doors: [0, 0, 2.0], panel: [2.55, 0, 0.25], left: [-2.0, 0, 0], right: [2.0, 0, -1.2] };
+  } },
+  rooftop: { interior: false, w: 24, d: 20, h: 9, palette: 'night', particles: 'dust', description: 'High-rise rooftop at night with safe parapets, HVAC equipment, access door, warning lights and layered city skyline.', build: (b, { w, d, h }) => {
+    b.ground('concrete', 160);
+    // Safe parapet walls with capstones and practical warning lights.
+    for (const x of [-w / 2 + 0.12, w / 2 - 0.12]) {
+      b.block('concrete', x, 0, 0.24, 1.25, d);
+      b.box('trim', [x, 1.28, 0], [0.34, 0.08, d + 0.12]);
+      for (const z of [-7, 0, 7]) b.lamp(x, 1.6, z, '#ffb46e', 1.8);
+    }
+    for (const z of [-d / 2 + 0.12, d / 2 - 0.12]) {
+      b.block('concrete', 0, z, w, 1.25, 0.24);
+      b.box('trim', [0, 1.28, z], [w + 0.12, 0.08, 0.34]);
+    }
+    // HVAC units, vents, maintenance hatch and access stairwell.
+    for (const x of [-7, 7]) {
+      b.block('metal', x, -5.6, 2.8, 1.5, 1.8, 0.2);
+      for (let i = 0; i < 5; i++) b.box('dark', [x - 0.9 + i * 0.45, 1.08, -5.6], [0.08, 0.75, 1.45]);
+      b.cyl('stainless', x, 1.95, -5.6, 0.18, 0.22);
+      b.solid(x, -5.6, 3.0, 1.9, 2.0);
+    }
+    b.block('brick', -8.6, 6.0, 3.4, 2.7, 2.6);
+    b.door(-8.6, 4.65, 1.15, 2.25, 'darkwood');
+    b.box('glow', [0, 0.04, 0], [5.8, 0.025, 4.0]);
+    // Distant skyline silhouettes and rooftop antenna.
+    for (let i = -5; i <= 5; i++) {
+      const x = i * 5.5, towerH = 8 + ((i * i + 3) % 6) * 2.2;
+      b.tower(x, -23, 3.5, towerH, 3.5, i % 2 ? 'glass' : 'dark');
+      b.box('glow', [x, towerH + 0.08, -23], [0.1, 0.12, 0.1]);
+    }
+    for (const x of [-3.5, 3.5]) { b.cyl('metal', x, 3.0, 7.2, 0.045, 6); b.box('safety', [x, 5.9, 7.2], [0.38, 0.22, 0.04]); }
+    return { center: [0, 0, 0], access: [-8.6, 0, 7.3], skyline: [0, 0, -7.5], hvacSide: [7, 0, -2.6], safeArea: [0, 0, 4.2] };
+  } },
   school: { interior: true, w: 14, d: 12, h: 3.8, palette: 'interior', description: 'style: classroom | lecture | library.', build: (b, { w, d, h, style }) => {
     b.shell(w, d, h, style === 'library' ? 'floor' : 'tile', 'wall', style !== 'library');
     if (style === 'library') {
