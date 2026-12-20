@@ -1,6 +1,6 @@
 {
   "schema": "oddchaser-cinematic-asset-library-v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Reusable procedural asset families and interaction affordances for episode-independent world dressing.",
   "families": {
     "architecture": [
