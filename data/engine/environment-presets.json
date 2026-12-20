@@ -1058,6 +1058,59 @@
       "variantPolicy": "deterministic-indexed",
       "setSource": "src/sets/cine/index.tsx",
       "reviewRequired": true
+    },
+    {
+      "id": "cine_boardroom",
+      "defaultMark": "headOfTable",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight",
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_busInterior",
+      "defaultMark": "aisle",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight",
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_elevator",
+      "defaultMark": "center",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight",
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_rooftop",
+      "defaultMark": "center",
+      "defaultPalette": "night",
+      "supportedPalettes": [
+        "night",
+        "dusk",
+        "golden"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine",
+      "reviewRequired": true
     }
   ]
 }
