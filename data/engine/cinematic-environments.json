@@ -224,6 +224,50 @@
         "density": 0.9,
         "palette": "golden"
       }
+    },
+    "boardroom": {
+      "template": "boardroom",
+      "description": "Glass executive boardroom with twelve board seats, conference table and city-facing windows.",
+      "params": {
+        "seed": 83,
+        "palette": "interiorNight"
+      }
+    },
+    "cityBusInterior": {
+      "template": "busInterior",
+      "description": "City bus interior with passenger seating, clear central aisle, driver cockpit and rain-streaked windows.",
+      "params": {
+        "seed": 89,
+        "palette": "interiorNight"
+      }
+    },
+    "executiveElevator": {
+      "template": "elevator",
+      "description": "Polished executive elevator with mirror wall, floor indicator and warm metal finishes.",
+      "params": {
+        "seed": 97,
+        "palette": "interiorNight"
+      }
+    },
+    "rooftop": {
+      "template": "rooftop",
+      "description": "Night rooftop with safe parapets, HVAC units, access door and distant city skyline.",
+      "params": {
+        "seed": 101,
+        "palette": "night",
+        "particles": "dust"
+      }
+    },
+    "rainStreet": {
+      "template": "city",
+      "description": "Rain-soaked downtown street at night with wet asphalt, reflective puddles, skyline and continuous rain particles.",
+      "params": {
+        "seed": 107,
+        "palette": "night",
+        "particles": "rain",
+        "density": 1,
+        "style": "rain"
+      }
     }
   }
 }
