@@ -1,6 +1,6 @@
 {
   "schema": "oddchaser-environment-presets-v1",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "coordinateSystem": "metres; y-up; floor at mark height",
   "selectionPolicy": "The director may choose only registered environment IDs; explicit authored set IDs always take precedence.",
   "environments": [
