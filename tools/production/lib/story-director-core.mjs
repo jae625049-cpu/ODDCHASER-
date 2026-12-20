@@ -13,7 +13,44 @@ export const tokenise = text => (text.normalize('NFKC').toLowerCase().replace(/[
 const norm = s => s.normalize('NFKC').toLocaleLowerCase().replace(/[’‘]/g, "'");
 const hashStr = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const pick = (arr, seed) => arr[Math.abs(seed) % arr.length];
-const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');');
+const QUOTED_SPEAKER_ALIASES = {
+  mom: /\b(?:mom|mother|mum)\b/i,
+  dad: /\b(?:dad|father)\b/i,
+  teacher: /\b(?:teacher|boss|manager|supervisor|principal)\b/i,
+  merchant: /\b(?:merchant|cashier|shopkeeper|vendor|seller)\b/i,
+  scientist: /\b(?:scientist|researcher|professor|doctor)\b/i,
+  kid: /\b(?:kid|child|boy|girl)\b/i,
+  rival: /\b(?:rival|opponent|client|voss)\b/i,
+  customer: /\b(?:customer|client|buyer|shopper)\b/i,
+};
+const QUOTED_SPEECH_VERB = /\b(?:say|says|said|saying|tell|tells|told|ask|asks|asked|reply|replies|replied|shout|shouts|shouted|whisper|whispers|whispered|announce|announces|announced|call|calls|called|cry|cries|cried)\b/i;
+
+function isAttributedQuotedSpeaker(text, castId) {
+  const value = String(text || '');
+  const quoteAt = value.search(/["“]/);
+  if (quoteAt < 0) return false;
+  const alias = QUOTED_SPEAKER_ALIASES[castId];
+  if (!alias) return false;
+
+  // Speaker-first: "My dad said, '...'" or "The teacher asked, '...'"
+  const prefix = value.slice(0, quoteAt);
+  const beforeQuote = alias.exec(prefix);
+  if (beforeQuote) {
+    const afterName = prefix.slice(beforeQuote.index + beforeQuote[0].length);
+    if (QUOTED_SPEECH_VERB.test(afterName) || /:\s*$/.test(afterName)) return true;
+  }
+
+  // Quote-first: "'...,' Dad replied." Do not confuse "I told my dad, '...'"
+  // with Dad being the speaker: the speech verb must follow the actor's name.
+  const suffix = value.slice(quoteAt + 1);
+  const afterQuoteName = alias.exec(suffix);
+  if (!afterQuoteName) return false;
+  const afterName = suffix.slice(afterQuoteName.index + afterQuoteName[0].length, afterQuoteName.index + afterQuoteName[0].length + 96);
+  return QUOTED_SPEECH_VERB.test(afterName);
+}
+
+
 
 /** Word-boundary match for Latin keywords, substring match for other scripts. Returns hit count. */
 export function countHits(text, keyword) {
@@ -420,7 +457,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
       if (!sidePoint) sidePoint = [hp[0] + (k + 1) * 1.5, hp[1], hp[2]];
       occupiedActorPoints.push(sidePoint);
       const a = { id: castId, pos: spot ? spot.m : sidePoint, look: 'hero', acting: { mode: 'auto', role: ({ mom: 'parent', dad: 'parent', scientist: 'medical', kid: 'patient-child' })[castId] || 'bystander', intensity: 'natural' } };
-      if (/["“”]/.test(text)) a.talk = [[0.1, Math.max(0.6, dur - 0.2)]];
+      if (isAttributedQuotedSpeaker(text, castId)) a.talk = [[0.1, Math.max(0.6, dur - 0.2)]];
       actors.push(a);
     });
 
@@ -470,7 +507,14 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     }
     prevMove = move;
     const sign = i % 2 ? 1 : -1;
-    const camTargets = size === 'insert' ? 'hero' : (actors.length > 1 && !['close', 'xclose', 'insert'].includes(size) ? actors.slice(0, 2).map(a => a.id) : 'hero');
+    const quotedSpeaker = actors.slice(1).find(actor => actor.talk?.length)?.id;
+    const camTargets = size === 'insert'
+      ? 'hero'
+      : quotedSpeaker && ['close', 'xclose'].includes(size)
+        ? quotedSpeaker
+        : actors.length > 1 && !['close', 'xclose', 'insert'].includes(size)
+          ? (quotedSpeaker ? ['hero', quotedSpeaker] : actors.slice(0, 2).map(actor => actor.id))
+          : 'hero';
     const camera = {
       shot: size, target: camTargets, move,
       angle: sign * (16 + (seed % 17)), height: ({ establishing: 14, wide: 10, full: 8, medium: 6, close: 4, xclose: 2, insert: 10 })[size],
