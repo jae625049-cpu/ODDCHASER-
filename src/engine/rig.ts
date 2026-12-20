@@ -41,6 +41,14 @@ export const POSES: Record<string, Pose> = {
   reach: P({ spine: [16, 0, 0], armR: [80, 6, 0, 0], handR: 'open', armL: [10, 10, 0, 20] }),
   catch: P({ spine: [10, 0, 0], armL: [85, 18, 0, 25], armR: [85, 18, 0, 25], handL: 'open', handR: 'open', hipY: -0.04, legL: [10, 8, 15], legR: [10, 8, 15] }),
   holdOut: P({ armR: [70, 10, -30, 40], armL: [6, 8, 0, 10] }), // showing something in the hand
+  // Character-performance action poses. These are acting profiles only; model identity is unchanged.
+  drink: P({ spine: [9, 0, 0], head: [10, 0, 0], armR: [42, 8, -12, 118], armL: [6, 8, 0, 12] }),
+  eat: P({ spine: [10, 0, 0], head: [12, 0, 0], armR: [48, 7, -10, 125], armL: [28, 10, 0, 70] }),
+  handshake: P({ spine: [5, 0, 0], armR: [70, 10, -8, 18], armL: [4, 8, 0, 12] }),
+  push: P({ spine: [18, 0, 0], armR: [88, 10, 0, 12], armL: [88, 10, 0, 12], legL: [12, 6, 18], legR: [12, 6, 18] }),
+  block: P({ spine: [12, 0, 0], armL: [68, 35, -10, 105], armR: [68, 35, 10, 105], handL: 'fist', handR: 'fist', legL: [18, 8, 25], legR: [18, 8, 25] }),
+  dodge: P({ spine: [12, 0, -18], head: [8, -12, 8], hipY: -0.12, armL: [42, 24, 0, 95], armR: [20, 18, 0, 85], legL: [20, 10, 48], legR: [-12, 8, 24] }),
+  kick: P({ spine: [8, 0, -10], armL: [42, 30, 0, 75], armR: [42, 30, 0, 75], legR: [-48, 12, 8], legL: [10, 10, 22], handL: 'fist', handR: 'fist' }),
   phone: P({ head: [30, 0, 0], spine: [6, 0, 0], armR: [38, 5, -60, 115], armL: [32, 10, -60, 105] }),
   typing: P({ spine: [10, 0, 0], head: [12, 0, 0], armL: [25, 8, 0, 70], armR: [25, 8, 0, 70] }),
   sit: P({ hipY: -0.46, spine: [-2, 0, 0], legL: [88, 6, 92], legR: [88, 6, 92], armL: [30, 10, 0, 60], armR: [30, 10, 0, 60] }),
