@@ -39,6 +39,41 @@ jobs:
           sudo apt-get install -y ffmpeg
       - name: Install pinned dependencies
         run: npm ci
+      - name: Audit pinned dependencies (informational; no automatic upgrades)
+        run: |
+          mkdir -p out/dependency-audit
+          npm audit --json > out/dependency-audit/all-dependencies.json || true
+          npm audit --omit=dev --json > out/dependency-audit/production-dependencies.json || true
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const report = (file, label) => {
+            let data = {};
+            try { data = JSON.parse(fs.readFileSync(file, 'utf8')); }
+            catch { console.log(label + ': npm audit did not return valid JSON'); return; }
+            const vulns = data.vulnerabilities || {};
+            const counts = data.metadata?.vulnerabilities || {};
+            console.log(label + ': ' + JSON.stringify(counts));
+            for (const [name, item] of Object.entries(vulns)) {
+              const via = (item.via || []).filter(x => typeof x === 'object').map(x => x.title + (x.url ? ' (' + x.url + ')' : '')).join('; ');
+              console.log('  ' + item.severity + ' ' + name + ' direct=' + item.isDirect +
+                ' range=' + (item.range || 'n/a') + ' fix=' + JSON.stringify(item.fixAvailable ?? false) +
+                (via ? ' advisories=' + via : ''));
+            }
+            const table = Object.entries(counts).map(([k,v]) => '| ' + k + ' | ' + v + ' |').join('\\n');
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+              '### ' + label + '\\n\\n| Severity | Count |\\n|---|---:|\\n' + (table || '| none | 0 |') + '\\n\\n');
+          };
+          report('out/dependency-audit/all-dependencies.json', 'All dependency audit');
+          report('out/dependency-audit/production-dependencies.json', 'Production dependency audit');
+          NODE
+      - name: Upload dependency audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddchaser-dependency-audit
+          path: out/dependency-audit/*.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Verify dependency manifest, lockfile and installed versions
         run: npm run deps:verify
       - name: Typecheck TypeScript
