@@ -73,7 +73,7 @@ check(/const flowStart = Boolean\(flow\?\.on && prevEnd && tt <= 1e-9\)/.test(sc
 check(/allowSoftFrameOverflow = false/.test(director) && /initialFramePenalty < 0\.5 \|\| allowSoftFrameOverflow/.test(director), 'only the exact same-set flow boundary may preserve the prior framing while still blocking geometric collisions');
 check(/for \(let index = previousKey \+ step; index <= key; index \+= step\)/.test(scene) && /continuityPenalty/.test(director), 'frame corrections must be planned chronologically and preserve a consistent obstacle-avoidance lane');
 check(/for \(let index = previousKey \+ step; index <= key; index \+= step\)/.test(scene), 'camera correction samples must be planned chronologically for out-of-order render determinism');
-check(/const exactSafety = directCameraPlacement\(cam, def, finalTargets, camSpec\)/.test(scene), 'camera director must verify the interpolated lens at the exact rendered frame');
+check(/const exactSafety = directCameraPlacement\(cam, def, finalTargets, camSpec(?:,\s*undefined,\s*Boolean\(flow\?\.on && prevEnd && t <= 1e-9\))?\)/.test(scene), 'camera director must verify the interpolated lens at the exact rendered frame');
 check(/interpolated-camera-safety-residual/.test(scene), 'camera director must fail closed when sampled interpolation is not safe');
 check(!/directCameraPlacement\(out, def, first, camSpec\)/.test(scene) && !/cam = finalFrame\.cam/.test(scene), 'camera director must not apply a discontinuous per-frame hard reframe');
 check(/new WeakMap<Shot3D, PreparedActors>/.test(scene), 'actor staging/performance preparation must be cached once per shot');
