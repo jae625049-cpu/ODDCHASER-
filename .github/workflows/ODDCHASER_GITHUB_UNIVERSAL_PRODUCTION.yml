@@ -23,6 +23,11 @@ on:
         required: true
         default: "Net_Worth_Voiceover_Subtitles.srt"
         type: string
+      confirm_render:
+        description: "Explicitly authorize soundtrack generation and video rendering. Leave false for preflight-only validation."
+        required: true
+        default: false
+        type: boolean
 permissions:
   contents: read
   actions: read
@@ -41,7 +46,7 @@ concurrency:
 
 jobs:
   preflight:
-    name: Validate episode, SRT, voiceover and browser render
+    name: Validate episode assets and optional render preflight
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -104,8 +109,10 @@ jobs:
             exit 1
           }
       - name: Real Chromium 1080p60 smoke render
+        if: ${{ inputs.confirm_render == true }}
         run: node tools/cloud/preflight-render.mjs "$EPISODE_SLUG"
       - name: Publish validated timing input for downstream jobs
+        if: ${{ inputs.confirm_render == true }}
         uses: actions/upload-artifact@v4
         with:
           name: oddchaser-${{ env.EPISODE_SLUG }}-validated-timing
@@ -121,7 +128,7 @@ jobs:
 
   audio:
     name: Build and validate full soundtrack
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_render == true }}
     needs: preflight
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -222,7 +229,7 @@ jobs:
 
   assemble:
     name: Merge shards, assemble and verify final MP4
-    if: ${{ github.event_name == 'workflow_dispatch' && always() && needs.preflight.result == 'success' && needs.render.result != 'cancelled' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_render == true && always() && needs.preflight.result == 'success' && needs.render.result != 'cancelled' }}
     needs: [preflight, audio, render]
     runs-on: ubuntu-latest
     timeout-minutes: 60
