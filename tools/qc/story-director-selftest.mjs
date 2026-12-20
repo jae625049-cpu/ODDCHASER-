@@ -51,28 +51,28 @@ const contextualLocation = directStory({ cues: contextualLocationSrt, ...ctx });
 check('a relative hospital-status reference does not teleport the current cafe scene', contextualLocation.shots[1].set === contextualLocation.shots[0].set && contextualLocation.shots[1].set !== 'hospitalCorridor', contextualLocation.shots.map(s => s.set).join(' → '));
 check('the explicit at-work cue moves the scene to the office and preserves it', contextualLocation.shots[2].set === 'officeTower' && contextualLocation.shots[3].set === 'officeTower', contextualLocation.shots.map(s => s.set).join(' → '));
 
-const attributedDialogue = directStory({ cues: parseSrt(\`1
+const attributedDialogue = directStory({ cues: parseSrt(`1
 00:00:00,000 --> 00:00:02,800
 My dad used to say, “You can be kind and still be strong.”
 
 2
 00:00:03,000 --> 00:00:05,800
 I still remember those words.
-\`), ...ctx });
+`), ...ctx });
 const attributedShot = attributedDialogue.shots.find(s => s.actors.some(actor => actor.id === 'dad'));
 const dadSpeaker = attributedShot?.actors.find(actor => actor.id === 'dad');
 const dadTarget = attributedShot?.camera.target;
 check('quoted dialogue is assigned only to the explicitly attributed supporting speaker', Boolean(dadSpeaker?.talk?.length), JSON.stringify(attributedShot?.actors.map(actor => ({id:actor.id,talk:actor.talk}))));
 check('camera coverage follows the quoted supporting speaker instead of defaulting to the hero', dadTarget === 'dad' || (Array.isArray(dadTarget) && dadTarget.includes('dad')), JSON.stringify(dadTarget));
 
-const narratorDialogue = directStory({ cues: parseSrt(\`1
+const narratorDialogue = directStory({ cues: parseSrt(`1
 00:00:00,000 --> 00:00:02,800
 I told my dad, “You can be kind and still be strong.”
 
 2
 00:00:03,000 --> 00:00:05,800
 He smiled and nodded.
-\`), ...ctx });
+`), ...ctx });
 check('a quote spoken by the narrator does not make the mentioned dad falsely talk', !narratorDialogue.shots.some(s => s.actors.some(actor => actor.id === 'dad' && actor.talk?.length)), JSON.stringify(narratorDialogue.shots.map(s => s.actors.map(actor => ({id:actor.id,talk:actor.talk})))));
 
 
