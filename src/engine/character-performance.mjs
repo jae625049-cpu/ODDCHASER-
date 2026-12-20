@@ -193,8 +193,26 @@ export function sampleCharacterPerformance(actions, t, baseHeld = {}) {
   };
 }
 
+/** Named, deterministic wardrobe presets for supporting actors. */
+export const CHARACTER_WARDROBE_PRESETS = Object.freeze({
+  casual: Object.freeze({ top: "tee", topColor: "#3E83B9", accent: "#F0C75E", bottom: "pants", bottomColor: "#35495E", shoes: "#E6E6E6" }),
+  sporty: Object.freeze({ top: "hoodie", topColor: "#D45A42", accent: "#F4C95D", bottom: "shorts", bottomColor: "#334C72", shoes: "#F3F3F3", hat: "headband", hatColor: "#F3F3F3" }),
+  formal: Object.freeze({ top: "suit", topColor: "#26364A", accent: "#D5B56A", bottom: "pants", bottomColor: "#26364A", shoes: "#202020" }),
+  work: Object.freeze({ top: "jacket", topColor: "#3B596B", accent: "#E1A84B", bottom: "pants", bottomColor: "#414B55", shoes: "#292929", backpack: "#6D756D" }),
+  winter: Object.freeze({ top: "coat", topColor: "#536C8C", accent: "#D7E0E8", bottom: "pants", bottomColor: "#343A46", shoes: "#353535", hat: "beanie", hatColor: "#A94F46" }),
+  rain: Object.freeze({ top: "coat", topColor: "#4F7188", accent: "#B8D4DB", bottom: "pants", bottomColor: "#3D4750", shoes: "#292F35", hat: "none" }),
+  medical: Object.freeze({ top: "coat", topColor: "#E8EDF1", accent: "#65A9B5", bottom: "pants", bottomColor: "#C7D7DF", shoes: "#E7E7E7", mask: "#9BD3D8" }),
+  chef: Object.freeze({ top: "jacket", topColor: "#F0F0EA", accent: "#B64E43", bottom: "pants", bottomColor: "#343A40", shoes: "#252525", hat: "beanie", hatColor: "#F0F0EA" }),
+});
+
+const WARDROBE_PRESET_NAMES = Object.freeze(Object.keys(CHARACTER_WARDROBE_PRESETS));
+
 /** Supporting-cast outfits are explicit; the canonical hero outfit cannot be overridden here. */
-export function resolveCharacterOutfit(cast, actorId, wardrobe) {
-  if (actorId === "hero" || !wardrobe || typeof wardrobe !== "object") return cast;
-  return { ...cast, ...wardrobe };
+export function resolveCharacterOutfit(cast, actorId, wardrobe, wardrobePreset) {
+  if (actorId === "hero") return cast;
+  const preset = WARDROBE_PRESET_NAMES.includes(wardrobePreset)
+    ? CHARACTER_WARDROBE_PRESETS[wardrobePreset]
+    : {};
+  if ((!wardrobe || typeof wardrobe !== "object") && !Object.keys(preset).length) return cast;
+  return { ...cast, ...preset, ...(wardrobe && typeof wardrobe === "object" ? wardrobe : {}) };
 }
