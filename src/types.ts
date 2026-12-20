@@ -115,6 +115,9 @@ export type ActorSupport = {
   releaseDuration?: number; // smooth stand-up duration; default 0.85 s
 };
 
+export type CharacterWardrobePreset =
+  | 'casual' | 'sporty' | 'formal' | 'work' | 'winter' | 'rain' | 'medical' | 'chef';
+
 export type ActorInShot = {
   id: string; // key into episode.cast
   pos?: Vec3;
@@ -131,6 +134,7 @@ export type ActorInShot = {
   hold?: { L?: string; R?: string }; // props in hands
   performance?: CharacterAction[]; // deterministic hand/body action timeline
   wardrobe?: Partial<Outfit>; // explicit supporting-cast costume override; hero remains locked
+  wardrobePreset?: CharacterWardrobePreset; // deterministic look preset for supporting cast
   scale?: number;
   support?: ActorSupport; // explicit seat/bed support; prevents pose tracks from standing inside furniture
   acting?: ActingDirective; // deterministic, scene-aware director cues; explicit keys win in manual mode
