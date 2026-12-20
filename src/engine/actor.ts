@@ -286,16 +286,23 @@ export function evalActor(
   const scale = (a.scale ?? 1) * height;
   const headScale = height < 1 ? 1 + (1 - height) * 0.75 : 1;
   const support = a.support;
-  const releaseDuration = Math.max(0.35, support?.releaseDuration ?? 0.85);
-  const releaseK = support?.releaseAt === undefined ? 0 : ease(Math.max(0, Math.min(1, (t - support.releaseAt) / releaseDuration)));
-  const supportActive = Boolean(support && releaseK < 1);
+  const supportEnterAt = support?.enterAt ?? performance.supportEnterAt;
+  const supportEnterDuration = Math.max(0.35, support?.enterDuration ?? performance.supportEnterDuration ?? 0.85);
+  const enterK = supportEnterAt === undefined ? 1 : ease(Math.max(0, Math.min(1, (t - supportEnterAt) / supportEnterDuration)));
+  const supportReleaseAt = support?.releaseAt ?? performance.supportReleaseAt;
+  const releaseDuration = Math.max(0.35, support?.releaseDuration ?? performance.supportReleaseDuration ?? 0.85);
+  const releaseK = supportReleaseAt === undefined ? 0 : ease(Math.max(0, Math.min(1, (t - supportReleaseAt) / releaseDuration)));
+  const supportActive = Boolean(support && enterK > 0 && releaseK < 1);
   const rawLoco = locomotion(a, t);
-  // A seated actor is position-locked. Scripted paths must begin in a later standing shot;
-  // otherwise the rig can slide through the chair before the stand-up action has completed.
+  // A sit action captures the actor at the path position at the beginning of the transition.
+  // Existing static support specs still use the authored root position exactly as before.
+  const supportEntry = supportEnterAt === undefined ? undefined : locomotion(a, supportEnterAt);
+  const supportPos = supportEntry?.pos || a.pos || rawLoco.pos;
+  const supportRot = supportEntry?.rot ?? a.rot ?? rawLoco.rot;
   const loco = supportActive ? {
     ...rawLoco,
-    pos: a.pos || rawLoco.pos,
-    rot: a.rot ?? rawLoco.rot,
+    pos: supportPos,
+    rot: supportRot,
     moving: false,
     gait: 'carried' as Gait,
     dist: 0,
@@ -308,12 +315,11 @@ export function evalActor(
   const rawPose = track(rawPoseKeys, t, blendPose);
   const restPose = support ? withReach(resolvePose(support.pose || 'sit')) : undefined;
   const seatedPose = support && restPose ? seatPose(rawPose, restPose) : rawPose;
-  let pose = support ? seatedPose : rawPose;
+  let pose = support && restPose ? blendPose(rawPose, seatedPose, enterK) : rawPose;
   if (support && releaseK > 0 && restPose) {
-    // A stand-up is a single smooth action: straighten the legs/pelvis while moving into the
-    // clear space in front of the chair/sofa or toward the aisle beside a bed/aircraft seat.
+    // A stand action smoothly straightens the body and pelvis after the sit transition.
     const standingPose: FullPose = { ...rawPose, hipY: 0, body: [0, 0, 0], legL: full(undefined).legL, legR: full(undefined).legR };
-    pose = blendPose(seatedPose, standingPose, releaseK);
+    pose = blendPose(pose, standingPose, releaseK);
   }
   const sitting = supportActive || pose.hipY < -0.3 || Math.abs(pose.body[0]) > 45;
 
@@ -332,7 +338,7 @@ export function evalActor(
 
   // Solve feet only while fully seated. During the authored stand-up release the rig
   // transitions naturally and the normal grounded-pose correction takes over at release.
-  if (supportActive && support && restPose && releaseK === 0) {
+  if (supportActive && support && restPose && enterK >= 0.999 && releaseK === 0) {
     const defaults = support.kind ? SUPPORT_DEFAULTS[support.kind] : SUPPORT_DEFAULTS.chair;
     pose = solveSeatedFeet(pose, support.seatHeight ?? defaults.seatHeight, scale, headScale, restPose.hipY);
   }
@@ -356,8 +362,9 @@ export function evalActor(
     const seatHeight = support.seatHeight ?? defaults.seatHeight;
     const exit = support.exit ?? defaults.exit;
     const restHip = (HIP_H + restPose.hipY) * scale;
-    const seatLift = (seatHeight - (loco.pos[1] + restHip)) * (1 - releaseK);
-    const offset = localExitOffset(exit, loco.rot, releaseK);
+    const seatWeight = enterK * (1 - releaseK);
+    const seatLift = (seatHeight - (loco.pos[1] + restHip)) * seatWeight;
+    const offset = localExitOffset(exit, loco.rot, releaseK * enterK);
     renderPos = [loco.pos[0] + offset[0], loco.pos[1] + seatLift + offset[1], loco.pos[2] + offset[2]];
   }
 
