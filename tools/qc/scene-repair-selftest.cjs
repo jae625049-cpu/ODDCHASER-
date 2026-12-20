@@ -66,7 +66,7 @@ check(/finalTargetsFor/.test(scene) && /directCameraPlacement\(correctionBase, d
 check(/CameraCorrectionPreference/.test(director) && /continuityPenalty/.test(director), 'camera director must prefer the previous safe correction lane over opposite-side candidates');
 check(/const GRID = 1 \/ 60/.test(scene), 'camera avoidance must be resolved at the exact delivery frame rate');
 check(/const decay = 0\.94/.test(scene) && /res = directCameraPlacement\(correctionBase/.test(scene), 'camera avoidance lane must release gradually after leaving geometry');
-check(/LOOKAHEAD_FRAMES = 30/.test(scene) && /FULL_WEIGHT_FRAMES = 6/.test(scene), 'camera avoidance must begin before the lens reaches an obstruction');
+check(/LOOKAROUND_FRAMES = 30/.test(scene) && /SIGMA_FRAMES = 10/.test(scene) && /Math\.exp\(-0\.5/.test(scene), 'camera avoidance must be symmetrically smoothed across neighbouring delivery frames');
 check(/for \(let index = previousKey \+ step; index <= key; index \+= step\)/.test(scene), 'camera correction samples must be planned chronologically for out-of-order render determinism');
 check(/const exactSafety = directCameraPlacement\(cam, def, finalTargets, camSpec\)/.test(scene), 'camera director must verify the interpolated lens at the exact rendered frame');
 check(/interpolated-camera-safety-residual/.test(scene), 'camera director must fail closed when sampled interpolation is not safe');
