@@ -147,7 +147,7 @@ for (const route of expandedWorldRoutes) {
     'The story begins.',
     route.arrival,
     route.follow,
-  ].map((t, i) => `${i + 1}\\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\\n${t}`).join('\\n\\n') + '\\n');
+  ].map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\n${t}`).join('\n\n') + '\n');
   const episode = directStory({ cues, ...ctx });
   check(`director selects ${route.set} from an explicit story arrival`, episode.shots[1]?.set === route.set, episode.shots.map(x => x.set).join(' → '));
   check(`director keeps ${route.set} across the follow-up action`, episode.shots[2]?.set === route.set, episode.shots.map(x => x.set).join(' → '));
