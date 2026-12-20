@@ -252,18 +252,20 @@ export const TEMPLATES: Record<string, Template> = {
     for (const x of [-2.8, 0, 2.8]) b.cyl('metal', x, 0.83, -0.9, 0.09, 0.035);
     let seat = 0;
     for (const x of [-3.2, -1.6, 0, 1.6, 3.2]) {
-      b.chair(x, -2.25, 0, 'dark', `boardSeat${++seat}`);
+      // Leave a real stand-up pocket between the rear row and the conference table.
+      b.chair(x, -2.95, 0, 'dark', `boardSeat${++seat}`);
       b.chair(x, 0.45, Math.PI, 'dark', `boardSeat${++seat}`);
     }
-    b.chair(-5.0, -0.9, Math.PI / 2, 'accent', `boardSeat${++seat}`);
-    b.chair(5.0, -0.9, -Math.PI / 2, 'accent', `boardSeat${++seat}`);
+    // Side chairs are set beyond the table ends so their exit marks remain walkable.
+    b.chair(-5.6, -0.9, Math.PI / 2, 'accent', `boardSeat${++seat}`);
+    b.chair(5.6, -0.9, -Math.PI / 2, 'accent', `boardSeat${++seat}`);
     b.block('dark', 0, -6.1, 5.8, 2.0, 0.42, 0.7);
     b.box('screen', [0, 2.05, -5.86], [5.25, 1.55, 0.035]);
     b.cabinet(-6.8, 3.6, 2.1, 1.0, 0.55, 'darkwood');
     for (const x of [-6.2, 6.2]) { b.block('accent', x, -5.2, 0.22, 2.2, 0.22); b.box('gold', [x, 2.4, -5.2], [0.65, 0.42, 0.04]); }
     for (const x of [-5.5, -1.8, 1.8, 5.5]) b.ceilingFixture(x, h - 0.16, 0, 1.5, '#fff0d8');
     b.plant(-7.6, 4.7, 1.8); b.plant(7.6, 4.7, 1.8);
-    return { presentation: [0, 0, -5.0], headOfTable: [0, 0, -3.3], entry: [0, 0, 5.3], leftAisle: [-6.7, 0, 1.0], rightAisle: [6.7, 0, 1.0] };
+    return { center: [0, 0, 2.7], presentation: [0, 0, -5.0], headOfTable: [0, 0, -4.0], entry: [0, 0, 5.3], leftAisle: [-6.7, 0, 1.0], rightAisle: [6.7, 0, 1.0] };
   } },
   busInterior: { interior: true, w: 6.6, d: 15, h: 3.5, palette: 'interiorNight', description: 'Modern city bus interior with paired passenger seats, central aisle, grab rails, driver cockpit, route display and rain-streaked windows.', build: (b, { w, d, h }) => {
     b.shell(w, d, h, 'rubber', 'metal', false);
