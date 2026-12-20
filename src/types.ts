@@ -109,6 +109,8 @@ export type ActorSupport = {
   seatHeight?: number; // world-space top of the sitting surface; defaults from the set registry
   pose?: string; // stable seated/resting base pose, defaults to "sit"
   exit?: Vec3; // local-space direction/distance used when standing up
+  enterAt?: number; // shot-relative second when the character begins sitting
+  enterDuration?: number; // smooth sit-down duration; default 0.85 s
   releaseAt?: number; // shot-relative second when the character begins to stand
   releaseDuration?: number; // smooth stand-up duration; default 0.85 s
 };
