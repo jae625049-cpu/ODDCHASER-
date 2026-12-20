@@ -26,6 +26,11 @@ const srtOne = parseSrt(oneLoc.map((t, i) => `${i + 1}\n${stamp(i * 3)} --> ${st
 const aOne = directStory({ cues: srtOne, ...ctx });
 const swOne = aOne.shots.filter((s, i) => i && s.set !== aOne.shots[i - 1].set).length;
 check('scene continuity (single-location story: at most 1 scene switch, < 20% of shots)', swOne < Math.max(2, aOne.shots.length * 0.2), `${swOne}/${aOne.shots.length}: ${aOne.shots.map(s => s.set).join()}`);
+const variantStableWithinScenes = a.shots.every((shot, i) => i === 0 || shot.set !== a.shots[i - 1].set || shot.variant === a.shots[i - 1].variant);
+check('environment dressing variant remains locked across consecutive shots in one scene', variantStableWithinScenes, a.shots.map(s => `${s.set}:v${s.variant}`).join(' → '));
+const variantChangesOnNewScene = a.shots.some((shot, i) => i > 0 && shot.set !== a.shots[i - 1].set && shot.variant !== a.shots[i - 1].variant);
+check('a new scene can receive a distinct deterministic environment variant', variantChangesOnNewScene, a.shots.map(s => `${s.set}:v${s.variant}`).join(' → '));
+check('single-location story keeps one environment dressing variant throughout', aOne.shots.every(shot => shot.variant === aOne.shots[0].variant));
 
 // Topic mentions of other places must not move the camera to those places.
 const financeBeats = [
