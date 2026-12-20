@@ -33,6 +33,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Install FFmpeg for audio-timing fixture tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
       - name: Install pinned dependencies
         run: npm ci
       - name: Verify dependency manifest, lockfile and installed versions
