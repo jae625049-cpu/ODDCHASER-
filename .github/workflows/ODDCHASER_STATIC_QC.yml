@@ -84,7 +84,7 @@ jobs:
           const file = 'package.json';
           const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
           pkg.overrides = { ...(pkg.overrides || {}), zod: '4.6.6', 'semver@^7': '7.8.6' };
-          fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\\n');
+          fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + String.fromCharCode(10));
           NODE
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
       - name: Upload patched dependency lockfile draft
