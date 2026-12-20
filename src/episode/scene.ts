@@ -467,6 +467,13 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   // Final head-facing corrections are included before the lens is returned to the renderer.
   let directedCamera = smoothedDirection(cam, t);
   cam = directedCamera.cam;
+  // The first rendered frame of a flowing cut is the outgoing shot's final composition.
+  // The incoming correction planner may need a different safe lane, but it must not move
+  // the boundary frame: the outgoing lens has already passed the same set's geometry checks.
+  if (flow?.on && prevEnd && t <= 1e-9) {
+    const boundarySafety = directCameraPlacement(prevEnd.cam, def, first, camSpec, undefined, true);
+    if (!boundarySafety.unresolved && !boundarySafety.adjusted) cam = prevEnd.cam;
+  }
   if (def.room) camOut += keepInRoom(cam, def.room);
 
   const evaluateFinalStates = (camera: CamState) => actors.map((a, i) => {
