@@ -1,6 +1,6 @@
 {
   "$schema": "oddchaser-universal-library-v1",
-  "version": "12.0.0",
+  "version": "11.2.0",
   "purpose": "Single source of truth for capabilities actually registered in the ODDCHASER runtime. The runtime catalogue and procedural pack source are cross-checked in CI.",
   "renderProfile": {
     "width": 1920,
