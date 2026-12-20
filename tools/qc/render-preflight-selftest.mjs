@@ -6,7 +6,7 @@ assert.deepEqual(windows.map(x => x.label), ["start", "middle", "end"]);
 assert.deepEqual(windows.map(x => x.startFrame), [0, 16850, 33701]);
 assert.ok(windows.every(x => x.frameCount === 60 && x.endFrame - x.startFrame + 1 === 60));
 assert.equal(buildSampleWindows(60, 60).length, 1);
-assert.equal(buildSampleWindows(120, 60).length, 2);
+assert.equal(buildSampleWindows(120, 60).length, 3); // start, overlapping middle and end windows
 assert.throws(() => buildSampleWindows(0, 60), /totalFrames/);
 assert.throws(() => buildSampleWindows(100, 0), /framesPerSample/);
 
