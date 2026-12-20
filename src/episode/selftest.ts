@@ -341,7 +341,7 @@ export function runSelfTests(): TestResult[] {
       let worst = 0;
       for (let frame = 0; frame <= 180; frame++) {
         const state = evalShot(ctx(shot, 3), frame / 60, cast);
-        if (state.cameraBlocker) return 'interpolated camera path remains blocked: ' + state.cameraBlocker;
+        if (state.cameraBlocker) return `interpolated camera path remains blocked at t=${(frame / 60).toFixed(3)}s: ${state.cameraBlocker}; correction=${state.cameraCorrection.toFixed(3)}m; lens=[${state.cam.pos.toArray().map(v => v.toFixed(2)).join(',')}]`;
         if (previous) {
           const scale = Math.max(0.5, previous.cam.pos.distanceTo(previous.cam.look));
           worst = Math.max(worst, state.cam.pos.distanceTo(previous.cam.pos) / scale);
