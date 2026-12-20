@@ -126,22 +126,22 @@ function narratedActionPlan(text: string, actors: ActorInShot[], duration: numbe
   }
   matches.sort((a, b) => a.index - b.index);
   const unique = matches.filter((item, index) => index === 0 || item.type !== matches[index - 1].type || Math.abs(item.index - matches[index - 1].index) > 24);
-  const selected = unique.slice(0, 3);
+  const actionBudget = Math.max(1, Math.min(5, Math.floor(Math.max(0.72, duration) / 0.72)));
+  const selected = unique.slice(0, actionBudget);
   if (!selected.length) return result;
 
   const primary = actors.find(actor => actor.id === 'hero') || actors[0];
   const partner = actors.find(actor => actor.id !== primary.id);
   if (primary.acting?.mode === 'manual' || primary.performance?.length) return result;
 
-  const actionDuration = Math.max(0.42, Math.min(1.45, duration * 0.46));
-  const latestStart = Math.max(0, duration - actionDuration * 0.88);
-  const spacing = selected.length > 1 ? latestStart / (selected.length - 1) : 0;
+  const actionDuration = Math.max(0.42, Math.min(1.45, duration / selected.length * 0.82));
+  const spacing = duration / selected.length;
   const primaryActions: CharacterAction[] = [];
   const partnerActions: CharacterAction[] = [];
 
   selected.forEach((intent, index) => {
     const action: CharacterAction = {
-      t: Math.max(0, Math.min(latestStart, 0.08 + spacing * index)),
+      t: Math.max(0, Math.min(Math.max(0, duration - actionDuration), 0.04 + spacing * index)),
       type: intent.type,
       duration: actionDuration,
       hand: 'R',
