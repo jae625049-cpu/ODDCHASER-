@@ -74,6 +74,28 @@ jobs:
           path: out/dependency-audit/*.json
           if-no-files-found: warn
           retention-days: 14
+      - name: Prepare patched lockfile draft in isolated workspace
+        run: |
+          mkdir -p out/dependency-lock-refresh
+          cp package.json package-lock.json out/dependency-lock-refresh/
+          cd out/dependency-lock-refresh
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const file = 'package.json';
+          const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
+          pkg.overrides = { ...(pkg.overrides || {}), zod: '4.6.6', 'semver@^7': '7.8.6' };
+          fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + '\\n');
+          NODE
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Upload patched dependency lockfile draft
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddchaser-patched-dependency-lock
+          path: |
+            out/dependency-lock-refresh/package.json
+            out/dependency-lock-refresh/package-lock.json
+          if-no-files-found: error
+          retention-days: 14
       - name: Verify dependency manifest, lockfile and installed versions
         run: npm run deps:verify
       - name: Typecheck TypeScript
