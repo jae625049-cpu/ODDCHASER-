@@ -1,0 +1,43 @@
+name: ODDCHASER — Static Engine QC (No Rendering)
+
+on:
+  pull_request:
+    branches:
+      - feature/cinematic-master-upgrade
+    paths:
+      - "src/**"
+      - "data/engine/**"
+      - "tools/qc/**"
+      - "tools/ai/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oddchaser-static-qc-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  static-qc:
+    name: Typecheck and non-browser engine self-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout PR source
+        uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Verify dependency manifest, lockfile and installed versions
+        run: npm run deps:verify
+      - name: Typecheck TypeScript
+        run: npm run typecheck
+      - name: Run deterministic non-browser engine test suite
+        run: npm run test:static
