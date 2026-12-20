@@ -83,6 +83,8 @@ assert.equal(outfittedMerchant.bottom, "pants");
 // Guard the production wiring: cues must reach the evaluator and the existing hand-bone renderer.
 const fs = await import("node:fs");
 const sceneSource = fs.readFileSync(new URL("../../src/episode/scene.ts", import.meta.url), "utf8");
+assert.match(sceneSource, /claimedHeldPropInstances/);
+assert.match(sceneSource, /state\.heldProps/);
 const actorSource = fs.readFileSync(new URL("../../src/engine/actor.ts", import.meta.url), "utf8");
 const stickmanSource = fs.readFileSync(new URL("../../src/engine/Stickman.tsx", import.meta.url), "utf8");
 const typeSource = fs.readFileSync(new URL("../../src/types.ts", import.meta.url), "utf8");
@@ -113,6 +115,14 @@ const actionDirected = directActorPerformance({
 }, [{ id: "hero", acting: { role: "hero", mode: "auto" } }], 3);
 assert.deepEqual(actionDirected[0].performance.map(action => action.type), ["pickup", "drink"]);
 assert.equal(actionDirected[0].performance[0].prop, "cup");
+
+const propTargeted = directActorPerformance({
+  id: "ep1-shot-17b",
+  set: "cafe",
+  vo: "The hero picked up a cup.",
+  props: [{ type: "cup", pos: [0.25, 0.84, 0.52] }],
+}, [{ id: "hero", pos: [0, 0, 0], rot: 0 }], 2.5);
+assert.deepEqual(propTargeted[0].performance[0].target, [0.25, 0.84, 0.52]);
 
 const interactionDirected = directActorPerformance({
   id: "ep1-shot-18",
