@@ -79,6 +79,34 @@ function propFromContext(text: string, index: number): string | undefined {
  * and leaves manually-authored performance timelines untouched. Character travel still uses
  * authored path waypoints; these cues choose the acting/gait and hand/object behaviour.
  */
+function generatedTravelPath(actor: ActorInShot, actions: CharacterAction[]): NonNullable<ActorInShot['path']> | undefined {
+  if (actor.path?.length || actor.support || !actor.pos) return undefined;
+  const movement = actions.filter(action => action.type === 'walk' || action.type === 'run').sort((a, b) => a.t - b.t);
+  if (!movement.length) return undefined;
+
+  let cursor: Vec3 = [...actor.pos] as Vec3;
+  let cursorTime = 0;
+  const path: NonNullable<ActorInShot['path']> = [];
+  const heading = (actor.rot ?? 0) * Math.PI / 180;
+  const scale = Math.max(0.65, Math.min(1.8, actor.scale ?? 1));
+
+  for (const action of movement) {
+    const start = Math.max(cursorTime, Math.max(0, action.t));
+    const duration = Math.max(0.42, Math.min(3, action.duration ?? (action.type === 'run' ? 0.8 : 1.0)));
+    if (start > cursorTime + 1e-4) path.push({ t: start, pos: [...cursor] as Vec3 });
+    const distance = (action.type === 'run' ? 2.15 : 1.25) * scale;
+    const end: Vec3 = [
+      cursor[0] + Math.sin(heading) * distance,
+      cursor[1],
+      cursor[2] + Math.cos(heading) * distance,
+    ];
+    path.push({ t: start + duration, pos: end, gait: action.type });
+    cursor = end;
+    cursorTime = start + duration;
+  }
+  return path.length ? path : undefined;
+}
+
 function narratedActionPlan(text: string, actors: ActorInShot[], duration: number): Map<string, CharacterAction[]> {
   const result = new Map<string, CharacterAction[]>();
   const source = text || '';
@@ -232,9 +260,11 @@ export function directActorPerformance(
   const mood = inferNarrativeMood(shot.vo || '', shot.set);
   const actionPlan = narratedActionPlan(shot.vo || '', actors, shotDuration);
   const stagedActors = actors.map(actor => {
-    if (actor.acting?.mode === 'manual' || actor.performance?.length) return actor;
-    const actions = actionPlan.get(actor.id);
-    return actions?.length ? { ...actor, performance: actions } : actor;
+    const actions = actor.performance?.length ? actor.performance : actionPlan.get(actor.id);
+    const generatedPath = actions?.length ? generatedTravelPath(actor, actions) : undefined;
+    const staged = generatedPath ? { ...actor, path: generatedPath } : actor;
+    if (staged.performance?.length || actor.acting?.mode === 'manual') return staged;
+    return actions?.length ? { ...staged, performance: actions } : staged;
   });
   return stagedActors.map(actor => {
     if (!actor.acting || actor.acting.mode === 'manual') return actor;
