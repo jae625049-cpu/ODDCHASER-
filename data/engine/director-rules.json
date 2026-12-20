@@ -112,7 +112,7 @@
     },
     {
       "id": "city-bus-interior",
-      "set": "cine_busInterior",
+      "set": "cine_cityBusInterior",
       "mark": "aisle",
       "keywords": [
         "bus",
@@ -129,7 +129,7 @@
     },
     {
       "id": "executive-elevator",
-      "set": "cine_elevator",
+      "set": "cine_executiveElevator",
       "mark": "center",
       "keywords": [
         "elevator",
