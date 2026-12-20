@@ -1,6 +1,6 @@
 // Renderer for cinematic layouts: one merged mesh per material (few draw calls), world-scaled
 // procedural textures, PBR reflections from a generated environment map, contact shading and particles.
-import React, { useLayoutEffect, useMemo } from 'react';
+import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -147,19 +147,27 @@ export const CineWorld: React.FC<{ layout: Layout; colors?: Record<string, strin
 
 const Particles: React.FC<{ layout: Layout; t: number }> = ({ layout, t }) => {
   const kind = layout.particles;
-  if (kind === 'none') return null;
-  const n = kind === 'rain' ? 700 : kind === 'snow' ? 500 : 160;
+  const n = kind === 'rain' ? 700 : kind === 'snow' ? 500 : kind === 'none' ? 0 : 160;
   const top = Math.min(layout.h, 9);
   const speed = kind === 'rain' ? -9 : kind === 'snow' ? -0.8 : 0.08;
-  const arr = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    arr[i * 3] = (noise(i) - 0.5) * layout.w + Math.sin(t * 0.4 + i) * (kind === 'rain' ? 0 : 0.15);
-    arr[i * 3 + 1] = (((noise(i + 7000) * top + t * speed) % top) + top) % top;
-    arr[i * 3 + 2] = (noise(i + 13000) - 0.5) * layout.d;
-  }
+  // Keep the GPU buffer stable across Remotion frames. Only mutate its positions; allocating
+  // hundreds of new point vectors/attributes on every 60-fps frame creates avoidable GC churn.
+  const positions = useMemo(() => new Float32Array(n * 3), [n]);
+  const positionAttribute = useRef<THREE.BufferAttribute>(null);
+  useLayoutEffect(() => {
+    for (let i = 0; i < n; i++) {
+      positions[i * 3] = (noise(i) - 0.5) * layout.w + Math.sin(t * 0.4 + i) * (kind === 'rain' ? 0 : 0.15);
+      positions[i * 3 + 1] = (((noise(i + 7000) * top + t * speed) % top) + top) % top;
+      positions[i * 3 + 2] = (noise(i + 13000) - 0.5) * layout.d;
+    }
+    if (positionAttribute.current) positionAttribute.current.needsUpdate = true;
+  }, [positions, n, layout.w, layout.d, top, speed, kind, t]);
+  if (kind === 'none') return null;
   return (
     <points frustumCulled={false}>
-      <bufferGeometry><bufferAttribute attach="attributes-position" args={[arr, 3]} /></bufferGeometry>
+      <bufferGeometry>
+        <bufferAttribute ref={positionAttribute} attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
       <pointsMaterial color={kind === 'glow' ? '#8fe8ff' : kind === 'dust' ? '#ffe9c4' : '#dce8f5'} size={kind === 'snow' ? 0.05 : 0.025} transparent opacity={0.6} depthWrite={false} />
     </points>
   );
