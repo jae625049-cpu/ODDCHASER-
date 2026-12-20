@@ -266,7 +266,7 @@ export const TEMPLATES: Record<string, Template> = {
     for (const x of [-6.2, 6.2]) { b.block('accent', x, -5.2, 0.22, 2.2, 0.22); b.box('gold', [x, 2.4, -5.2], [0.65, 0.42, 0.04]); }
     for (const x of [-5.5, -1.8, 1.8, 5.5]) b.ceilingFixture(x, h - 0.16, 0, 1.5, '#fff0d8');
     b.plant(-7.6, 4.7, 1.8); b.plant(7.6, 4.7, 1.8);
-    return { presentation: [0, 0, -5.0], headOfTable: [0, 0, -2.0], entry: [0, 0, 5.3], leftAisle: [-6.7, 0, 1.0], rightAisle: [6.7, 0, 1.0] };
+    return { presentation: [0, 0, -5.0], headOfTable: [0, 0, -3.3], entry: [0, 0, 5.3], leftAisle: [-6.7, 0, 1.0], rightAisle: [6.7, 0, 1.0] };
   } },
   busInterior: { interior: true, w: 6.6, d: 15, h: 3.5, palette: 'interiorNight', particles: 'none', description: 'Modern city bus interior with paired passenger seats, central aisle, grab rails, route display, driver cockpit and rain-streaked windows.', build: (b, { w, d, h }) => {
     b.shell(w, d, h, 'rubber', 'metal', false);
