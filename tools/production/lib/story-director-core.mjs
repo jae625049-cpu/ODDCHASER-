@@ -586,7 +586,7 @@ export function directStory({ cues, registry, library, presets, rules, lexicon, 
     // ---- crowd (opt-in, conservative, only behind wide shots)
     const crowdy = wideish && (scoreKeywords(text, lexicon.crowd) > 0 || Boolean(timeStop && setId === 'city'));
     const shot = {
-      kind: '3d', id: `story-${String(i + 1).padStart(3, '0')}`, vo: text, set: setId, time, variant: (i * 7 + 3) % 97,
+      kind: '3d', id: `story-${String(i + 1).padStart(3, '0')}`, vo: text, set: setId, time, variant: (sceneStartIdx * 7 + 3) % 97,
       actors, camera, cut: changed ? 'cut' : 'flow',
     };
     if (crowdy) {
