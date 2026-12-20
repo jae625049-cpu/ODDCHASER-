@@ -59,7 +59,7 @@ check((director.match(/function inRoom\(/g) || []).length === 1, 'director must 
 check(/segmentHitsBox\(c\.pos,\s*c\.look/.test(director), 'camera director must check camera-to-subject sight lines');
 check(/insideExpanded\(c\.pos/.test(director), 'camera director must reject lens positions inside registered geometry');
 check(/const blockerCache = new WeakMap/.test(director), 'camera blocker geometry must be cached between frames');
-check(/const yawOffsets = \[0, -18, 18, -36, 36, -58, 58, -80, 80\]/.test(director), 'camera search must use bounded coarse candidates');
+check(/const yawOffsets = \[0, -9, 9, -18, 18, -36, 36, -58, 58, -80, 80\]/.test(director), 'camera search must include fine intermediate angles for smaller composition corrections');
 check(/new Set\(rawPlan\.poses/.test(director), 'auto performance must de-duplicate repeated body gestures');
 check(/actor\.path\?\.length/.test(director) && /actor\.hold/.test(director) && /actor\.contact/.test(director), 'auto acting must preserve authored mechanics for paths/props/contact');
 check(/finalTargetsFor/.test(scene) && /directCameraPlacement\(correctionBase, def, finalTargetsFor\(res\.cam\), camSpec, finalPreference\)/.test(scene), 'camera director must include final head-facing actors in its sampled safety corrections');

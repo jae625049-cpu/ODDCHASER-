@@ -295,7 +295,7 @@ export function directCameraPlacement(base: CamState, def: SetDef, states: Recor
 
   // A coarse deterministic search is enough to find a safe alternate view. The original
   // 450-candidate grid was unnecessarily expensive when evaluated on every rendered frame.
-  const yawOffsets = [0, -18, 18, -36, 36, -58, 58, -80, 80];
+  const yawOffsets = [0, -9, 9, -18, 18, -36, 36, -58, 58, -80, 80];
   // Full-body coverage needs a wider deterministic search. A lower look point moves the
   // complete actor silhouette upward in frame; larger radii create breathing room without
   // changing the actor's scale or identity.
