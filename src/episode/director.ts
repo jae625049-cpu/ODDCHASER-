@@ -7,7 +7,7 @@
  * reproducible and credit-free so the same cut renders identically on GitHub Actions.
  */
 import * as THREE from 'three';
-import type { ActingRole, ActorInShot, CameraSpec, Vec3 } from '../types';
+import type { ActingRole, ActorInShot, CameraSpec, CharacterAction, Vec3 } from '../types';
 import type { ActorState } from '../engine/actor';
 import { POSES, FACES } from '../engine/rig';
 import { project, type CamState } from '../engine/cam';
@@ -32,6 +32,116 @@ export function inferNarrativeMood(text: string, set: string): NarrativeMood {
 }
 
 type Performance = { poses: string[]; faces: string[] };
+
+type NarratedActionMatch = {
+  index: number;
+  type: CharacterAction['type'];
+  prop?: string;
+  partnerTarget?: boolean;
+};
+
+const ACTION_PATTERNS: { type: CharacterAction['type']; re: RegExp; partnerTarget?: boolean }[] = [
+  { type: 'walk', re: /\\b(?:walk(?:s|ed|ing)?|step(?:s|ped|ping)\\s+(?:into|toward|towards))\\b/gi },
+  { type: 'run', re: /\\b(?:run(?:s|ning)?|ran|sprint(?:s|ed|ing)?)\\b/gi },
+  { type: 'sit', re: /\\b(?:sit(?:s|ting)?|sat\\s+down)\\b/gi },
+  { type: 'stand', re: /\\b(?:stand(?:s|ing)?|stood\\s+up)\\b/gi },
+  { type: 'reach', re: /\\b(?:reach(?:es|ed|ing)?|stretch(?:es|ed|ing)\\s+out)\\b/gi },
+  { type: 'pickup', re: /\\b(?:pick(?:s|ed|ing)?\\s+up|grab(?:s|bed|bing))\\b/gi },
+  { type: 'drink', re: /\\b(?:drink(?:s|ing)?|drank|sip(?:s|ped|ping)?)\\b/gi },
+  { type: 'eat', re: /\\b(?:eat(?:s|ing)?|ate|chew(?:s|ed|ing)?)\\b/gi },
+  { type: 'wave', re: /\\b(?:wave(?:s|d|ing)?)\\b/gi },
+  { type: 'point', re: /\\b(?:point(?:s|ed|ing)?)\\b/gi },
+  { type: 'handshake', re: /\\b(?:shake(?:s|n)?\\s+hands|shook\\s+hands|handshake)\\b/gi, partnerTarget: true },
+  { type: 'give', re: /\\b(?:give(?:s|n|ing)?|gave|hand(?:s|ed|ing)\\s+over)\\b/gi, partnerTarget: true },
+  { type: 'receive', re: /\\b(?:receive(?:s|d|ing)?|accept(?:s|ed|ing)\\s+(?:the|a|an)\\s+gift)\\b/gi, partnerTarget: true },
+  { type: 'hug', re: /\\b(?:hug(?:s|ged|ging)?)\\b/gi, partnerTarget: true },
+  { type: 'push', re: /\\b(?:push(?:es|ed|ing)?)\\b/gi, partnerTarget: true },
+  { type: 'punch', re: /\\b(?:punch(?:es|ed|ing)?)\\b/gi, partnerTarget: true },
+  { type: 'block', re: /\\b(?:block(?:s|ed|ing)?)\\b/gi, partnerTarget: true },
+  { type: 'dodge', re: /\\b(?:dodge(?:s|d|ing)?)\\b/gi, partnerTarget: true },
+  { type: 'kick', re: /\\b(?:kick(?:s|ed|ing)?)\\b/gi, partnerTarget: true },
+];
+
+function propFromContext(text: string, index: number): string | undefined {
+  const context = text.slice(Math.max(0, index - 44), Math.min(text.length, index + 88)).toLowerCase();
+  if (/\\b(?:cup|mug|glass)\\b/.test(context)) return 'cup';
+  if (/\\b(?:phone|mobile|smartphone)\\b/.test(context)) return 'phone';
+  if (/\\b(?:book|notebook|journal)\\b/.test(context)) return 'book';
+  if (/\\b(?:sandwich|burger|meal|food)\\b/.test(context)) return 'sandwich';
+  if (/\\b(?:bag|backpack)\\b/.test(context)) return 'bag';
+  if (/\\b(?:ball)\\b/.test(context)) return 'ball';
+  if (/\\b(?:letter|paper|document)\\b/.test(context)) return 'paper';
+  return undefined;
+}
+
+/**
+ * Conservative narration-to-action compiler. It only emits actions for explicit physical verbs
+ * and leaves manually-authored performance timelines untouched. Character travel still uses
+ * authored path waypoints; these cues choose the acting/gait and hand/object behaviour.
+ */
+function narratedActionPlan(text: string, actors: ActorInShot[], duration: number): Map<string, CharacterAction[]> {
+  const result = new Map<string, CharacterAction[]>();
+  const source = text || '';
+  if (!source.trim() || !actors.length) return result;
+
+  const matches: NarratedActionMatch[] = [];
+  for (const pattern of ACTION_PATTERNS) {
+    for (const match of source.matchAll(pattern.re)) {
+      if (match.index === undefined) continue;
+      matches.push({
+        index: match.index,
+        type: pattern.type,
+        prop: pattern.type === 'drink' ? 'cup' : pattern.type === 'eat' ? 'sandwich' : propFromContext(source, match.index),
+        partnerTarget: pattern.partnerTarget,
+      });
+    }
+  }
+  matches.sort((a, b) => a.index - b.index);
+  const unique = matches.filter((item, index) => index === 0 || item.type !== matches[index - 1].type || Math.abs(item.index - matches[index - 1].index) > 24);
+  const selected = unique.slice(0, 3);
+  if (!selected.length) return result;
+
+  const primary = actors.find(actor => actor.id === 'hero') || actors[0];
+  const partner = actors.find(actor => actor.id !== primary.id);
+  if (primary.acting?.mode === 'manual' || primary.performance?.length) return result;
+
+  const actionDuration = Math.max(0.42, Math.min(1.45, duration * 0.46));
+  const latestStart = Math.max(0, duration - actionDuration * 0.88);
+  const spacing = selected.length > 1 ? latestStart / (selected.length - 1) : 0;
+  const primaryActions: CharacterAction[] = [];
+  const partnerActions: CharacterAction[] = [];
+
+  selected.forEach((intent, index) => {
+    const action: CharacterAction = {
+      t: Math.max(0, Math.min(latestStart, 0.08 + spacing * index)),
+      type: intent.type,
+      duration: actionDuration,
+      hand: 'R',
+      ...(intent.prop ? { prop: intent.prop } : {}),
+      ...(intent.partnerTarget && partner ? { targetActor: partner.id, targetAnchor: intent.type === 'handshake' ? 'handR' : 'chest' } : {}),
+    };
+    primaryActions.push(action);
+
+    if (partner && intent.partnerTarget && (intent.type === 'handshake' || intent.type === 'give' || intent.type === 'receive' || intent.type === 'hug')) {
+      const reciprocal: CharacterAction = {
+        t: action.t,
+        type: intent.type === 'give' ? 'receive' : intent.type === 'receive' ? 'give' : intent.type,
+        duration: actionDuration,
+        hand: 'R',
+        ...(intent.prop ? { prop: intent.prop } : {}),
+        targetActor: primary.id,
+        targetAnchor: intent.type === 'handshake' ? 'handR' : 'chest',
+      };
+      partnerActions.push(reciprocal);
+    }
+  });
+
+  result.set(primary.id, primaryActions);
+  if (partner && partnerActions.length && partner.acting?.mode !== 'manual' && !partner.performance?.length) {
+    result.set(partner.id, partnerActions);
+  }
+  return result;
+}
 const PERFORMANCE: Record<ActingRole, Record<NarrativeMood, Performance>> = {
   hero: {
     urgent: { poses:['thinking','reach','focus','thinking'], faces:['worried','sad','determined','worried'] },
@@ -113,7 +223,13 @@ export function directActorPerformance(
   const ordinal = shotOrdinal(shot.id);
   const shotDuration = Number.isFinite(duration) && duration > 0 ? duration : 3.0;
   const mood = inferNarrativeMood(shot.vo || '', shot.set);
-  return actors.map(actor => {
+  const actionPlan = narratedActionPlan(shot.vo || '', actors, shotDuration);
+  const stagedActors = actors.map(actor => {
+    if (actor.acting?.mode === 'manual' || actor.performance?.length) return actor;
+    const actions = actionPlan.get(actor.id);
+    return actions?.length ? { ...actor, performance: actions } : actor;
+  });
+  return stagedActors.map(actor => {
     if (!actor.acting || actor.acting.mode === 'manual') return actor;
     const rawPlan = PERFORMANCE[actor.acting.role]?.[mood] || PERFORMANCE.bystander.neutral;
     const safePoses = [...new Set(rawPlan.poses.filter(name => Boolean(POSES[name])))];
@@ -133,7 +249,7 @@ export function directActorPerformance(
     // face-only directives also lock the body channel even when no pose key array is present.
     const hasAuthoredBodyKeys = Boolean(actor.poses?.length);
     const bodyLocked = Boolean(
-      actor.acting.faceOnly || hasAuthoredBodyKeys || actor.support || actor.path?.length || actor.hold || actor.contact,
+      actor.acting.faceOnly || hasAuthoredBodyKeys || actor.support || actor.path?.length || actor.hold || actor.performance?.length || actor.contact,
     );
     const basePose = actor.pose ?? (bodyLocked ? undefined : safePoses[slot]);
     let generatedPoses: ActorInShot['poses'];
