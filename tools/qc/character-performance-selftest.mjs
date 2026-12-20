@@ -94,6 +94,7 @@ for (const pose of ["drink", "eat", "handshake", "push", "block", "dodge", "kick
 assert.doesNotMatch(actorSource, /Stickman\.tsx/);
 assert.match(actorSource, /performance\.supportEnterAt/);
 assert.match(actorSource, /performance\.supportReleaseAt/);
+assert.match(actorSource, /performance\.gait && !loco\.moving/);
 assert.match(actorSource, /Blend the IK solution by the action envelope/);
 
 const { loadTs } = await import("../qc/node-harness.mjs");
@@ -118,5 +119,32 @@ assert.equal(interactionDirected[0].performance[0].type, "handshake");
 assert.equal(interactionDirected[0].performance[0].targetActor, "merchant");
 assert.equal(interactionDirected[1].performance[0].type, "handshake");
 assert.equal(interactionDirected[1].performance[0].targetActor, "hero");
+
+const fullSequence = directActorPerformance({
+  id: "ep1-shot-19",
+  set: "cafe",
+  vo: "The hero walked into the room, sat down, picked up a cup, and drank.",
+}, [{
+  id: "hero",
+  pos: [0, 0, 0],
+  rot: 0,
+  acting: { role: "hero", mode: "auto" },
+}], 3.6);
+assert.deepEqual(fullSequence[0].performance.map(action => action.type), ["walk", "sit", "pickup", "drink"]);
+assert.ok(fullSequence[0].path?.some(point => point.gait === "walk"), "walk action must move the actor along a generated path");
+assert.ok(fullSequence[0].path?.at(-1).pos[2] > 0, "generated path must advance actor forward");
+
+const explicitPerformance = directActorPerformance({
+  id: "ep1-shot-20",
+  set: "cafe",
+  vo: "No narration.",
+}, [{
+  id: "hero",
+  pos: [2, 0, 3],
+  rot: 90,
+  performance: [{ t: 0, type: "run", duration: 1 }],
+}], 2);
+assert.equal(explicitPerformance[0].path?.[0].gait, "run");
+assert.ok(explicitPerformance[0].path?.[0].pos[0] > 2);
 
 console.log("CHARACTER PERFORMANCE SELFTEST: all checks passed");
