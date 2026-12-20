@@ -6,8 +6,9 @@ import {
 } from "../../src/engine/character-performance.mjs";
 
 const expected = [
-  "pickup", "putDown", "drink", "eat", "wave", "point", "handshake",
-  "give", "receive", "hug", "push", "punch", "block", "dodge", "kick",
+  "walk", "run", "sit", "stand", "reach", "pickup", "hold", "putDown", "release",
+  "drink", "eat", "wave", "point", "handshake", "give", "receive", "hug",
+  "push", "punch", "block", "dodge", "kick", "talkGesture",
 ];
 for (const action of expected) assert.ok(CHARACTER_ACTIONS.includes(action), "missing action: " + action);
 
@@ -26,6 +27,27 @@ const punch = [{ t: 0, type: "punch", duration: 1 }];
 assert.ok(sampleCharacterPerformance(punch, 0.5).weight > sampleCharacterPerformance(punch, 0.05).weight);
 assert.equal(sampleCharacterPerformance(punch, 2).action, undefined);
 
+const walking = sampleCharacterPerformance([{ t: 0, type: "walk", duration: 2 }], 0.8);
+const running = sampleCharacterPerformance([{ t: 0, type: "run", duration: 2 }], 0.8);
+assert.equal(walking.gait, "walk");
+assert.equal(running.gait, "run");
+assert.ok(running.gaitPhase > walking.gaitPhase);
+
+const greeting = sampleCharacterPerformance([{ t: 0, type: "wave", duration: 1 }], 0.4);
+assert.equal(greeting.handPose, "open");
+assert.ok(greeting.wavePhase > 0);
+
+const greetingHandshake = sampleCharacterPerformance([
+  { t: 0, type: "handshake", targetActor: "hero", targetAnchor: "handR" },
+], 0.4);
+assert.equal(greetingHandshake.targetActor, "hero");
+assert.equal(greetingHandshake.targetAnchor, "handR");
+
+const eating = sampleCharacterPerformance([{ t: 0, type: "eat", duration: 1 }], 0.4);
+assert.equal(eating.reachTo, "mouth");
+assert.equal(eating.heldProps.R, "sandwich");
+assert.ok(eating.mouthOpen > 0);
+
 const release = [
   { t: 0, type: "pickup", duration: 0.5, prop: "book" },
   { t: 1, type: "putDown", duration: 0.5, hand: "R" },
@@ -36,5 +58,25 @@ assert.equal(sampleCharacterPerformance(release, 1.45).heldProps.R, undefined);
 const canonical = { top: "hoodie", topColor: "#6f45b8" };
 assert.equal(resolveCharacterOutfit(canonical, "hero", { top: "suit" }), canonical);
 assert.deepEqual(resolveCharacterOutfit(canonical, "merchant", { top: "suit" }), { top: "suit", topColor: "#6f45b8" });
+
+// Guard the production wiring: cues must reach the evaluator and the existing hand-bone renderer.
+const fs = await import("node:fs");
+const sceneSource = fs.readFileSync(new URL("../../src/episode/scene.ts", import.meta.url), "utf8");
+const actorSource = fs.readFileSync(new URL("../../src/engine/actor.ts", import.meta.url), "utf8");
+const stickmanSource = fs.readFileSync(new URL("../../src/engine/Stickman.tsx", import.meta.url), "utf8");
+const typeSource = fs.readFileSync(new URL("../../src/types.ts", import.meta.url), "utf8");
+const rigSource = fs.readFileSync(new URL("../../src/engine/rig.ts", import.meta.url), "utf8");
+
+assert.match(typeSource, /performance\?: CharacterAction\[\]/);
+assert.match(sceneSource, /performance: a\.performance\?\.map\(action => \(\{ \.\.\.action, t: cue\(/);
+assert.match(sceneSource, /actor:\(\.\+\):\(head\|headTop\|chest\|hips\|handL\|handR\)/);
+assert.match(actorSource, /sampleCharacterPerformance\(a\.performance, t, a\.hold\)/);
+assert.match(actorSource, /withReach\(/);
+assert.match(actorSource, /const renderedActor = \{ \.\.\.a, hold: heldProps \}/);
+assert.match(stickmanSource, /s\.spec\.hold\?\.\[side\]/);
+for (const pose of ["drink", "eat", "handshake", "push", "block", "dodge", "kick"]) {
+  assert.match(rigSource, new RegExp(pose + ": P\\("), "missing acting pose: " + pose);
+}
+assert.doesNotMatch(actorSource, /Stickman\.tsx/);
 
 console.log("CHARACTER PERFORMANCE SELFTEST: all checks passed");
