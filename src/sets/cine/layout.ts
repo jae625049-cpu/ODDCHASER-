@@ -274,6 +274,12 @@ export const TEMPLATES: Record<string, Template> = {
     // Large side windows with structural mullions and exterior reflections.
     for (const x of [-w / 2 + 0.08, w / 2 - 0.08]) {
       b.box('glass', [x, 2.05, -0.2], [0.045, 1.45, 12.2]);
+      // Thin, irregular water trails catch the passing street lights on the glass.
+      for (let i = 0; i < 18; i++) {
+        const z = -5.4 + (i % 9) * 1.3;
+        const y = 1.58 + Math.floor(i / 9) * 0.62;
+        b.box('water', [x * 0.985, y, z], [0.012, 0.18 + (i % 4) * 0.1, 0.012]);
+      }
       for (const z of [-5.3, -2.0, 1.3, 4.6]) b.box('metal', [x * 0.98, 2.05, z], [0.09, 1.6, 0.08]);
       b.box('metal', [x * 0.98, 2.82, -0.2], [0.09, 0.08, 12.4]);
     }
