@@ -280,7 +280,7 @@ export function evalActor(
   lookAt?: (target: string | Vec3) => THREE.Vector3 | undefined,
   clock: number = t,
 ): ActorState {
-  const actorCast = resolveCharacterOutfit(cast, a.id, a.wardrobe);
+  const actorCast = resolveCharacterOutfit(cast, a.id, a.wardrobe, a.wardrobePreset);
   const performance = sampleCharacterPerformance(a.performance, t, a.hold);
   const height = actorCast.height ?? 1;
   const scale = (a.scale ?? 1) * height;
