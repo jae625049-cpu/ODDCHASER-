@@ -337,16 +337,31 @@ export function runSelfTests(): TestResult[] {
           { t: 3, pos: [2, 1.5, 3], look: [0, 1, 0] },
         ] },
       };
+      const forwardShot = shot;
+      const forward: [number, number, number][] = [];
       let previous: ReturnType<typeof evalShot> | undefined;
       let worst = 0;
       for (let frame = 0; frame <= 180; frame++) {
-        const state = evalShot(ctx(shot, 3), frame / 60, cast);
+        const state = evalShot(ctx(forwardShot, 3), frame / 60, cast);
         if (state.cameraBlocker) return `interpolated camera path remains blocked at t=${(frame / 60).toFixed(3)}s: ${state.cameraBlocker}; correction=${state.cameraCorrection.toFixed(3)}m; lens=[${state.cam.pos.toArray().map(v => v.toFixed(2)).join(',')}]`;
+        forward.push(state.cam.pos.toArray() as [number, number, number]);
         if (previous) {
           const scale = Math.max(0.5, previous.cam.pos.distanceTo(previous.cam.look));
           worst = Math.max(worst, state.cam.pos.distanceTo(previous.cam.pos) / scale);
         }
         previous = state;
+      }
+      // Remotion may render frames out of order on a cloud worker. A fresh shot object must
+      // produce the same camera path even when the first request is the final frame.
+      const reverseShot: Shot3D = { ...shot, actors: shot.actors?.map(actor => ({ ...actor })) };
+      for (let frame = 180; frame >= 0; frame--) {
+        const state = evalShot(ctx(reverseShot, 3), frame / 60, cast);
+        const expected = forward[frame];
+        const actual = state.cam.pos.toArray();
+        if (state.cameraBlocker) return `reverse-order render found a camera blocker at frame ${frame}: ${state.cameraBlocker}`;
+        if (actual.some((value, axis) => Math.abs(value - expected[axis]) > 1e-5)) {
+          return `out-of-order frame ${frame} changed the camera path: expected [${expected.join(',')}], got [${actual.join(',')}]`;
+        }
       }
       return worst <= 0.12 ? true : 'camera jumps ' + (worst * 100).toFixed(1) + '% of its distance in one frame';
     } finally {

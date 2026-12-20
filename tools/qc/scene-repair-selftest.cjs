@@ -62,7 +62,9 @@ check(/const blockerCache = new WeakMap/.test(director), 'camera blocker geometr
 check(/const yawOffsets = \[0, -18, 18, -36, 36, -58, 58, -80, 80\]/.test(director), 'camera search must use bounded coarse candidates');
 check(/new Set\(rawPlan\.poses/.test(director), 'auto performance must de-duplicate repeated body gestures');
 check(/actor\.path\?\.length/.test(director) && /actor\.hold/.test(director) && /actor\.contact/.test(director), 'auto acting must preserve authored mechanics for paths/props/contact');
-check(/finalTargetsFor/.test(scene) && /directCameraPlacement\(res\.cam, def, finalTargetsFor\(res\.cam\), camSpec\)/.test(scene), 'camera director must include final head-facing actors in its sampled safety corrections');
+check(/finalTargetsFor/.test(scene) && /directCameraPlacement\(raw, def, finalTargetsFor\(res\.cam\), camSpec, finalPreference\)/.test(scene), 'camera director must include final head-facing actors in its sampled safety corrections');
+check(/CameraCorrectionPreference/.test(director) && /continuityPenalty/.test(director), 'camera director must prefer the previous safe correction lane over opposite-side candidates');
+check(/for \(let index = previousKey \+ step; index <= key; index \+= step\)/.test(scene), 'camera correction samples must be planned chronologically for out-of-order render determinism');
 check(/const exactSafety = directCameraPlacement\(cam, def, finalTargets, camSpec\)/.test(scene), 'camera director must verify the interpolated lens at the exact rendered frame');
 check(/interpolated-camera-safety-residual/.test(scene), 'camera director must fail closed when sampled interpolation is not safe');
 check(!/directCameraPlacement\(out, def, first, camSpec\)/.test(scene) && !/cam = finalFrame\.cam/.test(scene), 'camera director must not apply a discontinuous per-frame hard reframe');

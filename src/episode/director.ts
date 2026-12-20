@@ -15,6 +15,7 @@ import type { CameraBlocker, SetDef } from '../sets';
 
 export type NarrativeMood = 'urgent' | 'tender' | 'hopeful' | 'playful' | 'focused' | 'neutral';
 export type DirectorCameraResult = { cam: CamState; adjusted: boolean; correction: number; blocker?: string; unresolved?: string };
+export type CameraCorrectionPreference = { pos: THREE.Vector3; look: THREE.Vector3; fov: number };
 
 const hash = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const shotOrdinal = (id?: string) => Number(/(?:shot-|ep\d+-shot-)(\d+)/i.exec(id || '')?.[1] || 0);
@@ -262,7 +263,7 @@ function blockersFor(def: SetDef): CameraBlocker[] {
  * safe margins. It rejects both a lens located inside furniture and a sight-line passing through
  * a registered obstacle. It uses no network/model calls and has no per-render credit cost.
  */
-export function directCameraPlacement(base: CamState, def: SetDef, states: Record<string, ActorState> = {}, spec?: CameraSpec): DirectorCameraResult {
+export function directCameraPlacement(base: CamState, def: SetDef, states: Record<string, ActorState> = {}, spec?: CameraSpec, preference?: CameraCorrectionPreference): DirectorCameraResult {
   const blockers = blockersFor(def);
   const radius = 0.24;
   // Furniture that physically contains the subject (the sofa a character sits on, the table a diner sits at) can never
@@ -324,7 +325,17 @@ export function directCameraPlacement(base: CamState, def: SetDef, states: Recor
     // blocker instead of passing a visually broken shot.
     if (multiSubject && compositionPenalty >= 0.5) continue;
     // Prioritize a complete head-to-feet safe frame over a marginally smaller camera correction.
-    const score = shift + lookShift * 0.75 + Math.abs(yaw) * 0.003 + Math.abs(rs - 1) * 1.2 + compositionPenalty * 4;
+    // When the camera is moving through a hazard, preserve the previous frame's world-space
+    // avoidance offset. Without this temporal cost, symmetric candidates can alternate sides
+    // as the base camera crosses the obstacle centre, producing visible lens snaps.
+    const correctionPos = candidate.pos.clone().sub(base.pos);
+    const correctionLook = candidate.look.clone().sub(base.look);
+    const continuityPenalty = preference
+      ? correctionPos.distanceTo(preference.pos) * 1.75
+        + correctionLook.distanceTo(preference.look) * 0.9
+        + Math.abs((candidate.fov - base.fov) - preference.fov) * 0.25
+      : 0;
+    const score = shift + lookShift * 0.75 + Math.abs(yaw) * 0.003 + Math.abs(rs - 1) * 1.2 + compositionPenalty * 4 + continuityPenalty;
     if (!best || score < best.score) best = { cam: candidate, score, framePenalty: compositionPenalty };
   }
   if (best) return {

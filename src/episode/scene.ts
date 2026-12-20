@@ -249,12 +249,10 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   const GRID = 0.1;
   const flow = prev ? flowInfo(prev, ctx, cast) : undefined;
   let prevEnd: SceneState | undefined;
-  // The right-hand sample may still fall inside the short transition window even when the
-  // current frame is just beyond it. Keep the previous endpoint available for that sample.
-  if (flow?.on && t < Math.max(flow.camBlend, flow.actorBlend) + GRID) {
-    prevEnd = evalShot(prev!, prev!.dur, cast);
-  }
-  const sampleDirection = (tt: number): DirectionSample => {
+  // Every sample in this shot uses the same previous-shot endpoint, including samples
+  // precomputed after a random-access frame request.
+  if (flow?.on) prevEnd = evalShot(prev!, prev!.dur, cast);
+  const sampleDirection = (tt: number, preference?: { pos: THREE.Vector3; look: THREE.Vector3; fov: number }): DirectionSample => {
     const { actors: aa } = resolveShotActors(shot, tt, words, setKey, dur);
     const fs: Record<string, ActorState> = {};
     aa.forEach((a, i) => { const k = fs[a.id] ? `${a.id}#${i}` : a.id; const at = actorTime(a, tt); fs[k] = evalActor(a, cast[a.id] || cast.hero, at, seeds[i], undefined, ctx.start + at); });
@@ -266,7 +264,7 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
 
     // First solve static geometry, then re-evaluate camera-facing heads against that lens.
     // Both corrections are sampled and interpolated; they are never applied as a hard per-frame snap.
-    let res = directCameraPlacement(raw, def, fs, camSpec);
+    let res = directCameraPlacement(raw, def, fs, camSpec, preference);
     const finalTargetsFor = (camera: CamState): Record<string, ActorState> => {
       let finalStates = aa.map((a, i) => {
         const at = actorTime(a, tt);
@@ -284,7 +282,14 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
       return targets;
     };
     for (let attempt = 0; attempt < 2; attempt++) {
-      const finalFrame = directCameraPlacement(res.cam, def, finalTargetsFor(res.cam), camSpec);
+      const finalPreference = {
+        pos: res.cam.pos.clone().sub(raw.pos),
+        look: res.cam.look.clone().sub(raw.look),
+        fov: res.cam.fov - raw.fov,
+      };
+      // Re-solve from the same raw camera, but bias the search toward the correction already
+      // chosen for its pre-look-at pose. This keeps the lens on one continuous avoidance lane.
+      const finalFrame = directCameraPlacement(raw, def, finalTargetsFor(res.cam), camSpec, finalPreference);
       if (!finalFrame.adjusted) break;
       res = {
         ...finalFrame,
@@ -297,55 +302,60 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   let directionSamples = directionSampleCache.get(shot);
   if (!directionSamples) { directionSamples = new Map(); directionSampleCache.set(shot, directionSamples); }
   const sampleDirectionAt = (tt: number): DirectionSample => {
-    const key = Math.round(tt * 1000);
-    const cached = directionSamples!.get(key);
-    if (cached) return cached;
-    const sample = sampleDirection(tt);
-    directionSamples!.set(key, sample);
-    // Bound memory for unusually long authored shots.
-    if (directionSamples!.size > 2048) directionSamples!.delete(directionSamples!.keys().next().value!);
-    return sample;
+    const key = Math.max(0, Math.round(tt / GRID));
+    const step = 1;
+    // Render workers can request frames out of order. Build every missing correction sample
+    // from time zero in chronological order so the temporal lane choice is deterministic.
+    let previousKey = -1;
+    for (const cachedKey of directionSamples!.keys()) {
+      if (cachedKey < key && cachedKey > previousKey) previousKey = cachedKey;
+    }
+    let preference = previousKey >= 0
+      ? (() => {
+        const previous = directionSamples!.get(previousKey)!;
+        return { pos: previous.dPos, look: previous.dLook, fov: previous.dFov };
+      })()
+      : undefined;
+    for (let index = previousKey + step; index <= key; index += step) {
+      const cached = directionSamples!.get(index);
+      if (cached) {
+        preference = { pos: cached.dPos, look: cached.dLook, fov: cached.dFov };
+        continue;
+      }
+      const at = Math.min(index * GRID, dur);
+      const sample = sampleDirection(at, preference);
+      directionSamples!.set(index, sample);
+      preference = { pos: sample.dPos, look: sample.dLook, fov: sample.dFov };
+    }
+    const result = directionSamples!.get(key);
+    if (!result) throw new Error(`Camera correction planner did not create sample ${key} for shot ${shot.id || 'unknown'}.`);
+    return result;
   };
   const smoothedDirection = (current: CamState, tt: number): ReturnType<typeof directCameraPlacement> => {
-    // Use the strongest safe reframe in a short time neighbourhood as the camera's planned
-    // avoidance lane. Independently selecting the nearest candidate on either side of an
-    // obstacle can make the camera flip from left to right as it crosses the obstacle centre.
-    // The peak is held through the hazard and eased in/out before the lens reaches it.
-    const LOOKAHEAD = 1.0;
-    const FULL_WEIGHT_RADIUS = 0.75;
-    const firstIndex = Math.max(0, Math.floor((tt - LOOKAHEAD) / GRID));
-    const lastIndex = Math.min(Math.ceil(dur / GRID), Math.ceil((tt + LOOKAHEAD) / GRID));
-    let peak: { sample: DirectionSample; at: number; strength: number } | undefined;
-    for (let index = firstIndex; index <= lastIndex; index++) {
-      const at = Math.min(index * GRID, dur);
-      const sample = sampleDirectionAt(at);
-      if (!sample.res.adjusted) continue;
-      const strength = sample.dPos.length() + sample.dLook.length() * 0.25 + Math.abs(sample.dFov) * 0.02;
-      if (!peak || strength > peak.strength + 1e-6 ||
-          (Math.abs(strength - peak.strength) <= 1e-6 && at < peak.at)) {
-        peak = { sample, at, strength };
-      }
-    }
-    if (!peak) return { cam: current, adjusted: false, correction: 0 };
-    const distance = Math.abs(peak.at - tt);
-    const weight = distance <= FULL_WEIGHT_RADIUS
-      ? 1
-      : ease(Math.min(1, Math.max(0, (LOOKAHEAD - distance) / (LOOKAHEAD - FULL_WEIGHT_RADIUS))));
-    if (weight <= 1e-4) return { cam: current, adjusted: false, correction: 0 };
-    const dPos = peak.sample.dPos.clone().multiplyScalar(weight);
-    const dLook = peak.sample.dLook.clone().multiplyScalar(weight);
+    // Interpolate neighbouring safe camera corrections. Sample selection itself is temporally
+    // constrained above, so the solution cannot alternate between opposite obstacle sides.
+    const i0 = Math.max(0, Math.floor(tt / GRID + 1e-9));
+    const i1 = Math.min(i0 + 1, Math.ceil(dur / GRID));
+    const t0 = Math.min(i0 * GRID, dur), t1 = Math.min(i1 * GRID, dur);
+    const a = sampleDirectionAt(t0), b = t1 > t0 + 1e-9 ? sampleDirectionAt(t1) : a;
+    if (!a.res.adjusted && !b.res.adjusted) return { cam: current, adjusted: false, correction: 0 };
+    const k = t1 > t0 ? ease(Math.min(1, Math.max(0, (tt - t0) / (t1 - t0)))) : 0;
+    const dPos = a.dPos.clone().lerp(b.dPos, k);
+    const dLook = a.dLook.clone().lerp(b.dLook, k);
+    const dFov = a.dFov + (b.dFov - a.dFov) * k;
     const out: CamState = {
       ...current,
       pos: current.pos.clone().add(dPos),
       look: current.look.clone().add(dLook),
-      fov: current.fov + peak.sample.dFov * weight,
+      fov: current.fov + dFov,
     };
+    const nearest = k < 0.5 ? a.res : b.res;
     return {
       cam: out,
       adjusted: true,
       correction: out.pos.distanceTo(current.pos),
-      blocker: peak.sample.res.blocker,
-      unresolved: peak.sample.res.unresolved,
+      blocker: nearest.blocker,
+      unresolved: nearest.unresolved,
     };
   };
   // Continuity with the previous shot (same set, near-identical framing) is included in
@@ -379,7 +389,7 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   // insufficient, surface a release-blocking residual so the sample cadence/plan is improved.
   const exactSafety = directCameraPlacement(cam, def, finalTargets, camSpec);
   const residualDistance = exactSafety.adjusted ? exactSafety.cam.pos.distanceTo(cam.pos) : 0;
-  if (residualDistance > 0.12) {
+  if (exactSafety.unresolved || residualDistance > 0.12) {
     directedCamera = {
       ...directedCamera,
       correction: Math.max(directedCamera.correction, residualDistance),
