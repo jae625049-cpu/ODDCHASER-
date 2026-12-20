@@ -614,6 +614,18 @@ export const TEMPLATES: Record<string, Template> = {
         b.box('fabric', [x + (x < 0 ? 0.55 : -0.55), 3.6, z], [1.1, 1.7, 0.08]);
         b.box('gold', [x + (x < 0 ? 0.55 : -0.55), 4.48, z], [1.1, 0.08, 0.09]);
       }
+      // Garden statuary, shield plaques and a procession of low path lanterns.
+      for (const x of [-8, -4, 4, 8]) {
+        b.cyl('rock', x, 1.0, 1.4, 0.36, 2.0);
+        b.cyl('marble', x, 2.08, 1.4, 0.48, 0.16);
+        b.add('cone', 'gold', [x, 2.7, 1.4], [0.28, 0.62, 0.28]);
+        b.box('gold', [x, 0.22, 8.5], [0.58, 0.12, 0.58]);
+      }
+      for (const x of [-9, -6, -3, 3, 6, 9]) {
+        b.box('darkwood', [x, 4.1, -8.5], [0.07, 2.4, 0.07]);
+        b.box('fabric', [x + 0.48, 3.8, -8.5], [0.92, 1.25, 0.08]);
+        b.box('gold', [x + 0.48, 4.45, -8.45], [0.92, 0.06, 0.08]);
+      }
       for (let i = 0; i < 7 * k; i++) b.box(i % 2 ? 'trim' : 'rock', [b.rnd(-7, 7), 0.035, b.rnd(-8, 8)], [b.rnd(0.25, 0.8), 0.025, b.rnd(0.25, 0.8)]);
       return { center: [0, 0, 4], courtyard: [0, 0, 8], gateApproach: [0, 0, -6], westYard: [-5.5, 0, 5], eastYard: [5.5, 0, 5] };
     } },
@@ -697,6 +709,17 @@ export const TEMPLATES: Record<string, Template> = {
         b.box('safety', [x, 0.58, 6.2], [4.1, 0.06, 0.18]);
         b.lamp(x - 1.8, 1.2, 8.2, '#ff5b4e', 2);
         b.lamp(x + 1.8, 1.2, 8.2, '#58d7a9', 2);
+        // Cabin portholes and upper deck rails provide scale cues in medium shots.
+        for (const dx of [-0.55, 0.55]) {
+          b.cyl('gold', x + dx, 1.1, 9.0, 0.12, 0.035, [Math.PI / 2, 0, 0]);
+          b.box('metal', [x + dx, 1.6, 8.1], [0.06, 0.72, 0.06]);
+        }
+      }
+      // Mooring bollards, edge reflectors and waterline buoys along the visitor-facing pier.
+      for (const x of [-9, -6, -3, 3, 6, 9]) {
+        b.cyl('darkwood', x, 0.32, 3.0, 0.16, 0.64);
+        b.cyl('metal', x, 0.68, 3.0, 0.21, 0.12);
+        b.box('glow', [x, 0.18, -2.5], [0.22, 0.07, 0.14]);
       }
       return { center: [0, 0, 2], pier: [0, 0, 4], pierEnd: [0, 0, -3], westLookout: [-7, 0, 5], eastLoadingLane: [7, 0, 5] };
     } },
@@ -781,6 +804,15 @@ export const TEMPLATES: Record<string, Template> = {
           b.add('cone', 'leaf', [x, 1.25, z], [0.42, 0.8, 0.42]);
           b.add('cone', 'leaf', [x, 0.95, z], [0.36, 0.65, 0.36]);
         }
+      }
+      // Small stepping slabs, dry-bank pebbles and river highlights animate depth in wide compositions.
+      for (let i = 0; i < 12; i++) {
+        const x = -4.4 + (i % 4) * 2.9, z = 12.5 - Math.floor(i / 4) * 1.8;
+        b.box(i % 2 ? 'sand' : 'rock', [x, 0.045, z], [1.05, 0.06, 0.68], [0, (i % 3 - 1) * 0.12, 0]);
+      }
+      for (let i = 0; i < 12; i++) {
+        const x = b.rnd(-3.3, 3.3), z = b.rnd(-17.0, -3.0);
+        b.add('ball', i % 3 ? 'water' : 'glow', [x, 0.08, z], [b.rnd(0.12, 0.34), 0.035, b.rnd(0.12, 0.28)]);
       }
       for (let i = 0; i < 16 * k; i++) {
         const x = b.rnd(-14, 14), z = b.rnd(-17, 13);
