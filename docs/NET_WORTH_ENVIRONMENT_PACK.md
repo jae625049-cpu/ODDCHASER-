@@ -4,11 +4,11 @@ The cinematic set registry now includes dedicated, deterministic sets for the ke
 
 | Registry ID | Purpose | Key staging marks |
 |---|---|---|
-| `cine_busInterior` | Morning bus discovery | aisle, front, rear, door |
+| `cine_cityBusInterior` | Morning bus discovery | aisle, front, rear, door |
 | `cine_rainStreet` | Rainy escape sequence | sidewalk, crossing, farSidewalk |
 | `cine_boardroom` | Shareholder confrontation | headOfTable, presentation, entry |
 | `cine_rooftop` | Night planning scene | center, access, skyline, safeArea |
-| `cine_elevator` | Closing reveal | center, mirror, doors, panel |
+| `cine_executiveElevator` | Closing reveal | center, mirror, doors, panel |
 
 These are built from the shared pure layout model, so render geometry, staging marks, seat supports, and camera-blocker data come from the same deterministic source. The environment registry and director keyword rules expose the sets to automatic scene planning; explicitly authored episode set IDs still take precedence.
 
