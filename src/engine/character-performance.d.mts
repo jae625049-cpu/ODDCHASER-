@@ -47,8 +47,8 @@ export function sampleCharacterPerformance(
   t: number,
   baseHeld?: HeldProps,
 ): CharacterPerformanceSample;
-export function resolveCharacterOutfit(
-  cast: Outfit & Record<string, unknown>,
+export function resolveCharacterOutfit<T extends Outfit & { name?: string; height?: number; build?: number }>(
+  cast: T,
   actorId: string,
   wardrobe?: Partial<Outfit>,
-): Outfit & Record<string, unknown>;
+): T;
