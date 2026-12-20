@@ -137,7 +137,7 @@ check('hospital support cast is never spawned inside a bed/furniture footprint',
 const expandedWorldRoutes = [
   { arrival: 'Then they arrive at the aquarium.', follow: 'Maya watches the fish glide past the glass.', set: 'cine_aquarium' },
   { arrival: 'Then they arrive at the castle courtyard.', follow: 'The guards gather beside the stone gate.', set: 'cine_castleCourtyard' },
-  { arrival: 'Then they arrive at the theme park.', follow: 'The Ferris wheel turns above the midway.', set: 'cine_themePark' },
+  { arrival: 'Then they arrive at the theme park.', follow: 'The Ferris wheel turns above the midway.', set: 'themePark' },
   { arrival: 'Then they arrive at the harbor.', follow: 'Boats are moored beside the pier.', set: 'cine_harbor' },
   { arrival: 'Then they arrive at the greenhouse.', follow: 'Tropical plants fill the glasshouse.', set: 'cine_greenhouse' },
   { arrival: 'Then they arrive at the red-rock canyon.', follow: 'A river winds through the cliffs.', set: 'cine_redRockCanyon' },
