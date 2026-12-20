@@ -246,11 +246,14 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   if (shot.fx?.shake) cam = shake(cam, t, 0.03 * shot.fx.shake, 18, 4);
   // Work out shot-to-shot flow before caching camera corrections so the sampled safety plan
   // is built against the same base camera that the renderer will actually use.
+  const GRID = 0.1;
   const flow = prev ? flowInfo(prev, ctx, cast) : undefined;
   let prevEnd: SceneState | undefined;
-  if (flow?.on && (t < flow.camBlend || t < flow.actorBlend)) prevEnd = evalShot(prev!, prev!.dur, cast);
-
-  const GRID = 0.1;
+  // The right-hand sample may still fall inside the short transition window even when the
+  // current frame is just beyond it. Keep the previous endpoint available for that sample.
+  if (flow?.on && t < Math.max(flow.camBlend, flow.actorBlend) + GRID) {
+    prevEnd = evalShot(prev!, prev!.dur, cast);
+  }
   const sampleDirection = (tt: number): DirectionSample => {
     const { actors: aa } = resolveShotActors(shot, tt, words, setKey, dur);
     const fs: Record<string, ActorState> = {};
