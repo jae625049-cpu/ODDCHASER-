@@ -83,6 +83,11 @@ jobs:
           import fs from 'node:fs';
           const file = 'package.json';
           const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
+          for (const section of ['dependencies', 'devDependencies']) {
+            for (const name of Object.keys(pkg[section] || {})) {
+              if (name === 'remotion' || name.startsWith('@remotion/')) pkg[section][name] = '4.0.550';
+            }
+          }
           pkg.overrides = { ...(pkg.overrides || {}), zod: '4.6.6', 'semver@^7': '7.8.6' };
           fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + String.fromCharCode(10));
           NODE
