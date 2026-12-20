@@ -536,6 +536,216 @@ export const TEMPLATES: Record<string, Template> = {
     for(const x of [-10,10]) for(const z of [-5,0,5]) { b.block('dark',x,z,0.45,1.8,0.45); b.lamp(x,2.1,z,'#f3b9ff',3); }
     return { stage:[0,0,-4.4], centerAisle:[0,0,2], leftTables:[-4.5,0,4], rightTables:[4.5,0,4], entrance:[0,0,8], danceFloor:[0,0,-1] };
   } },
+
+  aquarium: { interior: true, w: 24, d: 20, h: 6, palette: 'interiorNight', particles: 'glow',
+    description: 'Immersive public aquarium gallery: giant blue viewing tanks, marine life silhouettes, coral gardens, visitor rails, suspended lighting and a broad central visitor aisle.',
+    build: (b, { w, d, h, k }) => {
+      b.shell(w, d, h, 'tile', 'wall', false);
+      // Deep viewing tanks sit against the rear wall; their collision volumes stay behind the visitor rail.
+      for (const x of [-7, 0, 7]) {
+        b.block('dark', x, -7.25, 5.6, 4.6, 0.75, 0.55);
+        b.box('water', [x, 2.7, -7.18], [5.25, 3.65, 0.08]);
+        b.box('glass', [x, 2.7, -6.72], [5.3, 3.7, 0.08]);
+        b.box('trim', [x, 0.78, -6.68], [5.55, 0.12, 0.16]);
+        for (let i = 0; i < 5 * k; i++) {
+          const fx = x + b.rnd(-2.1, 2.1), fy = b.rnd(1.25, 4.6), fz = -6.92 + b.rnd(-0.08, 0.05);
+          b.add('ball', i % 2 ? 'gold' : 'accent', [fx, fy, fz], [0.22, 0.12, 0.07]);
+          b.add('cone', 'fabric', [fx + 0.18, fy, fz], [0.12, 0.09, 0.07], [0, 0, -Math.PI / 2]);
+        }
+        for (let i = 0; i < 8 * k; i++) b.add('ball', i % 3 ? 'leaf' : 'accent', [x + b.rnd(-2.25, 2.25), b.rnd(0.95, 1.8), -7.0 + b.rnd(-0.2, 0.2)], [b.rnd(0.12, 0.3), b.rnd(0.2, 0.55), 0.18]);
+        b.lamp(x, 5.1, -5.6, '#8fdcff', 4.5);
+      }
+      // Curved-feeling visitor gallery, benches and tactile safety edge.
+      b.box('dark', [0, 0.55, -4.75], [18, 1.1, 0.16]);
+      b.box('metal', [0, 0.98, -4.62], [18, 0.08, 0.08]);
+      for (const x of [-8, 8]) b.sofa(x, 3.8, 2.4, 'fabric');
+      for (const x of [-10, 10]) { b.plant(x, 1.5, 1.4); b.lamp(x, 3.2, 1.5, '#74c8ee', 3); }
+      b.box('glow', [0, h - 0.18, 1], [11, 0.06, 0.35]);
+      b.box('accent', [0, 3.1, -9.65], [9.5, 0.32, 0.08]);
+      return { center: [0, 0, 2], visitorAisle: [0, 0, 5], viewingLeft: [-7, 0, -2.3], viewingRight: [7, 0, -2.3], entrance: [0, 0, 8] };
+    } },
+  castleCourtyard: { interior: false, w: 36, d: 32, h: 20, palette: 'golden', particles: 'dust',
+    description: 'Grand medieval castle courtyard with crenellated curtain walls, flanking stone towers, arched gatehouse, banners, braziers, cobbled route and distant keep.',
+    build: (b, { k }) => {
+      b.ground('rock', 120);
+      b.box('marble', [0, 0.015, 2], [16, 0.03, 26]);
+      // Rear curtain wall with a clear central gateway.
+      b.block('rock', -8.0, -12.5, 7.0, 7.2, 1.8);
+      b.block('rock', 8.0, -12.5, 7.0, 7.2, 1.8);
+      b.block('rock', -12.7, -12.0, 3.8, 11.5, 4.0);
+      b.block('rock', 12.7, -12.0, 3.8, 11.5, 4.0);
+      b.box('rock', [0, 7.6, -12.0], [7.8, 1.1, 2.2]);
+      for (const x of [-12.7, 12.7]) {
+        b.box('trim', [x, 11.8, -12], [4.4, 0.35, 4.5]);
+        for (let i = -1; i <= 1; i++) b.block('rock', x + i * 1.2, -12, 0.65, 0.9, 4.25, 11.95);
+        b.cyl('gold', x, 12.7, -12, 0.16, 0.3);
+        b.box('fabric', [x, 10.5, -10.1], [1.0, 2.1, 0.08], [0, 0, x < 0 ? -0.12 : 0.12]);
+      }
+      // A distant keep facade gives the establishing view a second depth layer.
+      b.block('brick', 0, -21.5, 10.5, 8.5, 1.6);
+      b.box('trim', [0, 8.95, -21.5], [11.3, 0.4, 2.0]);
+      for (const x of [-3.2, 0, 3.2]) b.box('dark', [x, 3.0, -20.6], [1.15, 4.2, 0.08]);
+      for (const x of [-6, 6]) {
+        b.cyl('darkwood', x, 1.05, -5.5, 0.09, 2.1);
+        b.cyl('gold', x, 2.05, -5.5, 0.38, 0.18);
+        b.add('cone', 'glow', [x, 2.45, -5.5], [0.22, 0.6, 0.22]);
+        b.lights.push({ p: [x, 2.45, -5.3], c: '#ff9b4f', i: 6, d: 9 });
+      }
+      for (let i = 0; i < 7 * k; i++) b.box(i % 2 ? 'trim' : 'rock', [b.rnd(-7, 7), 0.035, b.rnd(-8, 8)], [b.rnd(0.25, 0.8), 0.025, b.rnd(0.25, 0.8)]);
+      return { center: [0, 0, 4], courtyard: [0, 0, 8], gateApproach: [0, 0, -6], westYard: [-5.5, 0, 5], eastYard: [5.5, 0, 5] };
+    } },
+  themePark: { interior: false, w: 38, d: 34, h: 18, palette: 'golden', particles: 'glow',
+    description: 'Colourful amusement park midway with a large illuminated Ferris wheel, carousel pavilion, ticket kiosks, food stalls, pennant strings and landscaped paths.',
+    build: (b, { k }) => {
+      b.ground('grass', 120);
+      b.box('concrete', [0, 0.02, 3], [25, 0.05, 25]);
+      // Ferris wheel: spoke geometry, gondolas and a raised hub behind the visitor plaza.
+      const cx = -10, cy = 5.3, cz = -9, radius = 4.2;
+      b.block('dark', cx - 2.4, cz, 0.55, 5.5, 0.55);
+      b.block('dark', cx + 2.4, cz, 0.55, 5.5, 0.55);
+      b.cyl('gold', cx, cy, cz, 0.62, 0.42, [Math.PI / 2, 0, 0]);
+      for (let i = 0; i < 12; i++) {
+        const a = i * Math.PI / 6;
+        b.box('metal', [cx + Math.cos(a) * radius / 2, cy + Math.sin(a) * radius / 2, cz], [0.08, radius, 0.08], [0, 0, a]);
+        const gx = cx + Math.cos(a) * radius, gy = cy + Math.sin(a) * radius;
+        b.box('fabric', [gx, gy - 0.2, cz + 0.18], [0.72, 0.55, 0.65]);
+        b.box('gold', [gx, gy + 0.1, cz + 0.18], [0.78, 0.08, 0.68]);
+      }
+      b.cyl('metal', cx, cy, cz, radius + 0.08, 0.1, [Math.PI / 2, 0, 0]);
+      // Carousel with striped canopy, warm bulbs and animal-shaped low-poly silhouettes.
+      b.cyl('gold', 8, 0.35, -7, 3.0, 0.28);
+      b.cyl('metal', 8, 2.5, -7, 0.18, 4.3);
+      b.cyl('fabric', 8, 4.55, -7, 3.5, 0.28);
+      b.add('cone', 'gold', [8, 5.25, -7], [2.8, 1.25, 2.8]);
+      for (let i = 0; i < 10; i++) {
+        const a = i * Math.PI * 2 / 10;
+        const x = 8 + Math.cos(a) * 2.1, z = -7 + Math.sin(a) * 2.1;
+        b.cyl('gold', x, 1.3, z, 0.045, 2.1);
+        b.add('ball', 'fabric', [x, 0.9, z], [0.38, 0.5, 0.24]);
+        b.lamp(x, 4.25, z, '#ffe09b', 2.5);
+      }
+      // Ticket and concession kiosks are staged around, not across, the clear central route.
+      for (const x of [-13, 13]) {
+        b.block('brick', x, 6.4, 3.2, 2.7, 2.2);
+        b.box('trim', [x, 2.85, 5.3], [3.3, 0.18, 2.25]);
+        b.box('glass', [x, 1.85, 5.25], [1.6, 0.9, 0.06]);
+        b.box('glow', [x, 3.1, 5.3], [2.4, 0.12, 0.08]);
+      }
+      for (let i = 0; i < 12; i++) {
+        const x = -11 + i * 2;
+        b.box('fabric', [x, 8.2, 0], [0.65, 0.38, 0.06], [0, 0, i % 2 ? 0.18 : -0.18]);
+      }
+      b.box('glow', [0, 7.7, 0], [22, 0.06, 0.06]);
+      return { center: [0, 0, 5], plaza: [0, 0, 9], ticketLine: [-13, 0, 10], carouselApproach: [8, 0, -2], wheelView: [-8, 0, 1] };
+    } },
+  harbor: { interior: false, w: 38, d: 34, h: 18, palette: 'golden', particles: 'dust',
+    description: 'Busy stylised commercial harbour with deep blue water, timber pier, moored boats, stacked shipping containers, warehouse facade, dock crane and navigation lights.',
+    build: (b, { k }) => {
+      b.ground('water', 140);
+      b.box('water', [0, -0.015, 0], [120, 0.08, 120]);
+      // Timber pier and marked loading lane; keep its walking surface free of collision solids.
+      b.box('wood', [0, 0.08, 2], [22, 0.16, 12]);
+      for (let z = -3; z <= 7; z += 1.2) b.box('darkwood', [0, 0.17, z], [22, 0.035, 0.06]);
+      for (const x of [-10, -6, 6, 10]) {
+        b.cyl('darkwood', x, 0.7, -3.0, 0.14, 1.4);
+        b.cyl('darkwood', x, 0.7, 7.0, 0.14, 1.4);
+        b.box('gold', [x, 1.42, -3], [0.28, 0.12, 0.28]);
+      }
+      // Warehouse and cold-storage boxes on the far quay.
+      b.block('concrete', 0, -15.3, 13.5, 6.4, 3.2);
+      b.box('trim', [0, 6.55, -15.3], [14, 0.3, 3.35]);
+      for (const x of [-4.5, 0, 4.5]) b.box('dark', [x, 2.7, -13.64], [2.1, 3.4, 0.08]);
+      for (const x of [-12, 12]) {
+        b.block('safety', x, -8.2, 3.6, 2.8, 2.5);
+        for (let y = 0.35; y < 2.6; y += 0.7) b.box('trim', [x, y, -6.9], [3.5, 0.06, 0.08]);
+      }
+      // Dock crane, hook and container handling gantry.
+      b.block('metal', 15.5, -5.0, 0.55, 10.5, 0.55);
+      b.block('metal', 15.5, -5.0, 0.55, 10.5, 0.55);
+      b.box('metal', [12.8, 10.5, -5], [6.0, 0.35, 0.45]);
+      b.box('metal', [10.3, 7.8, -5], [0.28, 5.6, 0.28]);
+      b.box('dark', [10.3, 5.1, -5], [0.08, 2.1, 0.08]);
+      b.cyl('gold', 10.3, 3.9, -5, 0.18, 0.12);
+      // Two moored vessels with cabin, deck stripe, bow and navigation lamps.
+      for (const x of [-10, 10]) {
+        b.box('dark', [x, 0.3, 10], [4.6, 0.52, 8.0]);
+        b.box('metal', [x, 0.62, 9.8], [2.1, 0.65, 3.0]);
+        b.box('glass', [x, 1.05, 9.5], [1.4, 0.55, 1.0]);
+        b.box('safety', [x, 0.58, 6.2], [4.1, 0.06, 0.18]);
+        b.lamp(x - 1.8, 1.2, 8.2, '#ff5b4e', 2);
+        b.lamp(x + 1.8, 1.2, 8.2, '#58d7a9', 2);
+      }
+      return { center: [0, 0, 2], pier: [0, 0, 4], pierEnd: [0, 0, -3], westLookout: [-7, 0, 5], eastLoadingLane: [7, 0, 5] };
+    } },
+  greenhouse: { interior: true, w: 24, d: 20, h: 6, palette: 'afternoon', particles: 'dust',
+    description: 'Large botanical glasshouse with steel ribs, glass roof, tropical planting beds, hanging baskets, propagation benches, misting lines and a clear central visitor aisle.',
+    build: (b, { w, d, h, k }) => {
+      b.shell(w, d, h, 'tile', 'glass', false);
+      for (const x of [-10, -5, 0, 5, 10]) {
+        b.box('metal', [x, h / 2, 0], [0.12, h, d]);
+        b.box('metal', [x, h + 0.02, 0], [0.12, 0.12, d]);
+      }
+      for (let z = -8; z <= 8; z += 4) {
+        b.box('metal', [0, h - 0.12, z], [w, 0.12, 0.12]);
+        b.box('glass', [0, h - 0.3, z], [w - 0.2, 0.035, 0.08]);
+      }
+      // Long planting beds flank the open visitor aisle.
+      for (const x of [-8, 8]) for (const z of [-5, 0, 5]) {
+        b.block('rock', x, z, 3.6, 0.42, 2.7, 0.12);
+        for (let i = 0; i < 7 * k; i++) {
+          const px = x + b.rnd(-1.45, 1.45), pz = z + b.rnd(-0.95, 0.95), ph = b.rnd(0.75, 1.8);
+          b.add('cyl', 'leaf', [px, ph / 2 + 0.45, pz], [0.055, ph, 0.055]);
+          b.add('ball', 'foliage', [px, ph + 0.45, pz], [0.32, 0.3, 0.32]);
+        }
+      }
+      for (const x of [-4, 4]) {
+        b.table(x, -6.5, 2.8, 1.1, 'wood', 0.9);
+        b.box('leaf', [x, 1.45, -6.5], [2.3, 0.55, 0.85]);
+        b.lamp(x, 5.15, -6.5, '#c7f0bf', 2.8);
+      }
+      for (let i = 0; i < 9; i++) {
+        const x = -9 + i * 2.25;
+        b.box('darkwood', [x, 5.35, 1], [0.04, 0.06, 0.04]);
+        b.add('ball', 'leaf', [x, 4.85, 1], [0.4, 0.48, 0.4]);
+      }
+      return { center: [0, 0, 2], entry: [0, 0, 8], westAisle: [-3.4, 0, -2], eastAisle: [3.4, 0, -2], propagationBench: [0, 0, -6] };
+    } },
+  redRockCanyon: { interior: false, w: 40, d: 36, h: 20, palette: 'golden', particles: 'dust',
+    description: 'Monumental red-rock canyon with layered sandstone cliffs, isolated hoodoo spires, a turquoise river, a timber footbridge, scattered boulders and a distant waterfall.',
+    build: (b, { k }) => {
+      b.ground('sand', 150);
+      b.box('water', [0, 0.015, -9], [8, 0.03, 24]);
+      // Canyon walls frame the scene while preserving a broad, traversable river corridor.
+      for (const x of [-17, 17]) {
+        b.block('rock', x, -5, 2.6, 15.5, 30);
+        b.box('brick', [x, 11.2, -5], [3.1, 7.0, 30]);
+        for (let z = -16; z <= 8; z += 6) b.box('trim', [x + (x < 0 ? 1 : -1) * 0.85, 7.7, z], [0.22, 3.2, 4.2]);
+      }
+      // Hoodoos and broken sandstone shelves sit behind the visitor route.
+      for (const x of [-11, -7, 7, 11]) {
+        b.block('brick', x, -15, 2.4, 5.8, 3.6);
+        b.add('cone', 'rock', [x, 7.2, -15], [1.7, 3.2, 1.7]);
+        b.box('sand', [x, 10.3, -15], [3.8, 0.45, 4.0]);
+      }
+      // Timber crossing is a visible, walkable visual structure; its deck is not a blocker.
+      b.box('darkwood', [0, 0.23, -9], [11, 0.22, 2.4]);
+      for (const x of [-5, -2.5, 0, 2.5, 5]) {
+        b.box('wood', [x, 0.72, -9], [0.12, 1.0, 0.12]);
+        for (const z of [-10.0, -8.0]) b.box('wood', [x, 0.92, z], [0.12, 0.12, 0.1]);
+      }
+      for (const x of [-13, 13]) {
+        b.add('cone', 'brick', [x, 6.0, -2], [2.0, 8.0, 2.0]);
+        b.box('rock', [x, 10.2, -2], [4.0, 0.55, 3.4]);
+      }
+      b.box('water', [0, 3.0, -20], [5.4, 6.0, 0.18]);
+      for (const x of [-2.1, 2.1]) b.box('glow', [x, 2.8, -19.82], [0.12, 5.5, 0.05]);
+      for (let i = 0; i < 16 * k; i++) {
+        const x = b.rnd(-14, 14), z = b.rnd(-17, 13);
+        if (Math.abs(x) > 8) b.add('ball', 'rock', [x, 0.28, z], [b.rnd(0.35, 0.95), b.rnd(0.3, 0.75), b.rnd(0.35, 0.9)]);
+      }
+      return { center: [0, 0, 6], trail: [0, 0, 11], bridge: [0, 0, -9], westBank: [-9, 0, -8], eastBank: [9, 0, -8], overlook: [0, 0, 14] };
+    } },
+
   historic: { interior: false, w: 30, d: 30, h: 12, palette: 'golden', particles: 'dust', description: 'Classical forum: colonnade, temple, steps, braziers. style: stone | brick.', build: (b, { style }) => {
     b.ground('sand'); b.box('marble', [0, 0.01, -2], [20, 0.02, 14]);
     const m = style === 'brick' ? 'brick' : 'marble';
