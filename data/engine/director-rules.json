@@ -115,7 +115,10 @@
       "set": "cine_cityBusInterior",
       "mark": "aisle",
       "keywords": [
-        "bus",
+        "passenger bus",
+        "bus ride",
+        "my bus",
+        "on my bus",
         "inside the bus",
         "on the bus",
         "city bus",
