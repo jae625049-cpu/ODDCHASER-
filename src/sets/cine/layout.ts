@@ -352,7 +352,7 @@ export const TEMPLATES: Record<string, Template> = {
       b.box('glow', [x, towerH + 0.08, -23], [0.1, 0.12, 0.1]);
     }
     for (const x of [-3.5, 3.5]) { b.cyl('metal', x, 3.0, 7.2, 0.045, 6); b.box('safety', [x, 5.9, 7.2], [0.38, 0.22, 0.04]); }
-    return { center: [0, 0, 0], access: [-8.6, 0, 7.3], skyline: [0, 0, -7.5], hvacSide: [7, 0, -2.6], safeArea: [0, 0, 4.2] };
+    return { center: [0, 0, 0], access: [-5.7, 0, 7.3], skyline: [0, 0, -7.5], hvacSide: [7, 0, -2.6], safeArea: [0, 0, 4.2] };
   } },
   school: { interior: true, w: 14, d: 12, h: 3.8, palette: 'interior', description: 'style: classroom | lecture | library.', build: (b, { w, d, h, style }) => {
     b.shell(w, d, h, style === 'library' ? 'floor' : 'tile', 'wall', style !== 'library');
