@@ -34,8 +34,11 @@ actor at the path position where sitting begins, blends into the seated rig, and
 blends out through the authored furniture exit offset.
 
 pickup, receive, hold and food/drink actions attach a hand prop using the existing hand bone.
-putDown, release and give detach it at a deterministic phase. drink defaults to cup, while
-eat defaults to sandwich. Hand targets may be named rig landmarks or actor-relative points.
+When a matching placed shot prop exists, the director resolves its world position into actor-local
+IK space; the nearest matching static world instance is hidden while held, preventing a duplicate
+copy on the table and in the hand. putDown, release and give detach it at a deterministic phase.
+A released world prop reappears at its authored anchor. drink defaults to cup, while eat defaults
+to sandwich. Hand targets may be named rig landmarks, placed props or actor-relative points.
 For two-actor interaction, author both actors with matching handshake cues and reciprocal
 targetActor / targetAnchor values. Actor anchor targets include head, headTop, chest, hips, handL and handR.
 
