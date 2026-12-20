@@ -45,7 +45,10 @@ export type CharacterPerformanceSample = {
   supportReleaseDuration?: number;
 };
 
+export type CharacterWardrobePreset = "casual" | "sporty" | "formal" | "work" | "winter" | "rain" | "medical" | "chef";
+
 export const CHARACTER_ACTIONS: readonly CharacterActionName[];
+export const CHARACTER_WARDROBE_PRESETS: Readonly<Record<CharacterWardrobePreset, Readonly<Partial<Outfit>>>>;
 export function sampleCharacterPerformance(
   actions: CharacterActionSpec[] | undefined,
   t: number,
@@ -55,4 +58,5 @@ export function resolveCharacterOutfit<T extends Outfit & { name?: string; heigh
   cast: T,
   actorId: string,
   wardrobe?: Partial<Outfit>,
+  wardrobePreset?: CharacterWardrobePreset,
 ): T;
