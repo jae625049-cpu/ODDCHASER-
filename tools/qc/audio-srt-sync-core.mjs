@@ -1,20 +1,20 @@
 // Audio/SRT cross-check core. Pure functions are shared by the CLI and self-tests.
 export function parseSrt(input) {
-  const blocks = String(input || '').replace(/^\\uFEFF/, '').trim().split(/\\r?\\n\\s*\\r?\\n/);
+  const blocks = String(input || '').replace(/^\uFEFF/, '').trim().split(/\r?\n\s*\r?\n/);
   const cues = [];
   const stamp = (value) => {
-    const m = /^(\\d{2}):(\\d{2}):(\\d{2}),(\\d{3})$/.exec(value.trim());
+    const m = /^(\d{2}):(\d{2}):(\d{2}),(\d{3})$/.exec(value.trim());
     if (!m) return NaN;
     return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4]) / 1000;
   };
   for (const block of blocks) {
-    const lines = block.split(/\\r?\\n/).map(s => s.trim()).filter(Boolean);
+    const lines = block.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
     const timeLine = lines.find(line => line.includes('-->'));
     if (!timeLine) continue;
-    const [a, b] = timeLine.split('-->').map(s => s.trim().split(/\\s+/)[0]);
+    const [a, b] = timeLine.split('-->').map(s => s.trim().split(/\s+/)[0]);
     const start = stamp(a), end = stamp(b);
     if (Number.isFinite(start) && Number.isFinite(end) && end > start) {
-      cues.push({ index: cues.length + 1, start, end, text: lines.filter(s => s !== timeLine && !/^\\d+$/.test(s)).join(' ') });
+      cues.push({ index: cues.length + 1, start, end, text: lines.filter(s => s !== timeLine && !/^\d+$/.test(s)).join(' ') });
     }
   }
   return cues;
@@ -38,7 +38,7 @@ export function analyzeCueSilence(cues, silences, audioDuration) {
       issues.push({ severity: 'error', cue: cue.index, code: 'CUE_OUTSIDE_AUDIO', message: 'Subtitle cue extends beyond the voiceover.' });
     }
     const silent = silences.reduce((sum, interval) => sum + overlapDuration(cue, interval), 0);
-    const ratio = Math.min(1, silent / duration);
+    const ratio = duration > 0 ? Math.min(1, silent / duration) : 1;
     totalSilentSeconds += Math.min(duration, silent);
     if (ratio >= 0.65 && duration >= 0.45) {
       issues.push({ severity: 'warning', cue: cue.index, code: 'MOSTLY_SILENT', silenceRatio: Number(ratio.toFixed(3)), message: 'Most of this subtitle cue overlaps detected silence; inspect its timing.' });
