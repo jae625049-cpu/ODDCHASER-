@@ -369,7 +369,7 @@ export function evalActor(
   }
 
   // Performance actions overlay the authored pose without changing the canonical mesh.
-  if (performance.gait && (performance.weight || 0) > 0) {
+  if (performance.gait && !loco.moving && (performance.weight || 0) > 0) {
     // walk/run actions animate in place; authored path waypoints remain responsible for travel.
     const actionGait = gaitPose(performance.gait, performance.gaitPhase || 0);
     pose = blendPose(pose, actionGait, Math.min(1, (performance.weight || 0) * 0.9));
