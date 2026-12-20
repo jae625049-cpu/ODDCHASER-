@@ -64,6 +64,9 @@ for (const [id, contract] of Object.entries(expanded)) {
   check(L.prims.length >= contract.minPrims, `expanded world ${id}: expected a substantive environment build, got ${L.prims.length} primitives`);
   check(new Set(L.prims.map(p => p.m)).size >= contract.minMaterials, `expanded world ${id}: insufficient material variety`);
   check(Object.keys(L.marks).length >= 4, `expanded world ${id}: needs multiple director staging marks`);
+  const variantEntry = { ...entry, params: { ...entry.params, seed: (entry.params?.seed ?? 1) + 7919 } };
+  const variantLayout = buildLayout(variantEntry);
+  check(JSON.stringify(L.prims) !== JSON.stringify(variantLayout.prims), `expanded world ${id}: deterministic variant seed must alter environmental dressing`);
 }
 
 console.log(failed ? `${failed} FAILED` : `ALL PASS (${Object.keys(environments).length} environments)`);
