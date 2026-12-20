@@ -3,7 +3,8 @@ name: ODDCHASER — Universal AI Production (60 FPS)
 # ONE-CLICK PRODUCTION
 # Net Worth episode 1 production trigger: use the committed 9m22 master voiceover and synchronized SRT.
 # Dispatch with the repository-relative MP3/SRT paths for the episode to produce.
-# These defaults target the complete Net Worth Episode 1 master; push events remain validation-only.
+# These defaults target the complete Net Worth Episode 1 master.
+# SAFETY: dispatch-only. Pull-request and push validation runs in the separate no-render static QC workflow.
 on:
   workflow_dispatch:
     inputs:
@@ -22,57 +23,6 @@ on:
         required: true
         default: "Net_Worth_Voiceover_Subtitles.srt"
         type: string
-  # Production engine regression and preflight validation on protected feature/production branches.
-  push:
-    branches: [fix/wide-shot-auto-framing, feature/time-stop-cinematic-upgrade, feature/cinematic-master-upgrade, production/net-worth-episode-1]
-    paths:
-      - "src/episode/director.ts"
-      - "src/episode/scene.ts"
-      - "src/episode/ShotView.tsx"
-      - "src/episode/Episode.tsx"
-      - "src/episode/overlays.tsx"
-      - "src/episode/validate.ts"
-      - "src/episode/director-registry.ts"
-      - "src/types.ts"
-      - "src/sets/city.tsx"
-      - "src/sets/worldPacks.tsx"
-      - "src/sets/indoor.ts"
-      - "src/sets/outdoor.ts"
-      - "src/sets/cine/index.tsx"
-      - "src/sets/cine/layout.ts"
-      - "src/sets/cine/render.tsx"
-      - "src/**"
-      - "data/engine/**"
-      - "tools/cloud/**"
-      - "tools/production/**"
-      - "tools/qc/**"
-      - "thumbnails/**"
-      - "tools/ai/**"
-      - "package*.json"
-      - "tools/qc/world-pack-selftest.mjs"
-      - "tools/cloud/render-shard.mjs"
-      - "tools/cloud/assemble-shards.mjs"
-      - "tools/cloud/preflight-render.mjs"
-      - "tools/cloud/timing-from-srt.mjs"
-      - "tools/production/pre-render-gate.mjs"
-      - "tools/production/lib/story-director-core.mjs"
-      - "tools/qc/story-director-selftest.mjs"
-      - "src/episode/selftest.ts"
-      - "data/engine/story-lexicon.json"
-      - "data/engine/director-rules.json"
-      - "data/engine/character-design-lock.json"
-      - "tools/qc/character-design-lock.mjs"
-      - "src/episode/audit.ts"
-      - "src/episode/smart-layout.ts"
-      - "tools/qc/wide-shot-framing-selftest.mjs"
-      - "tools/ai/apply-shot-repair.mjs"
-      - "tools/ai/pipeline-selftest.mjs"
-      - "package.json"
-      - "tools/qc/contact-sheet.mjs"
-      - "tools/qc/contact-sheet-plan.mjs"
-      - "tools/qc/contact-sheet-plan-selftest.mjs"
-      - ".github/workflows/ODDCHASER_GITHUB_UNIVERSAL_PRODUCTION.yml"
-
 permissions:
   contents: read
   actions: read
