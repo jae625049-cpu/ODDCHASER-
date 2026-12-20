@@ -14,13 +14,13 @@ const audio = audioArg ? path.resolve(audioArg) : '';
 const srt = srtArg ? path.resolve(srtArg) : '';
 const run = (cmd, commandArgs) => {
   const r = spawnSync(cmd, commandArgs, { encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
-  if (r.error) throw new Error(\`Cannot run \${cmd}: \${r.error.message}\`);
-  if (r.status !== 0) throw new Error(\`\${cmd} failed: \${r.stderr || r.stdout}\`);
+  if (r.error) throw new Error(\`Cannot run ${cmd}: ${r.error.message}\`);
+  if (r.status !== 0) throw new Error(\`${cmd} failed: ${r.stderr || r.stdout}\`);
   return r;
 };
 function main() {
   if (!audio || !srt) throw new Error('Usage: node tools/qc/audio-srt-sync.mjs <voiceover.mp3> <subtitles.srt>');
-  for (const file of [audio, srt]) if (!fs.existsSync(file)) throw new Error(\`Missing input: \${file}\`);
+  for (const file of [audio, srt]) if (!fs.existsSync(file)) throw new Error(\`Missing input: ${file}\`);
   const probe = run('ffprobe', ['-v','error','-show_entries','format=duration','-of','default=noprint_wrappers=1:nokey=1',audio]);
   const duration = Number(probe.stdout.trim());
   if (!Number.isFinite(duration) || duration <= 0) throw new Error('Could not determine voiceover duration.');
