@@ -25,8 +25,8 @@ eat, wave, point, handshake, give, receive, hug, push, punch, block, dodge, kick
 The cinematic director conservatively recognizes explicit physical verbs in narration (for example,
 "picked up", "drank", "ate", "waved", "shook hands", "sat down", and "stood up") and creates
 shot-relative action cues for the hero and relevant visible partner. Manually authored performance
-arrays take precedence. Walk/run actions drive gait cycles in place; authored path waypoints remain
-responsible for moving the actor through the set.
+arrays take precedence. Walk/run actions reuse an authored path when present; otherwise the
+director creates a short, deterministic forward travel path from the actor's root and heading.
 
 Furniture sit/stand cues use the actor's existing support/furniture anchor. A sit cue captures the
 actor at the path position where sitting begins, blends into the seated rig, and a later stand cue
@@ -40,9 +40,14 @@ targetActor / targetAnchor values. Actor anchor targets include head, headTop, c
 
 ## Wardrobe
 
-wardrobe may override the outfit of supporting cast for a shot. It is explicit, deterministic,
-and does not randomize between frames. The canonical hero outfit is deliberately ignored by
-this override path; its identity remains governed by the protected cast/design lock.
+wardrobe may explicitly override the outfit of supporting cast for a shot. wardrobePreset
+selects one deterministic preset: casual, sporty, formal, work, winter, rain, medical or chef.
+A custom wardrobe override is applied after the preset. Presets never randomize between frames.
+The canonical hero outfit is deliberately ignored by both override paths; its identity remains
+governed by the protected cast/design lock.
+
+Example: set wardrobePreset to "formal" for a supporting actor, or combine wardrobePreset "work"
+with a one-off wardrobe override such as { "topColor": "#725A40" }.
 
 ## Runtime guarantees
 
