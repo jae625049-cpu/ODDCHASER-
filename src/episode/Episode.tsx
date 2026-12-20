@@ -22,7 +22,11 @@ export const calculateEpisodeMetadata: CalculateMetadataFunction<EpisodeProps> =
     if (!r.ok) throw new Error(`no timing.json — run: node tools/episode.mjs draft ${props.slug}`);
     return r.json();
   });
-  const hasMix = await fetch(staticFile(`${base}/mix.wav`), { method: 'HEAD' }).then(r => r.ok).catch(() => false);
+  // Cloud video workers and preflight are intentionally muted and do not build the mix yet.
+  // Respect an explicit caller decision so a missing optional mix never creates a noisy 404.
+  const hasMix = typeof props.hasMix === 'boolean'
+    ? props.hasMix
+    : await fetch(staticFile(`${base}/mix.wav`), { method: 'HEAD' }).then(r => r.ok).catch(() => false);
   const problems = validate(episode);
   if (problems.length) {
     const msg = `episode "${props.slug}" has ${problems.length} problem(s):\n- ` + problems.join('\n- ');
