@@ -70,6 +70,28 @@ export type Face = {
 export type Key<T> = { t: number; v: T; blend?: number };
 
 
+export type CharacterActionName =
+  | 'walk' | 'run' | 'sit' | 'stand' | 'reach' | 'pickup' | 'hold'
+  | 'putDown' | 'release' | 'drink' | 'eat' | 'wave' | 'point'
+  | 'handshake' | 'give' | 'receive' | 'hug' | 'push' | 'punch'
+  | 'block' | 'dodge' | 'kick' | 'talkGesture';
+
+export type CharacterAction = {
+  t: number; // shot-relative seconds; episode word cues are resolved by the director
+  type: CharacterActionName;
+  duration?: number;
+  hand?: 'L' | 'R' | 'both';
+  target?: Reach['to']; // semantic rig landmark or root-local point in metres
+  targetActor?: string; // use a second actor as a live IK target
+  targetAnchor?: 'head' | 'headTop' | 'chest' | 'hips' | 'handL' | 'handR';
+  prop?: string;
+  pose?: string;
+  expression?: string | Face;
+  intensity?: number;
+  blendIn?: number;
+  blendOut?: number;
+};
+
 export type ActingRole =
   | 'hero' | 'merchant' | 'parent' | 'medical' | 'patient-child'
   | 'hospital-staff' | 'bystander' | 'customer';
@@ -105,6 +127,8 @@ export type ActorInShot = {
   look?: string | Vec3 | 'camera'; // head looks at actor id / point
   talk?: [number, number][]; // mouth flaps during these intervals
   hold?: { L?: string; R?: string }; // props in hands
+  performance?: CharacterAction[]; // deterministic hand/body action timeline
+  wardrobe?: Partial<Outfit>; // explicit supporting-cast costume override; hero remains locked
   scale?: number;
   support?: ActorSupport; // explicit seat/bed support; prevents pose tracks from standing inside furniture
   acting?: ActingDirective; // deterministic, scene-aware director cues; explicit keys win in manual mode
@@ -195,6 +219,7 @@ export type Place = Vec3 | string;
 export type EpisodeActor = Omit<ActorInShot, 'pos' | 'path' | 'look'> & {
   pos?: Place;
   path?: { t: number | string; pos: Place; gait?: Gait; rot?: number }[]; // t may be a word cue
+  performance?: (Omit<CharacterAction, 't'> & { t: number | string })[]; // supports word cue timestamps
   look?: string | Place | 'camera';
 };
 
