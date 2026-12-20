@@ -44,14 +44,14 @@ class B {
     this.solids.push({ id: `solid-${this.n++}`, center: [x, y + h / 2, z], halfExtents: [w / 2, h / 2, d / 2] });
   }
   block(m: string, x: number, z: number, w: number, h: number, d: number, y = 0) { this.box(m, [x, y + h / 2, z], [w, h, d]); this.solid(x, z, w, h, d, y); }
-  chair(x: number, z: number, face = 0, m = 'fabric', id?: string) {
+  chair(x: number, z: number, face = 0, m = 'fabric', id?: string, exitSide = 1) {
     const c = Math.cos(face), s = Math.sin(face);
     const at = (lx: number, y: number, lz: number): V3 => [x + lx * c + lz * s, y, z - lx * s + lz * c];
     this.box(m, at(0, 0.47, 0), [0.48, 0.08, 0.46], [0, face, 0]);
     this.box(m, at(0, 0.8, -0.2), [0.48, 0.56, 0.06], [0, face, 0]);
     for (const lx of [-0.2, 0.2]) for (const lz of [-0.18, 0.18]) this.box('dark', at(lx, 0.22, lz), [0.04, 0.44, 0.04]);
     this.solid(x, z, 0.5, 0.5, 0.5);
-    if (id) this.seats[id] = { kind: 'chair', center: [x, 0, z], halfExtents: [0.25, 0.5, 0.25], seatHeight: 0.5, exit: at(0, 0, 0.75) };
+    if (id) this.seats[id] = { kind: 'chair', center: [x, 0, z], halfExtents: [0.25, 0.5, 0.25], seatHeight: 0.5, exit: at(0, 0, 0.75 * exitSide) };
   }
   table(x: number, z: number, w: number, d: number, m = 'wood', h = 0.75) {
     this.box(m, [x, h, z], [w, 0.07, d]);
@@ -253,12 +253,12 @@ export const TEMPLATES: Record<string, Template> = {
     let seat = 0;
     for (const x of [-3.2, -1.6, 0, 1.6, 3.2]) {
       // Leave a real stand-up pocket between the rear row and the conference table.
-      b.chair(x, -2.95, 0, 'dark', `boardSeat${++seat}`);
-      b.chair(x, 0.45, Math.PI, 'dark', `boardSeat${++seat}`);
+      b.chair(x, -2.95, 0, 'dark', `boardSeat${++seat}`, -1);
+      b.chair(x, 0.45, Math.PI, 'dark', `boardSeat${++seat}`, -1);
     }
     // Side chairs are set beyond the table ends so their exit marks remain walkable.
-    b.chair(-5.6, -0.9, Math.PI / 2, 'accent', `boardSeat${++seat}`);
-    b.chair(5.6, -0.9, -Math.PI / 2, 'accent', `boardSeat${++seat}`);
+    b.chair(-5.6, -0.9, Math.PI / 2, 'accent', `boardSeat${++seat}`, -1);
+    b.chair(5.6, -0.9, -Math.PI / 2, 'accent', `boardSeat${++seat}`, -1);
     b.block('dark', 0, -6.1, 5.8, 2.0, 0.42, 0.7);
     b.box('screen', [0, 2.05, -5.86], [5.25, 1.55, 0.035]);
     b.cabinet(-6.8, 3.6, 2.1, 1.0, 0.55, 'darkwood');
@@ -282,7 +282,7 @@ export const TEMPLATES: Record<string, Template> = {
     b.block('dark', 0, -6.25, 4.8, 1.35, 0.28, 0.8);
     b.box('glass', [0, 1.8, -6.05], [4.6, 1.4, 0.045]);
     b.monitor(-1.35, 2.35, -6.0, 0.8, 0.45);
-    b.chair(1.15, -5.35, Math.PI, 'dark', 'driverSeat');
+    b.chair(1.15, -5.35, Math.PI, 'dark', 'driverSeat', -1);
     let seat = 0;
     for (const z of [-3.8, -1.3, 1.2, 3.7, 5.8]) {
       b.chair(-2.0, z, Math.PI / 2, 'accent', `passengerSeat${++seat}`);
