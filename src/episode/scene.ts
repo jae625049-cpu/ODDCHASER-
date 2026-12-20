@@ -390,10 +390,20 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
       smoothFov /= totalWeight;
     }
 
+    // During a same-set flowing cut, anchor the route to the previous shot's final lens.
+    // Gradually introduce look-ahead corrections over the authored camera blend so frame zero
+    // is exactly continuous rather than inheriting a future shot's avoidance offset immediately.
+    const flowWeight = flow?.on && prevEnd
+      ? ease(Math.min(1, Math.max(0, tt / Math.max(0.1, flow.camBlend))))
+      : 1;
+    const plannedPos = current.dPos.clone().lerp(smoothPos, flowWeight);
+    const plannedLook = current.dLook.clone().lerp(smoothLook, flowWeight);
+    const plannedFov = current.dFov + (smoothFov - current.dFov) * flowWeight;
+
     const candidateAt = (alpha: number) => {
-      const dPos = smoothPos.clone().lerp(current.dPos, alpha);
-      const dLook = smoothLook.clone().lerp(current.dLook, alpha);
-      const dFov = smoothFov + (current.dFov - smoothFov) * alpha;
+      const dPos = plannedPos.clone().lerp(current.dPos, alpha);
+      const dLook = plannedLook.clone().lerp(current.dLook, alpha);
+      const dFov = plannedFov + (current.dFov - plannedFov) * alpha;
       const cam: CamState = {
         ...current.raw,
         pos: current.raw.pos.clone().add(dPos),
