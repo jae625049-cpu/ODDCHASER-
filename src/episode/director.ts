@@ -102,7 +102,7 @@ function applyActionGaitToPath(
     );
     if (!action || point.gait === action.type) return point;
     changed = true;
-    return { ...point, gait: action.type };
+    return { ...point, gait: action.type as 'walk' | 'run' };
   });
   return changed ? updated : path;
 }
