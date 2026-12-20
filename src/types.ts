@@ -70,6 +70,28 @@ export type Face = {
 export type Key<T> = { t: number; v: T; blend?: number };
 
 
+export type CharacterActionName =
+  | 'walk' | 'run' | 'sit' | 'stand' | 'reach' | 'pickup' | 'hold'
+  | 'putDown' | 'release' | 'drink' | 'eat' | 'wave' | 'point'
+  | 'handshake' | 'give' | 'receive' | 'hug' | 'push' | 'punch'
+  | 'block' | 'dodge' | 'kick' | 'talkGesture';
+
+export type CharacterAction = {
+  t: number; // shot-relative seconds; episode word cues are resolved by the director
+  type: CharacterActionName;
+  duration?: number;
+  hand?: 'L' | 'R' | 'both';
+  target?: Reach['to']; // semantic rig landmark or root-local point in metres
+  targetActor?: string; // use a second actor as a live IK target
+  targetAnchor?: 'head' | 'headTop' | 'chest' | 'hips' | 'handL' | 'handR';
+  prop?: string;
+  pose?: string;
+  expression?: string | Face;
+  intensity?: number;
+  blendIn?: number;
+  blendOut?: number;
+};
+
 export type ActingRole =
   | 'hero' | 'merchant' | 'parent' | 'medical' | 'patient-child'
   | 'hospital-staff' | 'bystander' | 'customer';
@@ -87,9 +109,14 @@ export type ActorSupport = {
   seatHeight?: number; // world-space top of the sitting surface; defaults from the set registry
   pose?: string; // stable seated/resting base pose, defaults to "sit"
   exit?: Vec3; // local-space direction/distance used when standing up
+  enterAt?: number; // shot-relative second when the character begins sitting
+  enterDuration?: number; // smooth sit-down duration; default 0.85 s
   releaseAt?: number; // shot-relative second when the character begins to stand
   releaseDuration?: number; // smooth stand-up duration; default 0.85 s
 };
+
+export type CharacterWardrobePreset =
+  | 'casual' | 'sporty' | 'formal' | 'work' | 'winter' | 'rain' | 'medical' | 'chef';
 
 export type ActorInShot = {
   id: string; // key into episode.cast
@@ -105,6 +132,9 @@ export type ActorInShot = {
   look?: string | Vec3 | 'camera'; // head looks at actor id / point
   talk?: [number, number][]; // mouth flaps during these intervals
   hold?: { L?: string; R?: string }; // props in hands
+  performance?: CharacterAction[]; // deterministic hand/body action timeline
+  wardrobe?: Partial<Outfit>; // explicit supporting-cast costume override; hero remains locked
+  wardrobePreset?: CharacterWardrobePreset; // deterministic look preset for supporting cast
   scale?: number;
   support?: ActorSupport; // explicit seat/bed support; prevents pose tracks from standing inside furniture
   acting?: ActingDirective; // deterministic, scene-aware director cues; explicit keys win in manual mode
@@ -192,9 +222,10 @@ export type ShotFx = {
 // Positions may be a set mark name ("desk") or "mark+x,y,z" offsets ("sidewalk+1.5,0,0").
 export type Place = Vec3 | string;
 
-export type EpisodeActor = Omit<ActorInShot, 'pos' | 'path' | 'look'> & {
+export type EpisodeActor = Omit<ActorInShot, 'pos' | 'path' | 'look' | 'performance'> & {
   pos?: Place;
   path?: { t: number | string; pos: Place; gait?: Gait; rot?: number }[]; // t may be a word cue
+  performance?: (Omit<CharacterAction, 't'> & { t: number | string })[]; // supports word cue timestamps
   look?: string | Place | 'camera';
 };
 

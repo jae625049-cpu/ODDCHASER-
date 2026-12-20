@@ -58,9 +58,16 @@ function prepareShotActors(shot: Shot3D, words: Words, setKey: string, duration:
     poses: a.poses?.map(k => ({ ...k, t: cue(k.t as number | string, words, 0) })),
     faces: a.faces?.map(k => ({ ...k, t: cue(k.t as number | string, words, 0) })),
     path: a.path?.map(w => ({ ...w, t: cue(w.t as number | string, words, 0) })),
+    performance: a.performance?.map(action => ({ ...action, t: cue(action.t as number | string, words, 0) })),
   }, setKey));
   actors = directActorStaging(actors, SETS[setKey]).actors;
-  actors = directActorPerformance(shot, actors, duration);
+  const directorShot = {
+    ...shot,
+    props: (shot.props || []).flatMap(prop => prop.pos === undefined
+      ? []
+      : [{ type: prop.type, pos: place(prop.pos, setKey) }]),
+  };
+  actors = directActorPerformance(directorShot, actors, duration);
   preparedActorCache.set(shot, { setKey, words, duration, actors });
   return actors;
 }
@@ -290,8 +297,13 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     const finalTargetsFor = (camera: CamState): Record<string, ActorState> => {
       let finalStates = aa.map((a, i) => {
         const at = actorTime(a, tt);
-        return evalActor(a, cast[a.id] || cast.hero, at, seeds[i], target =>
-          target === 'camera' ? camera.pos : typeof target === 'string' ? fs[target]?.anchors.head : new THREE.Vector3(...target), ctx.start + at);
+        return evalActor(a, cast[a.id] || cast.hero, at, seeds[i], target => {
+          if (target === 'camera') return camera.pos;
+          if (typeof target !== 'string') return new THREE.Vector3(...target);
+          const actorAnchor = /^actor:(.+):(head|headTop|chest|hips|handL|handR)$/.exec(target);
+          if (actorAnchor) return fs[actorAnchor[1]]?.anchors[actorAnchor[2] as keyof ActorState['anchors']];
+          return fs[target]?.anchors.head;
+        }, ctx.start + at);
       });
       if (flow?.on && prevEnd && tt < flow.actorBlend) {
         const k = ease(tt / flow.actorBlend);
@@ -478,8 +490,13 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
 
   const evaluateFinalStates = (camera: CamState) => actors.map((a, i) => {
     const at = actorTime(a, t);
-    return evalActor(a, cast[a.id] || cast.hero, at, seeds[i], target =>
-      target === 'camera' ? camera.pos : typeof target === 'string' ? first[target]?.anchors.head : new THREE.Vector3(...target), ctx.start + at);
+    return evalActor(a, cast[a.id] || cast.hero, at, seeds[i], target => {
+      if (target === 'camera') return camera.pos;
+      if (typeof target !== 'string') return new THREE.Vector3(...target);
+      const actorAnchor = /^actor:(.+):(head|headTop|chest|hips|handL|handR)$/.exec(target);
+      if (actorAnchor) return first[actorAnchor[1]]?.anchors[actorAnchor[2] as keyof ActorState['anchors']];
+      return first[target]?.anchors.head;
+    }, ctx.start + at);
   });
   const applyFlowActorBlend = (next: ActorState[]) => {
     if (flow?.on && prevEnd && t < flow.actorBlend) {
@@ -509,7 +526,7 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
 
   const byId: Record<string, ActorState> = {};
   states.forEach(s => { if (!byId[s.spec.id]) byId[s.spec.id] = s; });
-  const props = (shot.props || []).map(p => {
+  const resolvedProps = (shot.props || []).map(p => {
     let pos = place(p.pos, setKey);
     if (p.follow) {
       // ride along under an actor (e.g. a skateboard), optionally switching actor at given times
@@ -523,5 +540,25 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     const path = p.follow || !p.path ? undefined : p.path.map(k => ({ ...k, t: cue(k.t as number | string, words, 0) }));
     return { ...p, pos, path, ...(ignite !== undefined ? { ignite: cue(ignite, words, 0) } : {}) } as PropSpec;
   });
+
+  // A world prop transfers to the actor's hand when its matching pickup/receive action attaches
+  // it. Hide only the nearest matching static instance; other objects of the same type remain.
+  const claimedHeldPropInstances = new Set<number>();
+  for (const state of states) {
+    for (const propType of [...new Set(Object.values(state.heldProps || {}).filter(Boolean))]) {
+      let nearestIndex = -1;
+      let nearestDistance = Infinity;
+      resolvedProps.forEach((prop, index) => {
+        if (claimedHeldPropInstances.has(index) || prop.follow || prop.path || prop.type !== propType || !prop.pos) return;
+        const distance = Math.hypot(prop.pos[0] - state.pos[0], prop.pos[2] - state.pos[2]);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestIndex = index;
+        }
+      });
+      if (nearestIndex >= 0 && nearestDistance <= 1.45) claimedHeldPropInstances.add(nearestIndex);
+    }
+  }
+  const props = resolvedProps.filter((_prop, index) => !claimedHeldPropInstances.has(index));
   return { setKey, def, palKey, actors, states, byId, cam, swap, frozen, worldTime, worldClock, props, flow, camOut, cameraAdjusted: directedCamera.adjusted, cameraCorrection: directedCamera.correction, cameraBlocker: directedCamera.unresolved };
 }
