@@ -12,7 +12,7 @@ const CINE_MOODS: Record<string, Record<string, string>> = {
   dusk: { accent: '#665f83', fabric: '#93637a', gold: '#c49b83', glow: '#e7b4c5', trim: '#d7c9d4' },
   night: { accent: '#506984', fabric: '#536682', gold: '#c5a66e', glow: '#9fcaff', trim: '#c6d2df' },
 };
-const CINE_VARIANTS: Record<number, Record<string, string>>[] = [
+const CINE_VARIANTS: Array<Record<string, string>> = [
   {},
   { fabric: '#8b694f', accent: '#55756f', gold: '#d8b56a' },
   { fabric: '#6e6685', accent: '#58748a', gold: '#bd9a68' },
@@ -34,7 +34,7 @@ export function toSetDef(id: string, entry: CineEntry): SetDef {
       params: {
         ...entry.params,
         seed: (entry.params?.seed ?? 1) + v * 7919,
-        density: Math.max(0.65, Math.min(1, (entry.params?.density ?? 0.9) + ((v % 3) - 1) * 0.06)),
+        density: Math.max(0.65, Math.min(1, (entry.params?.density ?? 0.9) + (v === 0 ? 0 : v % 2 ? 0.05 : -0.05))),
       },
     }), [v]);
     const activeLayout = React.useMemo(() => v === 0 ? layout : buildLayout(variedEntry), [v, layout, variedEntry]);
