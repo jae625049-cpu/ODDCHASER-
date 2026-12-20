@@ -141,13 +141,19 @@ function narratedActionPlan(text: string, actors: ActorInShot[], duration: numbe
   const partnerActions: CharacterAction[] = [];
 
   selected.forEach((intent, index) => {
+    const usesPartnerHandTarget = ['handshake', 'give', 'receive', 'hug', 'push', 'punch'].includes(intent.type);
+    const defaultReachTarget: Vec3 | undefined =
+      intent.type === 'pickup' ? [-0.34, 0.76, 0.38] :
+      intent.type === 'receive' ? [-0.22, 1.02, 0.36] :
+      undefined;
     const action: CharacterAction = {
       t: Math.max(0, Math.min(Math.max(0, duration - actionDuration), 0.04 + spacing * index)),
       type: intent.type,
       duration: actionDuration,
       hand: 'R',
       ...(intent.prop ? { prop: intent.prop } : {}),
-      ...(intent.partnerTarget && partner ? { targetActor: partner.id, targetAnchor: intent.type === 'handshake' ? 'handR' : 'chest' } : {}),
+      ...(defaultReachTarget ? { target: defaultReachTarget } : {}),
+      ...(intent.partnerTarget && partner && usesPartnerHandTarget ? { targetActor: partner.id, targetAnchor: intent.type === 'handshake' ? 'handR' : 'chest' } : {}),
     };
     primaryActions.push(action);
 
