@@ -22,7 +22,9 @@ director resolves word cues before they reach the actor evaluator.
 Supported action types: walk, run, sit, stand, reach, pickup, hold, putDown, release, drink,
 eat, wave, point, handshake, give, receive, hug, push, punch, block, dodge, kick, talkGesture.
 
-walk and run drive gait cycles in place; authored path waypoints remain responsible for moving the actor through the set. Furniture sitting continues to use the existing explicit support/furniture anchor system.\n\npickup, receive, hold and food/drink actions attach a hand prop using the existing hand bone.
+walk and run drive gait cycles in place; authored path waypoints remain responsible for moving the actor through the set. Furniture sitting continues to use the existing explicit support/furniture anchor system.
+
+pickup, receive, hold and food/drink actions attach a hand prop using the existing hand bone.
 putDown, release and give detach it at a deterministic phase. drink defaults to cup, while
 eat defaults to sandwich. Hand targets may be named rig landmarks or actor-relative points.
 For two-actor interaction, author both actors with matching handshake cues and reciprocal
