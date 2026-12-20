@@ -591,6 +591,29 @@ export const TEMPLATES: Record<string, Template> = {
         b.add('cone', 'glow', [x, 2.45, -5.5], [0.22, 0.6, 0.22]);
         b.lights.push({ p: [x, 2.45, -5.3], c: '#ff9b4f', i: 6, d: 9 });
       }
+      // Dense courtyard paving, wall crenellations and heraldic details enrich close and wide views.
+      for (let x = -7.5; x <= 7.5; x += 1.5) {
+        b.box('trim', [x, 0.035, 3], [0.055, 0.025, 17]);
+        b.box('marble', [x, 0.028, -5.8], [1.25, 0.025, 0.9]);
+      }
+      for (let x = -10; x <= 10; x += 2) {
+        b.box('rock', [x, 8.25, -12.0], [0.85, 0.65, 1.65]);
+        b.box('trim', [x, 7.0, -12.0], [0.16, 0.12, 1.8]);
+      }
+      for (const x of [-10.8, 10.8]) for (const y of [3.0, 5.0, 7.0, 9.0]) {
+        b.box('dark', [x, y, -10.0], [0.62, 0.9, 0.09]);
+        b.box('trim', [x, y + 0.52, -9.94], [0.85, 0.12, 0.12]);
+      }
+      for (const x of [-4, 4]) {
+        b.cyl('marble', x, 0.55, 1.8, 0.62, 1.1);
+        b.cyl('trim', x, 1.16, 1.8, 0.78, 0.13);
+        b.add('cone', 'gold', [x, 1.75, 1.8], [0.3, 0.62, 0.3]);
+      }
+      for (const x of [-14.0, 14.0]) for (const z of [-8, -3, 2, 7]) {
+        b.box('darkwood', [x, 3.0, z], [0.08, 3.0, 0.08]);
+        b.box('fabric', [x + (x < 0 ? 0.55 : -0.55), 3.6, z], [1.1, 1.7, 0.08]);
+        b.box('gold', [x + (x < 0 ? 0.55 : -0.55), 4.48, z], [1.1, 0.08, 0.09]);
+      }
       for (let i = 0; i < 7 * k; i++) b.box(i % 2 ? 'trim' : 'rock', [b.rnd(-7, 7), 0.035, b.rnd(-8, 8)], [b.rnd(0.25, 0.8), 0.025, b.rnd(0.25, 0.8)]);
       return { center: [0, 0, 4], courtyard: [0, 0, 8], gateApproach: [0, 0, -6], westYard: [-5.5, 0, 5], eastYard: [5.5, 0, 5] };
     } },
@@ -739,11 +762,31 @@ export const TEMPLATES: Record<string, Template> = {
       }
       b.box('water', [0, 3.0, -20], [5.4, 6.0, 0.18]);
       for (const x of [-2.1, 2.1]) b.box('glow', [x, 2.8, -19.82], [0.12, 5.5, 0.05]);
+      // Stratified cliff faces, talus piles and hardy scrub create scale and depth behind the trail.
+      for (const side of [-1, 1]) {
+        for (let z = -17; z <= 7; z += 4) {
+          const x = side * 15.2;
+          b.box('sand', [x, 2.2 + (z % 3) * 0.12, z], [1.15, 0.28, 3.3]);
+          b.box('trim', [side * 14.45, 5.1 + (z % 2) * 0.2, z + 0.4], [0.26, 0.16, 2.6]);
+          b.box('brick', [side * 16.0, 8.2, z - 0.5], [0.48, 0.24, 2.1]);
+        }
+        for (const z of [-4, 2, 8]) {
+          const x = side * 7.2;
+          b.add('ball', 'rock', [x, 0.35, z], [0.9, 0.55, 0.85]);
+          b.add('ball', 'sand', [x + side * 0.8, 0.22, z + 0.6], [0.55, 0.32, 0.62]);
+        }
+        for (const z of [-12, -1, 10]) {
+          const x = side * 12.8;
+          b.cyl('leaf', x, 0.55, z, 0.1, 1.1);
+          b.add('cone', 'leaf', [x, 1.25, z], [0.42, 0.8, 0.42]);
+          b.add('cone', 'leaf', [x, 0.95, z], [0.36, 0.65, 0.36]);
+        }
+      }
       for (let i = 0; i < 16 * k; i++) {
         const x = b.rnd(-14, 14), z = b.rnd(-17, 13);
         if (Math.abs(x) > 8) b.add('ball', 'rock', [x, 0.28, z], [b.rnd(0.35, 0.95), b.rnd(0.3, 0.75), b.rnd(0.35, 0.9)]);
       }
-      return { center: [0, 0, 6], trail: [0, 0, 11], bridge: [0, 0, -9], westBank: [-9, 0, -8], eastBank: [9, 0, -8], overlook: [0, 0, 14] };
+      return { center: [0, 0, 6], trail: [0, 0, 11], bridge: [0, 0.34, -9], westBank: [-9, 0, -8], eastBank: [9, 0, -8], overlook: [0, 0, 14] };
     } },
 
   historic: { interior: false, w: 30, d: 30, h: 12, palette: 'golden', particles: 'dust', description: 'Classical forum: colonnade, temple, steps, braziers. style: stone | brick.', build: (b, { style }) => {
