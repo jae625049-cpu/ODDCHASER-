@@ -307,13 +307,46 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     return sample;
   };
   const smoothedDirection = (current: CamState, tt: number): ReturnType<typeof directCameraPlacement> => {
-    const t0 = Math.min(Math.floor(tt / GRID + 1e-9) * GRID, dur), t1 = Math.min(t0 + GRID, dur);
-    const a = sampleDirectionAt(t0), b = t1 > t0 + 1e-9 ? sampleDirectionAt(t1) : a;
-    if (!a.res.adjusted && !b.res.adjusted) return { cam: current, adjusted: false, correction: 0 };
-    const k = t1 > t0 ? ease(Math.min(1, Math.max(0, (tt - t0) / (t1 - t0)))) : 0;
-    const out: CamState = { ...current, pos: current.pos.clone().add(a.dPos.clone().lerp(b.dPos, k)), look: current.look.clone().add(a.dLook.clone().lerp(b.dLook, k)), fov: current.fov + a.dFov + (b.dFov - a.dFov) * k };
-    const nearest = k < 0.5 ? a.res : b.res;
-    return { cam: out, adjusted: true, correction: out.pos.distanceTo(current.pos), blocker: nearest.blocker, unresolved: nearest.unresolved };
+    // Use the strongest safe reframe in a short time neighbourhood as the camera's planned
+    // avoidance lane. Independently selecting the nearest candidate on either side of an
+    // obstacle can make the camera flip from left to right as it crosses the obstacle centre.
+    // The peak is held through the hazard and eased in/out before the lens reaches it.
+    const LOOKAHEAD = 1.0;
+    const FULL_WEIGHT_RADIUS = 0.75;
+    const firstIndex = Math.max(0, Math.floor((tt - LOOKAHEAD) / GRID));
+    const lastIndex = Math.min(Math.ceil(dur / GRID), Math.ceil((tt + LOOKAHEAD) / GRID));
+    let peak: { sample: DirectionSample; at: number; strength: number } | undefined;
+    for (let index = firstIndex; index <= lastIndex; index++) {
+      const at = Math.min(index * GRID, dur);
+      const sample = sampleDirectionAt(at);
+      if (!sample.res.adjusted) continue;
+      const strength = sample.dPos.length() + sample.dLook.length() * 0.25 + Math.abs(sample.dFov) * 0.02;
+      if (!peak || strength > peak.strength + 1e-6 ||
+          (Math.abs(strength - peak.strength) <= 1e-6 && at < peak.at)) {
+        peak = { sample, at, strength };
+      }
+    }
+    if (!peak) return { cam: current, adjusted: false, correction: 0 };
+    const distance = Math.abs(peak.at - tt);
+    const weight = distance <= FULL_WEIGHT_RADIUS
+      ? 1
+      : ease(Math.min(1, Math.max(0, (LOOKAHEAD - distance) / (LOOKAHEAD - FULL_WEIGHT_RADIUS))));
+    if (weight <= 1e-4) return { cam: current, adjusted: false, correction: 0 };
+    const dPos = peak.sample.dPos.clone().multiplyScalar(weight);
+    const dLook = peak.sample.dLook.clone().multiplyScalar(weight);
+    const out: CamState = {
+      ...current,
+      pos: current.pos.clone().add(dPos),
+      look: current.look.clone().add(dLook),
+      fov: current.fov + peak.sample.dFov * weight,
+    };
+    return {
+      cam: out,
+      adjusted: true,
+      correction: out.pos.distanceTo(current.pos),
+      blocker: peak.sample.res.blocker,
+      unresolved: peak.sample.res.unresolved,
+    };
   };
   // Continuity with the previous shot (same set, near-identical framing) is included in
   // the precomputed correction samples; do not re-run a discontinuous placement search here.
