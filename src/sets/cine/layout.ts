@@ -656,12 +656,12 @@ export const TEMPLATES: Record<string, Template> = {
       b.box('trim', [0, 6.55, -15.3], [14, 0.3, 3.35]);
       for (const x of [-4.5, 0, 4.5]) b.box('dark', [x, 2.7, -13.64], [2.1, 3.4, 0.08]);
       for (const x of [-12, 12]) {
-        b.block('safety', x, -8.2, 3.6, 2.8, 2.5);
+        b.block('accent', x, -8.2, 3.6, 2.8, 2.5);
         for (let y = 0.35; y < 2.6; y += 0.7) b.box('trim', [x, y, -6.9], [3.5, 0.06, 0.08]);
       }
       // Dock crane, hook and container handling gantry.
       b.block('metal', 15.5, -5.0, 0.55, 10.5, 0.55);
-      b.block('metal', 15.5, -5.0, 0.55, 10.5, 0.55);
+      b.block('metal', 10.3, -5.0, 0.55, 10.5, 0.55);
       b.box('metal', [12.8, 10.5, -5], [6.0, 0.35, 0.45]);
       b.box('metal', [10.3, 7.8, -5], [0.28, 5.6, 0.28]);
       b.box('dark', [10.3, 5.1, -5], [0.08, 2.1, 0.08]);
