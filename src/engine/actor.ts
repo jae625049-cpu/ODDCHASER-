@@ -427,8 +427,12 @@ export function evalActor(
     }
   }
 
-  const state = composeState(a, actorCast, renderPos, loco.rot, scale, headScale, pose, face, mouthOpen, loco.moving, loco.speed, supportActive);
-  state.heldProps = performance.heldProps || { ...(a.hold || {}) };
+  const heldProps = performance.heldProps || { ...(a.hold || {}) };
+  // Stickman reads spec.hold; provide a per-frame actor spec copy so pickup/release is visible
+  // without changing the protected character renderer or its canonical geometry.
+  const renderedActor = { ...a, hold: heldProps };
+  const state = composeState(renderedActor, actorCast, renderPos, loco.rot, scale, headScale, pose, face, mouthOpen, loco.moving, loco.speed, supportActive);
+  state.heldProps = heldProps;
   return state;
 }
 
