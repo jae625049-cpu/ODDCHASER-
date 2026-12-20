@@ -244,14 +244,51 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   let cam = solveCamera(camSpec, t, dur, first, fallback, rotAtStart(ctx, cast, first, t), shot.id || `shot-${ctx.start}`, previousCameraMove);
   let camOut = def.room ? keepInRoom(cam, def.room) : 0;
   if (shot.fx?.shake) cam = shake(cam, t, 0.03 * shot.fx.shake, 18, 4);
+  // Work out shot-to-shot flow before caching camera corrections so the sampled safety plan
+  // is built against the same base camera that the renderer will actually use.
+  const flow = prev ? flowInfo(prev, ctx, cast) : undefined;
+  let prevEnd: SceneState | undefined;
+  if (flow?.on && (t < flow.camBlend || t < flow.actorBlend)) prevEnd = evalShot(prev!, prev!.dur, cast);
+
   const GRID = 0.1;
   const sampleDirection = (tt: number): DirectionSample => {
     const { actors: aa } = resolveShotActors(shot, tt, words, setKey, dur);
     const fs: Record<string, ActorState> = {};
     aa.forEach((a, i) => { const k = fs[a.id] ? `${a.id}#${i}` : a.id; const at = actorTime(a, tt); fs[k] = evalActor(a, cast[a.id] || cast.hero, at, seeds[i], undefined, ctx.start + at); });
-    const raw = solveCamera(camSpec, tt, dur, fs, fallback, rotAtStart(ctx, cast, fs, tt), shot.id || `shot-${ctx.start}`, previousCameraMove);
+    let raw = solveCamera(camSpec, tt, dur, fs, fallback, rotAtStart(ctx, cast, fs, tt), shot.id || `shot-${ctx.start}`, previousCameraMove);
     if (def.room) keepInRoom(raw, def.room);
-    const res = directCameraPlacement(raw, def, fs, camSpec);
+    if (shot.fx?.shake) raw = shake(raw, tt, 0.03 * shot.fx.shake, 18, 4);
+    if (flow?.on && prevEnd && tt < flow.camBlend) raw = orbitBlend(prevEnd.cam, raw, ease(tt / flow.camBlend));
+    if (def.room) keepInRoom(raw, def.room);
+
+    // First solve static geometry, then re-evaluate camera-facing heads against that lens.
+    // Both corrections are sampled and interpolated; they are never applied as a hard per-frame snap.
+    let res = directCameraPlacement(raw, def, fs, camSpec);
+    const finalTargetsFor = (camera: CamState): Record<string, ActorState> => {
+      let finalStates = aa.map((a, i) => {
+        const at = actorTime(a, tt);
+        return evalActor(a, cast[a.id] || cast.hero, at, seeds[i], target =>
+          target === 'camera' ? camera.pos : typeof target === 'string' ? fs[target]?.anchors.head : new THREE.Vector3(...target), ctx.start + at);
+      });
+      if (flow?.on && prevEnd && tt < flow.actorBlend) {
+        const k = ease(tt / flow.actorBlend);
+        finalStates = finalStates.map(state => prevEnd!.byId[state.spec.id]
+          ? blendStates(prevEnd!.byId[state.spec.id], state, k)
+          : state);
+      }
+      const targets: Record<string, ActorState> = {};
+      finalStates.forEach(state => { if (!targets[state.spec.id]) targets[state.spec.id] = state; });
+      return targets;
+    };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const finalFrame = directCameraPlacement(res.cam, def, finalTargetsFor(res.cam), camSpec);
+      if (!finalFrame.adjusted) break;
+      res = {
+        ...finalFrame,
+        blocker: finalFrame.blocker || res.blocker,
+        unresolved: finalFrame.unresolved || res.unresolved,
+      };
+    }
     return { raw, res, dPos: res.cam.pos.clone().sub(raw.pos), dLook: res.cam.look.clone().sub(raw.look), dFov: res.cam.fov - raw.fov };
   };
   let directionSamples = directionSampleCache.get(shot);
@@ -273,21 +310,13 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     const k = t1 > t0 ? ease(Math.min(1, Math.max(0, (tt - t0) / (t1 - t0)))) : 0;
     const out: CamState = { ...current, pos: current.pos.clone().add(a.dPos.clone().lerp(b.dPos, k)), look: current.look.clone().add(a.dLook.clone().lerp(b.dLook, k)), fov: current.fov + a.dFov + (b.dFov - a.dFov) * k };
     const nearest = k < 0.5 ? a.res : b.res;
-    // safety net: if the interpolated lens still violates a rule at this exact t, apply the (now small) residual correction
-    const residual = directCameraPlacement(out, def, first, camSpec);
-    if (residual.adjusted) return { cam: residual.cam, adjusted: true, correction: residual.cam.pos.distanceTo(current.pos), blocker: residual.blocker || nearest.blocker, unresolved: residual.unresolved };
     return { cam: out, adjusted: true, correction: out.pos.distanceTo(current.pos), blocker: nearest.blocker, unresolved: nearest.unresolved };
   };
-  // continuity with the previous shot (same set, near-identical framing): one flowing move
-  const flow = prev ? flowInfo(prev, ctx, cast) : undefined;
-  let prevEnd: SceneState | undefined;
-  if (flow?.on && (t < flow.camBlend || t < flow.actorBlend)) prevEnd = evalShot(prev!, prev!.dur, cast);
+  // Continuity with the previous shot (same set, near-identical framing) is included in
+  // the precomputed correction samples; do not re-run a discontinuous placement search here.
   if (flow?.on && prevEnd && t < flow.camBlend) cam = orbitBlend(prevEnd.cam, cam, ease(t / flow.camBlend));
-  // Apply obstacle and subject-safe-frame correction after shake/flow so the final lens position
-  // for this exact rendered frame is what gets collision-tested.
-  // V4 re-ran a discrete candidate search on every frame, so the lens popped (audit [snap]: 17-38 % in one frame) whenever
-  // the winning candidate or the on/off decision flipped. The correction is now sampled on a fixed 0.1 s grid and
-  // interpolated (smoothstep): a deterministic function of t, so out-of-order frame rendering stays reproducible.
+  // Obstacle and subject-safe-frame corrections are sampled on a fixed 0.1 s grid and
+  // interpolated (smoothstep). Final head-facing corrections are included in those samples.
   let directedCamera = smoothedDirection(cam, t);
   cam = directedCamera.cam;
   if (def.room) camOut += keepInRoom(cam, def.room);
@@ -305,25 +334,22 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     return next;
   };
 
-  // pass 2: evaluate actors with final head-look targets, then verify the exact heads that
-  // the renderer will draw. The first camera pass uses pre-look-at anchors; a supporting
-  // actor can move their head after that pass, so a final frame check is required here.
+  // Pass 2: evaluate the exact head-facing poses drawn by the renderer. The matching
+  // camera correction was already computed at neighbouring fixed-time samples above.
   let states = applyFlowActorBlend(evaluateFinalStates(cam));
-  for (let attempt = 0; attempt < 2; attempt++) {
-    const finalTargets: Record<string, ActorState> = {};
-    states.forEach(s => { if (!finalTargets[s.spec.id]) finalTargets[s.spec.id] = s; });
-    const finalFrame = directCameraPlacement(cam, def, finalTargets, camSpec);
-    if (!finalFrame.adjusted) break;
-    cam = finalFrame.cam;
+  const finalTargets: Record<string, ActorState> = {};
+  states.forEach(state => { if (!finalTargets[state.spec.id]) finalTargets[state.spec.id] = state; });
+  // Validate at the real frame time but never hard-snap the lens here. If interpolation is
+  // insufficient, surface a release-blocking residual so the sample cadence/plan is improved.
+  const exactSafety = directCameraPlacement(cam, def, finalTargets, camSpec);
+  const residualDistance = exactSafety.adjusted ? exactSafety.cam.pos.distanceTo(cam.pos) : 0;
+  if (residualDistance > 0.12) {
     directedCamera = {
-      cam,
-      adjusted: true,
-      correction: Math.max(directedCamera.correction, finalFrame.correction),
-      blocker: finalFrame.blocker,
-      unresolved: finalFrame.unresolved,
+      ...directedCamera,
+      correction: Math.max(directedCamera.correction, residualDistance),
+      blocker: exactSafety.blocker || directedCamera.blocker,
+      unresolved: exactSafety.unresolved || `interpolated-camera-safety-residual:${residualDistance.toFixed(2)}m`,
     };
-    // Re-evaluate camera-facing head turns against the corrected lens before the next check.
-    states = applyFlowActorBlend(evaluateFinalStates(cam));
   }
 
   const byId: Record<string, ActorState> = {};
