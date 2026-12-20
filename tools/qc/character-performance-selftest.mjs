@@ -48,6 +48,20 @@ assert.equal(eating.reachTo, "mouth");
 assert.equal(eating.heldProps.R, "sandwich");
 assert.ok(eating.mouthOpen > 0);
 
+const supportedSequence = sampleCharacterPerformance([
+  { t: 1, type: "sit", duration: 0.9 },
+  { t: 4, type: "stand", duration: 0.85 },
+], 2);
+assert.equal(supportedSequence.supportEnterAt, 1);
+assert.equal(supportedSequence.supportEnterDuration, 0.9);
+assert.equal(supportedSequence.supportReleaseAt, undefined);
+const standingSequence = sampleCharacterPerformance([
+  { t: 1, type: "sit", duration: 0.9 },
+  { t: 4, type: "stand", duration: 0.85 },
+], 4.4);
+assert.equal(standingSequence.supportReleaseAt, 4);
+assert.equal(standingSequence.supportReleaseDuration, 0.85);
+
 const release = [
   { t: 0, type: "pickup", duration: 0.5, prop: "book" },
   { t: 1, type: "putDown", duration: 0.5, hand: "R" },
@@ -78,5 +92,31 @@ for (const pose of ["drink", "eat", "handshake", "push", "block", "dodge", "kick
   assert.ok(rigSource.includes(pose + ": P({"), "missing acting pose: " + pose);
 }
 assert.doesNotMatch(actorSource, /Stickman\.tsx/);
+assert.match(actorSource, /performance\.supportEnterAt/);
+assert.match(actorSource, /performance\.supportReleaseAt/);
+assert.match(actorSource, /Blend the IK solution by the action envelope/);
+
+const { loadTs } = await import("../qc/node-harness.mjs");
+const { directActorPerformance } = await loadTs("src/episode/director.ts");
+const actionDirected = directActorPerformance({
+  id: "ep1-shot-17",
+  set: "cafe",
+  vo: "The hero picked up a cup and drank.",
+}, [{ id: "hero", acting: { role: "hero", mode: "auto" } }], 3);
+assert.deepEqual(actionDirected[0].performance.map(action => action.type), ["pickup", "drink"]);
+assert.equal(actionDirected[0].performance[0].prop, "cup");
+
+const interactionDirected = directActorPerformance({
+  id: "ep1-shot-18",
+  set: "cafe",
+  vo: "The two characters shook hands.",
+}, [
+  { id: "hero", acting: { role: "hero", mode: "auto" } },
+  { id: "merchant", acting: { role: "merchant", mode: "auto" } },
+], 3);
+assert.equal(interactionDirected[0].performance[0].type, "handshake");
+assert.equal(interactionDirected[0].performance[0].targetActor, "merchant");
+assert.equal(interactionDirected[1].performance[0].type, "handshake");
+assert.equal(interactionDirected[1].performance[0].targetActor, "hero");
 
 console.log("CHARACTER PERFORMANCE SELFTEST: all checks passed");
