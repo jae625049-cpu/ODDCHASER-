@@ -59,10 +59,23 @@ check((director.match(/function inRoom\(/g) || []).length === 1, 'director must 
 check(/segmentHitsBox\(c\.pos,\s*c\.look/.test(director), 'camera director must check camera-to-subject sight lines');
 check(/insideExpanded\(c\.pos/.test(director), 'camera director must reject lens positions inside registered geometry');
 check(/const blockerCache = new WeakMap/.test(director), 'camera blocker geometry must be cached between frames');
-check(/const yawOffsets = \[0, -18, 18, -36, 36, -58, 58, -80, 80\]/.test(director), 'camera search must use bounded coarse candidates');
+check(/const yawOffsets = \[0, -9, 9, -18, 18, -36, 36, -58, 58, -80, 80\]/.test(director), 'camera search must include fine intermediate angles for smaller composition corrections');
 check(/new Set\(rawPlan\.poses/.test(director), 'auto performance must de-duplicate repeated body gestures');
 check(/actor\.path\?\.length/.test(director) && /actor\.hold/.test(director) && /actor\.contact/.test(director), 'auto acting must preserve authored mechanics for paths/props/contact');
-check(/directCameraPlacement\(out, def, first, camSpec\)/.test(scene), 'camera director must recheck the interpolated final per-frame camera');
+check(/finalTargetsFor/.test(scene) && /directCameraPlacement\(correctionBase, def, finalTargetsFor\(res\.cam\), camSpec, finalPreference\)/.test(scene), 'camera director must include final head-facing actors in its sampled safety corrections');
+check(/CameraCorrectionPreference/.test(director) && /continuityPenalty/.test(director) && /correctionPos\.distanceTo\(preference\.pos\) \* 48/.test(director), 'camera director must strongly prefer the previous safe correction lane over opposite-side candidates');
+check(/const preferred: CamState/.test(director) && /preferredBlocker = bad\(preferred\)/.test(director), 'camera director must re-test and preserve the previous exact camera correction when that lane remains safe');
+check(/const GRID = 1 \/ 60/.test(scene), 'camera avoidance must be resolved at the exact delivery frame rate');
+check(/const decay = 0\.94/.test(scene) && /res = directCameraPlacement\(correctionBase/.test(scene), 'camera avoidance lane must release gradually after leaving geometry');
+check(/const candidateAt = \(alpha: number\)/.test(scene) && /const exact = candidateAt\(1\)/.test(scene) && /for \(let iteration = 0; iteration < 10; iteration\+\+\)/.test(scene), 'camera smoothing must be projected back onto exact per-frame geometric and subject safety constraints');
+check(/targetsFor: finalTargetsFor/.test(scene) && /current\.targetsFor\(cam\)/.test(scene), 'camera safety projection must recompute camera-facing actor poses at the blended lens');
+check(/const flowStart = Boolean\(flow\?\.on && prevEnd && tt <= 1e-9\)/.test(scene) && /plannedPos = smoothPos\.clone\(\)\.multiplyScalar\(flowWeight\)/.test(scene), 'same-set camera flow must start at the outgoing camera and ease incoming lens corrections in gradually');
+check(/allowSoftFrameOverflow = false/.test(director) && /initialFramePenalty < 0\.5 \|\| allowSoftFrameOverflow/.test(director), 'only the exact same-set flow boundary may preserve the prior framing while still blocking geometric collisions');
+check(/for \(let index = previousKey \+ step; index <= key; index \+= step\)/.test(scene) && /continuityPenalty/.test(director), 'frame corrections must be planned chronologically and preserve a consistent obstacle-avoidance lane');
+check(/for \(let index = previousKey \+ step; index <= key; index \+= step\)/.test(scene), 'camera correction samples must be planned chronologically for out-of-order render determinism');
+check(/const exactSafety = directCameraPlacement\(cam, def, finalTargets, camSpec(?:,\s*undefined,\s*Boolean\(flow\?\.on && prevEnd && t <= 1e-9\))?\)/.test(scene), 'camera director must verify the interpolated lens at the exact rendered frame');
+check(/interpolated-camera-safety-residual/.test(scene), 'camera director must fail closed when sampled interpolation is not safe');
+check(!/directCameraPlacement\(out, def, first, camSpec\)/.test(scene) && !/cam = finalFrame\.cam/.test(scene), 'camera director must not apply a discontinuous per-frame hard reframe');
 check(/new WeakMap<Shot3D, PreparedActors>/.test(scene), 'actor staging/performance preparation must be cached once per shot');
 
 // Broadcast-ready dialogue mix is measured and ducked; QC fails closed if the loudness meter fails.

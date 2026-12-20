@@ -1,6 +1,6 @@
 // Renderer for cinematic layouts: one merged mesh per material (few draw calls), world-scaled
 // procedural textures, PBR reflections from a generated environment map, contact shading and particles.
-import React, { useLayoutEffect, useMemo } from 'react';
+import React, { useLayoutEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useThree } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
@@ -93,15 +93,19 @@ export const CineWorld: React.FC<{ layout: Layout; colors?: Record<string, strin
     const pm = new THREE.PMREMGenerator(gl);
     const room = new THREE.Scene();
     room.background = new THREE.Color('#77808c');
+    const temporaryMaterials: THREE.Material[] = [];
     const panel = (c: string, p: [number, number, number], s: [number, number, number]) => {
-      const mesh = new THREE.Mesh(GEO.box, new THREE.MeshBasicMaterial({ color: c }));
+      const material = new THREE.MeshBasicMaterial({ color: c });
+      temporaryMaterials.push(material);
+      const mesh = new THREE.Mesh(GEO.box, material);
       mesh.position.set(...p); mesh.scale.set(...s); room.add(mesh);
     };
     panel('#ffffff', [0, 6, 0], [6, 0.2, 6]); panel('#ffd9a8', [-7, 1, 0], [0.2, 3, 5]);
     panel('#a8ccff', [7, 1, 0], [0.2, 3, 5]); panel('#403830', [0, -6, 0], [14, 0.2, 14]);
-    const rt = pm.fromScene(room, 0.03);
+    const target = pm.fromScene(room, 0.03);
     pm.dispose();
-    return rt.texture;
+    temporaryMaterials.forEach(material => material.dispose());
+    return target;
   }, [gl]);
 
   const meshes = useMemo(() => {
@@ -112,11 +116,14 @@ export const CineWorld: React.FC<{ layout: Layout; colors?: Record<string, strin
       const color = colors?.[key] || base;
       const material = tex === 'glow'
         ? new THREE.MeshBasicMaterial({ color, toneMapped: false })
-        : new THREE.MeshStandardMaterial({ color, map: texture(tex), bumpMap: texture(tex), bumpScale: tex === 'none' ? 0 : (tex === 'metalgrain' ? 0.012 : 0.025), roughness, metalness, envMap: env, envMapIntensity: roughness < 0.4 ? 0.85 : 0.2 });
+        : new THREE.MeshStandardMaterial({ color, map: texture(tex), bumpMap: texture(tex), bumpScale: tex === 'none' ? 0 : (tex === 'metalgrain' ? 0.012 : 0.025), roughness, metalness, envMap: env.texture, envMapIntensity: roughness < 0.4 ? 0.85 : 0.2 });
       return { key, geometry: mergePrims(prims), material, glow: tex === 'glow' };
     });
   }, [layout, colors, env]);
   useLayoutEffect(() => () => meshes.forEach(m => { m.geometry.dispose(); m.material.dispose(); }), [meshes]);
+  // Release the PMREM render target after this world leaves the scene; the generator is
+  // already disposed after baking, but the target owns a separate GPU allocation.
+  useLayoutEffect(() => () => env.dispose(), [env]);
 
   const contacts = layout.solids.filter(s => s.center[1] - s.halfExtents[1] < 0.05 && s.halfExtents[0] < 8);
   return (
@@ -140,19 +147,27 @@ export const CineWorld: React.FC<{ layout: Layout; colors?: Record<string, strin
 
 const Particles: React.FC<{ layout: Layout; t: number }> = ({ layout, t }) => {
   const kind = layout.particles;
-  if (kind === 'none') return null;
-  const n = kind === 'rain' ? 700 : kind === 'snow' ? 500 : 160;
+  const n = kind === 'rain' ? 700 : kind === 'snow' ? 500 : kind === 'none' ? 0 : 160;
   const top = Math.min(layout.h, 9);
   const speed = kind === 'rain' ? -9 : kind === 'snow' ? -0.8 : 0.08;
-  const arr = new Float32Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    arr[i * 3] = (noise(i) - 0.5) * layout.w + Math.sin(t * 0.4 + i) * (kind === 'rain' ? 0 : 0.15);
-    arr[i * 3 + 1] = (((noise(i + 7000) * top + t * speed) % top) + top) % top;
-    arr[i * 3 + 2] = (noise(i + 13000) - 0.5) * layout.d;
-  }
+  // Keep the GPU buffer stable across Remotion frames. Only mutate its positions; allocating
+  // hundreds of new point vectors/attributes on every 60-fps frame creates avoidable GC churn.
+  const positions = useMemo(() => new Float32Array(n * 3), [n]);
+  const positionAttribute = useRef<THREE.BufferAttribute>(null);
+  useLayoutEffect(() => {
+    for (let i = 0; i < n; i++) {
+      positions[i * 3] = (noise(i) - 0.5) * layout.w + Math.sin(t * 0.4 + i) * (kind === 'rain' ? 0 : 0.15);
+      positions[i * 3 + 1] = (((noise(i + 7000) * top + t * speed) % top) + top) % top;
+      positions[i * 3 + 2] = (noise(i + 13000) - 0.5) * layout.d;
+    }
+    if (positionAttribute.current) positionAttribute.current.needsUpdate = true;
+  }, [positions, n, layout.w, layout.d, top, speed, kind, t]);
+  if (kind === 'none') return null;
   return (
     <points frustumCulled={false}>
-      <bufferGeometry><bufferAttribute attach="attributes-position" args={[arr, 3]} /></bufferGeometry>
+      <bufferGeometry>
+        <bufferAttribute ref={positionAttribute} attach="attributes-position" args={[positions, 3]} />
+      </bufferGeometry>
       <pointsMaterial color={kind === 'glow' ? '#8fe8ff' : kind === 'dust' ? '#ffe9c4' : '#dce8f5'} size={kind === 'snow' ? 0.05 : 0.025} transparent opacity={0.6} depthWrite={false} />
     </points>
   );

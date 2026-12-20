@@ -3,7 +3,7 @@ name: ODDCHASER — Universal AI Production (60 FPS)
 # ONE-CLICK PRODUCTION
 # Net Worth episode 1 production trigger: use the committed 9m22 master voiceover and synchronized SRT.
 # Dispatch with the repository-relative MP3/SRT paths for the episode to produce.
-# The defaults remain the small 37-second technical fixture, never the intended 6-minute release.
+# These defaults target the complete Net Worth Episode 1 master; push events remain validation-only.
 on:
   workflow_dispatch:
     inputs:
@@ -22,19 +22,48 @@ on:
         required: true
         default: "Net_Worth_Voiceover_Subtitles.srt"
         type: string
-  # Camera-repair validation runs only on its dedicated branch, never on ordinary main pushes.
+  # Production engine regression and preflight validation on protected feature/production branches.
   push:
-    branches: [fix/wide-shot-auto-framing, feature/time-stop-cinematic-upgrade, production/net-worth-episode-1]
+    branches: [fix/wide-shot-auto-framing, feature/time-stop-cinematic-upgrade, feature/cinematic-master-upgrade, production/net-worth-episode-1]
     paths:
       - "src/episode/director.ts"
       - "src/episode/scene.ts"
       - "src/episode/ShotView.tsx"
+      - "src/episode/Episode.tsx"
+      - "src/episode/overlays.tsx"
+      - "src/episode/validate.ts"
+      - "src/episode/director-registry.ts"
       - "src/types.ts"
       - "src/sets/city.tsx"
+      - "src/sets/worldPacks.tsx"
+      - "src/sets/indoor.ts"
+      - "src/sets/outdoor.ts"
+      - "src/sets/cine/index.tsx"
+      - "src/sets/cine/layout.ts"
+      - "src/sets/cine/render.tsx"
+      - "src/**"
+      - "data/engine/**"
+      - "tools/cloud/**"
+      - "tools/production/**"
+      - "tools/qc/**"
+      - "thumbnails/**"
+      - "tools/ai/**"
+      - "package*.json"
+      - "tools/qc/world-pack-selftest.mjs"
+      - "tools/cloud/render-shard.mjs"
+      - "tools/cloud/assemble-shards.mjs"
+      - "tools/cloud/preflight-render.mjs"
+      - "tools/cloud/timing-from-srt.mjs"
+      - "tools/production/pre-render-gate.mjs"
       - "tools/production/lib/story-director-core.mjs"
       - "tools/qc/story-director-selftest.mjs"
       - "src/episode/selftest.ts"
       - "data/engine/story-lexicon.json"
+      - "data/engine/director-rules.json"
+      - "data/engine/character-design-lock.json"
+      - "tools/qc/character-design-lock.mjs"
+      - "src/episode/audit.ts"
+      - "src/episode/smart-layout.ts"
       - "tools/qc/wide-shot-framing-selftest.mjs"
       - "tools/ai/apply-shot-repair.mjs"
       - "tools/ai/pipeline-selftest.mjs"
@@ -132,11 +161,16 @@ jobs:
           path: |
             public/episodes/${{ env.EPISODE_SLUG }}/episode.json
             public/episodes/${{ env.EPISODE_SLUG }}/timing.json
+            public/episodes/${{ env.EPISODE_SLUG }}/cinematic-analysis.json
+            out/${{ env.EPISODE_SLUG }}/audit.json
+            out/preflight/${{ env.EPISODE_SLUG }}-smoke-*.mp4
+            out/preflight/${{ env.EPISODE_SLUG }}-smoke-report.json
           if-no-files-found: error
           retention-days: 7
 
   audio:
     name: Build and validate full soundtrack
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     needs: preflight
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -181,6 +215,7 @@ jobs:
 
   render:
     name: Render frame shard ${{ matrix.shard }} / 12
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     needs: preflight
     runs-on: ubuntu-latest
     timeout-minutes: 360
@@ -236,7 +271,7 @@ jobs:
 
   assemble:
     name: Merge shards, assemble and verify final MP4
-    if: ${{ always() && needs.preflight.result == 'success' && needs.render.result != 'cancelled' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && always() && needs.preflight.result == 'success' && needs.render.result != 'cancelled' }}
     needs: [preflight, audio, render]
     runs-on: ubuntu-latest
     timeout-minutes: 60

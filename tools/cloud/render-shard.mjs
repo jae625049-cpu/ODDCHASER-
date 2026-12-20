@@ -53,7 +53,7 @@ fs.mkdirSync(outDir, { recursive: true });
 const output = path.join(outDir, `chunk-${index}.mp4`);
 fs.rmSync(output, { force: true });
 
-const props = JSON.stringify({ slug });
+const props = JSON.stringify({ slug, hasMix: false });
 const args = [
   'remotion', 'render', 'Episode', output,
   `--props=${props}`,

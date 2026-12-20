@@ -209,6 +209,73 @@ export function solveOverlayLayout(
   return result.map((p,i) => p || ({ anchor:'tl', rect:{left:SAFE,top:SAFE,right:SAFE+200,bottom:SAFE+100},x:SAFE,y:SAFE,align:'left',corner:'tl',vertical:'top',score:Infinity,scale:1,overlapsSubject:false,overlapsFace:false,overlapsOverlay:false } as LayoutPlacement));
 }
 
+export type ActorAnchoredPlacement = {
+  rect: Rect;
+  x: number;
+  y: number;
+  align: 'left' | 'center' | 'right';
+  overlapsSubject: boolean;
+  overlapsFace: boolean;
+  score: number;
+};
+
+/**
+ * Shared actor-owned graphic placement used by both the renderer and scene audit.
+ * It prefers a clear position above the live head anchor, then side/corner positions.
+ * Faces are a hard exclusion whenever any face-safe candidate exists.
+ */
+export function solveActorAnchoredPlacement(
+  point: { x: number; y: number; visible: boolean },
+  width: number,
+  height: number,
+  actors: ActorObstacle[] = [],
+  frameWidth = W,
+  frameHeight = H,
+  safe = SAFE,
+  headGap = 44,
+  ownerId?: string,
+): ActorAnchoredPlacement {
+  const owner = actors.find(a => a.id === ownerId && a.visible);
+  const b = owner?.bounds;
+  const candidates: { left:number; top:number; align:'left'|'center'|'right' }[] = [
+    { left: point.x - width / 2, top: point.y - height - headGap, align:'center' },
+    ...(b ? [
+      { left: b.left - width - 18, top: point.y - height / 2, align:'right' as const },
+      { left: b.right + 18, top: point.y - height / 2, align:'left' as const },
+    ] : []),
+    { left:safe, top:safe, align:'left' },
+    { left:frameWidth-safe-width, top:safe, align:'right' },
+    { left:safe, top:frameHeight-safe-height, align:'left' },
+    { left:frameWidth-safe-width, top:frameHeight-safe-height, align:'right' },
+  ];
+  const visible = actors.filter(a => a.visible);
+  const inFrame = (r: Rect) => r.left >= safe && r.top >= safe && r.right <= frameWidth-safe && r.bottom <= frameHeight-safe;
+  const overlapAreaOf = (a: Rect, b: Rect) => {
+    const w = Math.max(0, Math.min(a.right,b.right)-Math.max(a.left,b.left));
+    const h = Math.max(0, Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top));
+    return w*h;
+  };
+  const scored = candidates.map(c => {
+    const rect = { left:c.left, top:c.top, right:c.left+width, bottom:c.top+height };
+    const bodyArea = visible.reduce((sum,a) => sum + overlapAreaOf(rect,a.bounds),0);
+    const faceArea = visible.reduce((sum,a) => sum + (a.faceBounds ? overlapAreaOf(rect,a.faceBounds) : 0),0);
+    return { c, rect, bodyArea, faceArea, score: faceArea * 100000 + bodyArea };
+  }).filter(x => inFrame(x.rect));
+  const clear = scored.find(x => x.bodyArea === 0 && x.faceArea === 0);
+  const faceSafe = scored.filter(x => x.faceArea === 0).sort((a,b) => a.bodyArea-b.bodyArea || a.c.top-b.c.top || a.c.left-b.c.left)[0];
+  const chosen = clear || faceSafe || scored.sort((a,b) => a.score-b.score || a.c.top-b.c.top || a.c.left-b.c.left)[0];
+  const fallback = chosen || { c:{left:safe,top:safe,align:'left' as const}, rect:{left:safe,top:safe,right:safe+width,bottom:safe+height}, bodyArea:0, faceArea:0, score:Infinity };
+  return {
+    rect:fallback.rect,
+    x:fallback.c.align === 'left' ? fallback.c.left : fallback.c.align === 'right' ? fallback.c.left+width : fallback.c.left+width/2,
+    y:fallback.c.top,
+    align:fallback.c.align,
+    overlapsSubject:fallback.bodyArea > 0,
+    overlapsFace:fallback.faceArea > 0,
+    score:fallback.score,
+  };
+}
+
 export function projectActorObstacle(actor: { id: string; head: {x:number;y:number;visible:boolean}; feet?: {x:number;y:number;visible:boolean}; hips?: {x:number;y:number;visible:boolean}; left?: {x:number;y:number;visible:boolean}; right?: {x:number;y:number;visible:boolean}; scale?: number }): ActorObstacle {
   const points = [actor.head, actor.feet, actor.hips, actor.left, actor.right].filter((p): p is NonNullable<typeof p> => !!p && p.visible);
   if (!points.length) return { id: actor.id, bounds: {left:0,top:0,right:0,bottom:0}, visible:false };

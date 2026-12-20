@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "policy": "Character identity is protected. Change this lock only after explicit approval to alter a character's design. Animation and acting systems may evolve without modifying these protected sources.",
+  "protectedFiles": {
+    "src/engine/Stickman.tsx": "bab4b0b8b593b3c9f8b5440ce3f656978ebca250",
+    "src/cast.ts": "f778200a7e77a582d4d25e838fa37b73b3e9fb88"
+  }
+}

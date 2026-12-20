@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const src = fs.readFileSync(path.join(ROOT, 'src/sets/cine/layout.ts'), 'utf8');
+const renderer = fs.readFileSync(path.join(ROOT, 'src/sets/cine/render.tsx'), 'utf8');
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const { buildLayout, MATERIALS } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 const { environments } = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/engine/cinematic-environments.json'), 'utf8'));
@@ -14,6 +15,10 @@ const { environments } = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/engine
 const R = 0.28, CELL = 0.2;
 let failed = 0;
 const check = (ok, msg) => { if (!ok) { failed++; console.log('FAIL ', msg); } };
+check(/const target = pm\.fromScene\(room, 0\.03\)/.test(renderer) && /envMap: env\.texture/.test(renderer), 'cine renderer must retain the PMREM target and bind its texture');
+check(/temporaryMaterials\.forEach\(material => material\.dispose\(\)\)/.test(renderer), 'cine renderer must dispose temporary PMREM panel materials');
+check(/useLayoutEffect\(\(\) => \(\) => env\.dispose\(\), \[env\]\)/.test(renderer), 'cine renderer must dispose the PMREM target when the world unmounts');
+
 for (const [id, entry] of Object.entries(environments)) {
   const L = buildLayout(entry);
   check(JSON.stringify(L) === JSON.stringify(buildLayout(entry)), `${id}: not deterministic`);
@@ -41,5 +46,28 @@ for (const [id, entry] of Object.entries(environments)) {
   check(!L.solids.some(s => [0, 1, 2].every(k => Math.abs(cam[k] - s.center[k]) < s.halfExtents[k])), `${id}: default camera inside geometry`);
   console.log(`ok    ${id}: ${L.prims.length} prims, ${new Set(L.prims.map(p => p.m)).size} material meshes, ${Object.keys(L.marks).length} marks, ${Object.keys(L.seats).length} seats`);
 }
+
+const expanded = {
+  aquarium: { template: 'aquarium', minPrims: 90, minMaterials: 5 },
+  castleCourtyard: { template: 'castleCourtyard', minPrims: 55, minMaterials: 5 },
+  themePark: { template: 'themePark', minPrims: 90, minMaterials: 5 },
+  harbor: { template: 'harbor', minPrims: 65, minMaterials: 5 },
+  greenhouse: { template: 'greenhouse', minPrims: 85, minMaterials: 5 },
+  redRockCanyon: { template: 'redRockCanyon', minPrims: 65, minMaterials: 5 },
+};
+for (const [id, contract] of Object.entries(expanded)) {
+  const entry = environments[id];
+  check(Boolean(entry), `expanded world ${id}: missing cinematic environment registration`);
+  if (!entry) continue;
+  check(entry.template === contract.template, `expanded world ${id}: must use its own authored template, not a generic alias`);
+  const L = buildLayout(entry);
+  check(L.prims.length >= contract.minPrims, `expanded world ${id}: expected a substantive environment build, got ${L.prims.length} primitives`);
+  check(new Set(L.prims.map(p => p.m)).size >= contract.minMaterials, `expanded world ${id}: insufficient material variety`);
+  check(Object.keys(L.marks).length >= 4, `expanded world ${id}: needs multiple director staging marks`);
+  const variantEntry = { ...entry, params: { ...entry.params, seed: (entry.params?.seed ?? 1) + 7919 } };
+  const variantLayout = buildLayout(variantEntry);
+  check(JSON.stringify(L.prims) !== JSON.stringify(variantLayout.prims), `expanded world ${id}: deterministic variant seed must alter environmental dressing`);
+}
+
 console.log(failed ? `${failed} FAILED` : `ALL PASS (${Object.keys(environments).length} environments)`);
 process.exit(failed ? 1 : 0);

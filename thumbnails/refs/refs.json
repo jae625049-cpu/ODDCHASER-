@@ -1,5 +1,5 @@
 {
-  "note": "Style references sent with every thumbnail prompt, in this order, as Fish 'ref' inputs. object_key is the Fish upload (re-upload with create_media_upload if Fish reports it missing).",
+  "note": "Approved images are visual-style, lighting, composition and typography references only. Canonical character identity and wardrobe come from src/engine/Stickman.tsx and src/cast.ts; ignore conflicting clothing, colours or proportions in older references.",
   "refs": [
     {
       "file": "ref1_paused.webp",
@@ -10,7 +10,7 @@
     {
       "file": "ref2_split_face.webp",
       "label": "split face, mascot half only",
-      "about": "Split face — left half is the mascot, right half is a human. Use ONLY the mascot half: head shading, glossy highlights, violet rim, eye and grin shapes, hoodie folds. Do not copy the human half or put a human face in the thumbnail unless the scene asks for one. No text in this reference.",
+      "about": "Split face — left half is the mascot, right half is a human. Use ONLY the mascot half: head shading, glossy highlights, violet rim, eye and grin shapes, character rendering details. Do not copy the human half or put a human face in the thumbnail unless the scene asks for one. No text in this reference.",
       "object_key": "media_gen_ref/2026-10-28/47834e97398d4ee39c096e83acd176a1/f5535ce919e64cf3b678d26c18f73415/ref2_split_face.webp"
     },
     {

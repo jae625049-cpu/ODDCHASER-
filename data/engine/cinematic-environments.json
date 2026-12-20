@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "environments": {
     "downtown": {
       "template": "city"
@@ -169,6 +169,60 @@
         "seed": 67,
         "density": 0.9,
         "palette": "interior"
+      }
+    },
+    "aquarium": {
+      "template": "aquarium",
+      "description": "Large public aquarium with three walk-through viewing tanks, marine life, reef formations and gallery lighting.",
+      "params": {
+        "seed": 101,
+        "density": 1,
+        "palette": "interiorNight"
+      }
+    },
+    "castleCourtyard": {
+      "template": "castleCourtyard",
+      "description": "Medieval castle courtyard with gatehouse, towers, banners and a torch-lit approach.",
+      "params": {
+        "seed": 113,
+        "density": 0.9,
+        "palette": "golden"
+      }
+    },
+    "themePark": {
+      "template": "themePark",
+      "description": "Colourful amusement park midway with Ferris wheel, carousel and concession kiosks.",
+      "params": {
+        "seed": 127,
+        "density": 1,
+        "palette": "golden"
+      }
+    },
+    "harbor": {
+      "template": "harbor",
+      "description": "Commercial harbour with timber pier, moored boats, container stacks and dock crane.",
+      "params": {
+        "seed": 139,
+        "density": 0.9,
+        "palette": "golden"
+      }
+    },
+    "greenhouse": {
+      "template": "greenhouse",
+      "description": "Botanical glasshouse with tropical planting beds, glass roof and propagation benches.",
+      "params": {
+        "seed": 149,
+        "density": 0.9,
+        "palette": "afternoon"
+      }
+    },
+    "redRockCanyon": {
+      "template": "redRockCanyon",
+      "description": "Red-rock canyon with hoodoo formations, river, bridge and distant waterfall.",
+      "params": {
+        "seed": 163,
+        "density": 0.9,
+        "palette": "golden"
       }
     }
   }

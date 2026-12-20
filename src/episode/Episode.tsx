@@ -22,7 +22,11 @@ export const calculateEpisodeMetadata: CalculateMetadataFunction<EpisodeProps> =
     if (!r.ok) throw new Error(`no timing.json — run: node tools/episode.mjs draft ${props.slug}`);
     return r.json();
   });
-  const hasMix = await fetch(staticFile(`${base}/mix.wav`), { method: 'HEAD' }).then(r => r.ok).catch(() => false);
+  // Cloud video workers and preflight are intentionally muted and do not build the mix yet.
+  // Respect an explicit caller decision so a missing optional mix never creates a noisy 404.
+  const hasMix = typeof props.hasMix === 'boolean'
+    ? props.hasMix
+    : await fetch(staticFile(`${base}/mix.wav`), { method: 'HEAD' }).then(r => r.ok).catch(() => false);
   const problems = validate(episode);
   if (problems.length) {
     const msg = `episode "${props.slug}" has ${problems.length} problem(s):\n- ` + problems.join('\n- ');
@@ -30,9 +34,11 @@ export const calculateEpisodeMetadata: CalculateMetadataFunction<EpisodeProps> =
     else throw new Error(msg);
   }
   if (timing.shots.length !== episode.shots.length) throw new Error(`timing.json has ${timing.shots.length} shots but episode.json has ${episode.shots.length} — re-run timing-from-srt`);
-  const fps = episode.fps || timing.fps || 60;
-  if (timing.fps !== fps) throw new Error(`timing.json fps (${timing.fps}) does not match episode.json fps (${fps}); regenerate timing-from-srt.`);
-  return { durationInFrames: Math.max(1, Math.ceil(timing.total * fps)), fps, props: { ...props, episode, timing, hasMix } };
+  const fps = Number(episode.fps ?? timing.fps ?? 60);
+  if (fps !== 60 || Number(timing.fps) !== 60) {
+    throw new Error(`ODDCHASER is locked to exactly 60 FPS at runtime; episode.json=${episode.fps}, timing.json=${timing.fps}. Regenerate timing-from-srt and do not change the production frame rate.`);
+  }
+  return { durationInFrames: Math.max(1, Math.ceil(timing.total * 60)), fps: 60, props: { ...props, episode, timing, hasMix } };
 };
 
 export const Episode: React.FC<EpisodeProps> = ({ slug, episode, timing, hasMix, review }) => {

@@ -148,9 +148,14 @@ export function runSelfTests(): TestResult[] {
     const endA = evalShot(ca, 3, cast).cam, startB = evalShot(cb, 0, cast, ca).cam;
     const gap = endA.pos.distanceTo(startB.pos) + endA.look.distanceTo(startB.look);
     if (gap > 0.01) return `camera still jumps ${gap.toFixed(3)} m at the boundary`;
-    let worst = 0;
-    for (let f = 0; f < 40; f++) worst = Math.max(worst, evalShot(cb, f / 30, cast, ca).cam.pos.distanceTo(evalShot(cb, (f + 1) / 30, cast, ca).cam.pos));
-    return worst < 0.05 ? true : `camera moves ${worst.toFixed(3)} m in one frame during the flow`;
+    let worst = 0, worstFrame = 0;
+    for (let f = 0; f < 40; f++) {
+      const from = evalShot(cb, f / 30, cast, ca).cam.pos;
+      const to = evalShot(cb, (f + 1) / 30, cast, ca).cam.pos;
+      const delta = from.distanceTo(to);
+      if (delta > worst) { worst = delta; worstFrame = f; }
+    }
+    return worst < 0.05 ? true : `camera moves ${worst.toFixed(3)} m in one frame during the flow at frame ${worstFrame}`;
   }));
 
   out.push(test('a real angle change stays a cut', () => {
@@ -315,6 +320,70 @@ export function runSelfTests(): TestResult[] {
     return !inside ? true : 'corrected camera remains inside registered furniture volume';
   }));
 
+  out.push(test('camera safety correction follows a blocked lens path without a frame snap', () => {
+    const key = '__camera_smoothing_regression__';
+    const original = SETS[key];
+    SETS[key] = {
+      ...SETS.void,
+      cameraBlockers: [{
+        id: 'regression-box',
+        center: [0, 1.5, 3],
+        halfExtents: [0.55, 0.85, 0.55],
+        padding: 0.12,
+      }],
+    };
+    try {
+      const shot: Shot3D = {
+        set: key,
+        vo: 'The camera tracks around the obstacle.',
+        actors: [{ id: 'hero', pos: 'center' }],
+        camera: { path: [
+          { t: 0, pos: [-2, 1.5, 3], look: [0, 1, 0] },
+          { t: 3, pos: [2, 1.5, 3], look: [0, 1, 0] },
+        ] },
+      };
+      const forwardShot = shot;
+      const forward: [number, number, number][] = [];
+      let previous: ReturnType<typeof evalShot> | undefined;
+      let worst = 0, worstFrame = 0, worstDelta = 0, worstScale = 0;
+      let worstPrevious: [number, number, number] = [0, 0, 0], worstCurrent: [number, number, number] = [0, 0, 0];
+      let worstPreviousCorrection = 0, worstCurrentCorrection = 0;
+      for (let frame = 0; frame <= 180; frame++) {
+        const state = evalShot(ctx(forwardShot, 3), frame / 60, cast);
+        if (state.cameraBlocker) return `interpolated camera path remains blocked at t=${(frame / 60).toFixed(3)}s: ${state.cameraBlocker}; correction=${state.cameraCorrection.toFixed(3)}m; lens=[${state.cam.pos.toArray().map(v => v.toFixed(2)).join(',')}]`;
+        forward.push(state.cam.pos.toArray() as [number, number, number]);
+        if (previous) {
+          const scale = Math.max(0.5, previous.cam.pos.distanceTo(previous.cam.look));
+          const delta = state.cam.pos.distanceTo(previous.cam.pos);
+          const ratio = delta / scale;
+          if (ratio > worst) {
+            worst = ratio; worstFrame = frame; worstDelta = delta; worstScale = scale;
+            worstPrevious = previous.cam.pos.toArray() as [number, number, number];
+            worstCurrent = state.cam.pos.toArray() as [number, number, number];
+            worstPreviousCorrection = previous.cameraCorrection; worstCurrentCorrection = state.cameraCorrection;
+          }
+        }
+        previous = state;
+      }
+      // Remotion may render frames out of order on a cloud worker. A fresh shot object must
+      // produce the same camera path even when the first request is the final frame.
+      const reverseShot: Shot3D = { ...shot, actors: shot.actors?.map(actor => ({ ...actor })) };
+      for (let frame = 180; frame >= 0; frame--) {
+        const state = evalShot(ctx(reverseShot, 3), frame / 60, cast);
+        const expected = forward[frame];
+        const actual = state.cam.pos.toArray();
+        if (state.cameraBlocker) return `reverse-order render found a camera blocker at frame ${frame}: ${state.cameraBlocker}`;
+        if (actual.some((value, axis) => Math.abs(value - expected[axis]) > 1e-5)) {
+          return `out-of-order frame ${frame} changed the camera path: expected [${expected.join(',')}], got [${actual.join(',')}]`;
+        }
+      }
+      return worst <= 0.12 ? true : `camera jumps ${(worst * 100).toFixed(1)}% at frame ${worstFrame} (t=${(worstFrame / 60).toFixed(3)}s): ${worstDelta.toFixed(3)}m / ${worstScale.toFixed(3)}m; prev=[${worstPrevious.map(v=>v.toFixed(2)).join(',')}]; now=[${worstCurrent.map(v=>v.toFixed(2)).join(',')}]; correction=${worstPreviousCorrection.toFixed(2)}->${worstCurrentCorrection.toFixed(2)}m`;
+    } finally {
+      if (original) SETS[key] = original;
+      else delete SETS[key];
+    }
+  }));
+
   out.push(test('cinematic director only emits valid authored pose and face names for every acting role', () => {
     const roles = ['hero','merchant','parent','medical','patient-child','hospital-staff','bystander','customer'] as const;
     const lines = [
@@ -428,6 +497,22 @@ export function runSelfTests(): TestResult[] {
     if (blink > 0.3) return `no blink before the swap (eyes ${blink.toFixed(2)})`;
     const late = evalShot(ctx(shot), 2.6, cast).byId.hero.face;
     return late.brow > 0.5 ? true : `after the swap the face is not "scared" (brow ${late.brow.toFixed(2)})`;
+  }));
+
+  out.push(test('camera director keeps the lens outside every character head exclusion zone', () => {
+    const shot: Shot3D = { set: 'void', vo: 'x', actors: [{ id: 'hero', pos: 'center' }], camera: { shot: 'close', target: 'hero', move: 'static' } };
+    const initial = evalShot(ctx(shot), 0.5, cast);
+    const hero = initial.byId.hero;
+    const unsafe = {
+      ...initial.cam,
+      pos: hero.anchors.head.clone(),
+      look: hero.anchors.head.clone().add(new THREE.Vector3(0, 0, 1)),
+    };
+    const corrected = directCameraPlacement(unsafe, initial.def, { hero }, { shot: 'close', target: 'hero' });
+    const clearance = corrected.cam.pos.distanceTo(hero.anchors.head);
+    return clearance >= 0.42 * hero.scale
+      ? true
+      : `camera remained ${clearance.toFixed(3)} m from hero head (required ${(0.42 * hero.scale).toFixed(3)} m); blocker=${corrected.unresolved || corrected.blocker || 'none'}`;
   }));
 
   out.push(test('a camera placed behind a room wall is pulled back inside', () => {

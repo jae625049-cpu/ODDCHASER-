@@ -14,7 +14,7 @@ const fatal = (js.diagnostics || []).filter(d => d.category === ts.DiagnosticCat
 if (fatal.length) throw new Error(fatal.map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n')).join('\n'));
 const sandbox = { exports: {}, require };
 new Function('exports', 'require', js.outputText)(sandbox.exports, sandbox.require);
-const { solveOverlayLayout, projectBubbleObstacle } = sandbox.exports;
+const { solveOverlayLayout, projectBubbleObstacle, solveActorAnchoredPlacement } = sandbox.exports;
 const assert = (condition, message) => { if (!condition) throw new Error(message); };
 const inside = r => r.left >= 64 && r.top >= 64 && r.right <= 1856 && r.bottom <= 1016;
 
@@ -112,4 +112,26 @@ for (let i=0;i<dense.length;i++) for(let j=i+1;j<dense.length;j++) {
  assert(ix*iy===0, `dense overlays ${i}/${j} overlap by ${ix*iy} px²`);
 }
 
-console.log('SMART LAYOUT SELFTEST: 13/13 passed');
+// 14. Actor-owned financial graphics follow the live head anchor and clear the owner's silhouette.
+const maya = { id:'maya', visible:true,
+  bounds:{left:780,top:460,right:1140,bottom:1000},
+  faceBounds:{left:870,top:460,right:1050,bottom:610} };
+const headCard = solveActorAnchoredPlacement({x:960,y:500,visible:true},360,220,[maya],1920,1080,64,44,'maya');
+assert(inside(headCard.rect), 'head-anchored stat escaped the safe frame');
+assert(!headCard.overlapsFace && !headCard.overlapsSubject, 'head-anchored stat overlaps the owner face/body when a clear above-head position exists');
+assert(headCard.rect.bottom <= maya.bounds.top, 'above-head stat does not clear the owner bounds');
+
+const mayaLower = { ...maya, bounds:{...maya.bounds,top:660,bottom:1080}, faceBounds:{...maya.faceBounds,top:660,bottom:810} };
+const headCardLower = solveActorAnchoredPlacement({x:960,y:700,visible:true},360,220,[mayaLower],1920,1080,64,44,'maya');
+assert(headCardLower.y - headCard.y === 200, 'head-anchored stat did not follow the live vertical head position');
+
+// 15. When the space above the owner is unavailable, use a face-safe alternate lane.
+const crowdedActors = [
+  { id:'maya', visible:true, bounds:{left:500,top:100,right:1400,bottom:1080}, faceBounds:{left:780,top:100,right:1120,bottom:430} },
+  { id:'customer', visible:true, bounds:{left:0,top:500,right:500,bottom:1080}, faceBounds:{left:80,top:500,right:360,bottom:820} },
+];
+const crowdCard = solveActorAnchoredPlacement({x:950,y:300,visible:true},360,220,crowdedActors,1920,1080,64,44,'maya');
+assert(inside(crowdCard.rect), 'crowded actor-owned stat escaped the safe frame');
+assert(!crowdCard.overlapsFace, 'crowded actor-owned stat covered a face');
+
+console.log('SMART LAYOUT SELFTEST: 15/15 passed');

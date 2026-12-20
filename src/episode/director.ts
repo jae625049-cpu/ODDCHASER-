@@ -15,6 +15,7 @@ import type { CameraBlocker, SetDef } from '../sets';
 
 export type NarrativeMood = 'urgent' | 'tender' | 'hopeful' | 'playful' | 'focused' | 'neutral';
 export type DirectorCameraResult = { cam: CamState; adjusted: boolean; correction: number; blocker?: string; unresolved?: string };
+export type CameraCorrectionPreference = { pos: THREE.Vector3; look: THREE.Vector3; fov: number };
 
 const hash = (s: string) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const shotOrdinal = (id?: string) => Number(/(?:shot-|ep\d+-shot-)(\d+)/i.exec(id || '')?.[1] || 0);
@@ -262,7 +263,7 @@ function blockersFor(def: SetDef): CameraBlocker[] {
  * safe margins. It rejects both a lens located inside furniture and a sight-line passing through
  * a registered obstacle. It uses no network/model calls and has no per-render credit cost.
  */
-export function directCameraPlacement(base: CamState, def: SetDef, states: Record<string, ActorState> = {}, spec?: CameraSpec): DirectorCameraResult {
+export function directCameraPlacement(base: CamState, def: SetDef, states: Record<string, ActorState> = {}, spec?: CameraSpec, preference?: CameraCorrectionPreference, allowSoftFrameOverflow = false): DirectorCameraResult {
   const blockers = blockersFor(def);
   const radius = 0.24;
   // Furniture that physically contains the subject (the sofa a character sits on, the table a diner sits at) can never
@@ -277,6 +278,12 @@ export function directCameraPlacement(base: CamState, def: SetDef, states: Recor
     if (!inRoom(c.pos, def.room)) return 'room-boundary';
     const occupied = blockers.find(b => insideExpanded(c.pos, b, radius));
     if (occupied) return occupied.id;
+    // The lens must never enter a character's head, regardless of shot size. Tight coverage
+    // may approach the subject, but it may not cross this actor-specific exclusion volume.
+    const headBlocker = Object.values(states).find(st =>
+      c.pos.distanceTo(st.anchors.head) < Math.max(0.48 * st.scale, 0.48),
+    );
+    if (headBlocker) return `actor-head:${headBlocker.spec.id}`;
     // never let "avoid the obstacle" collapse a medium/wide/full shot into a lens-on-the-face shot
     if (!tightShot && c.pos.distanceTo(c.look) < Math.max(Math.min(1.1, baseDistance * 0.9), baseDistance * 0.7)) return 'lens-too-close-to-subject';
     const sightBlocker = sightBlockers.find(b => segmentHitsBox(c.pos, c.look, b, 0.10));
@@ -284,11 +291,11 @@ export function directCameraPlacement(base: CamState, def: SetDef, states: Recor
   };
   const initialBlocker = bad(base);
   const initialFramePenalty = framePenalty(base, states, spec);
-  if (!initialBlocker && initialFramePenalty < 0.5) return { cam: base, adjusted: false, correction: 0 };
+  if (!initialBlocker && (initialFramePenalty < 0.5 || allowSoftFrameOverflow)) return { cam: base, adjusted: false, correction: 0 };
 
   // A coarse deterministic search is enough to find a safe alternate view. The original
   // 450-candidate grid was unnecessarily expensive when evaluated on every rendered frame.
-  const yawOffsets = [0, -18, 18, -36, 36, -58, 58, -80, 80];
+  const yawOffsets = [0, -9, 9, -18, 18, -36, 36, -58, 58, -80, 80];
   // Full-body coverage needs a wider deterministic search. A lower look point moves the
   // complete actor silhouette upward in frame; larger radii create breathing room without
   // changing the actor's scale or identity.
@@ -318,8 +325,38 @@ export function directCameraPlacement(base: CamState, def: SetDef, states: Recor
     // blocker instead of passing a visually broken shot.
     if (multiSubject && compositionPenalty >= 0.5) continue;
     // Prioritize a complete head-to-feet safe frame over a marginally smaller camera correction.
-    const score = shift + lookShift * 0.75 + Math.abs(yaw) * 0.003 + Math.abs(rs - 1) * 1.2 + compositionPenalty * 4;
+    // When the camera is moving through a hazard, preserve the previous frame's world-space
+    // avoidance offset. Without this temporal cost, symmetric candidates can alternate sides
+    // as the base camera crosses the obstacle centre, producing visible lens snaps.
+    const correctionPos = candidate.pos.clone().sub(base.pos);
+    const correctionLook = candidate.look.clone().sub(base.look);
+    const continuityPenalty = preference
+      ? correctionPos.distanceTo(preference.pos) * 48.0
+        + correctionLook.distanceTo(preference.look) * 20.0
+        + Math.abs((candidate.fov - base.fov) - preference.fov) * 6.0
+      : 0;
+    const score = shift + lookShift * 0.75 + Math.abs(yaw) * 0.003 + Math.abs(rs - 1) * 1.2 + compositionPenalty * 4 + continuityPenalty;
     if (!best || score < best.score) best = { cam: candidate, score, framePenalty: compositionPenalty };
+  }
+  // Preserve the preceding frame's exact world-space correction as a first-class candidate.
+  // The discrete yaw/radius grid alone can change radius bands in one frame even when the prior
+  // lane is still clear. Rebase the prior correction on this frame's raw lens and subject it to
+  // every normal safety/composition test before considering it.
+  if (preference) {
+    const preferred: CamState = {
+      ...base,
+      pos: base.pos.clone().add(preference.pos),
+      look: base.look.clone().add(preference.look),
+      fov: base.fov + preference.fov,
+    };
+    const preferredBlocker = bad(preferred);
+    const preferredPenalty = framePenalty(preferred, states, spec);
+    if (!preferredBlocker && (!multiSubject || preferredPenalty < 0.5)) {
+      const shift = preferred.pos.distanceTo(base.pos);
+      const lookShift = preferred.look.distanceTo(base.look);
+      const score = shift + lookShift * 0.75 + preferredPenalty * 4;
+      if (!best || score < best.score) best = { cam: preferred, score, framePenalty: preferredPenalty };
+    }
   }
   if (best) return {
     cam: best.cam,
