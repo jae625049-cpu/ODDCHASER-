@@ -80,6 +80,52 @@
       ]
     },
     {
+      "id": "executive-boardroom",
+      "set": "cine_boardroom",
+      "mark": "headOfTable",
+      "keywords": [
+        "boardroom",
+        "board room",
+        "board meeting",
+        "shareholder vote",
+        "conference table",
+        "executive meeting",
+        "مجلس الإدارة",
+        "اجتماع مجلس الإدارة",
+        "اجتماع المساهمين"
+      ]
+    },
+    {
+      "id": "city-bus-interior",
+      "set": "cine_busInterior",
+      "mark": "aisle",
+      "keywords": [
+        "inside the bus",
+        "on the bus",
+        "city bus",
+        "bus interior",
+        "bus passenger",
+        "أتوبيس",
+        "حافلة",
+        "داخل الحافلة",
+        "الأتوبيس"
+      ]
+    },
+    {
+      "id": "executive-elevator",
+      "set": "cine_elevator",
+      "mark": "center",
+      "keywords": [
+        "elevator",
+        "lift doors",
+        "inside the elevator",
+        "elevator lobby",
+        "المصعد",
+        "داخل المصعد",
+        "باب المصعد"
+      ]
+    },
+    {
       "id": "restaurant-cafe",
       "set": "cine_restaurant",
       "mark": "center",
@@ -848,7 +894,7 @@
     },
     {
       "id": "rooftop",
-      "set": "rooftop",
+      "set": "cine_rooftop",
       "mark": "center",
       "keywords": [
         "rooftop",
