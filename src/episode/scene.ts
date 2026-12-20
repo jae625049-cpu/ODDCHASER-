@@ -63,9 +63,9 @@ function prepareShotActors(shot: Shot3D, words: Words, setKey: string, duration:
   actors = directActorStaging(actors, SETS[setKey]).actors;
   const directorShot = {
     ...shot,
-    props: (shot.props || []).map(prop => prop.pos === undefined
-      ? prop
-      : { ...prop, pos: place(prop.pos, setKey) }),
+    props: (shot.props || []).flatMap(prop => prop.pos === undefined
+      ? []
+      : [{ type: prop.type, pos: place(prop.pos, setKey) }]),
   };
   actors = directActorPerformance(directorShot, actors, duration);
   preparedActorCache.set(shot, { setKey, words, duration, actors });
