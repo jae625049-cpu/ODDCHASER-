@@ -182,8 +182,9 @@ class B {
 type Template = { interior: boolean; w: number; d: number; h: number; palette: string; particles?: Layout['particles']; description: string; build: (b: B, c: { w: number; d: number; h: number; style: string; k: number }) => object };
 
 export const TEMPLATES: Record<string, Template> = {
-  city: { interior: false, w: 34, d: 30, h: 30, palette: 'golden', description: 'Modern downtown: skyscrapers, road, sidewalks, street furniture.', build: (b, { k }) => {
+  city: { interior: false, w: 34, d: 30, h: 30, palette: 'golden', description: 'Modern downtown: skyscrapers, road, sidewalks, street furniture.', build: (b, { k, style }) => {
     b.ground('concrete'); b.box('asphalt', [0, 0.005, 3], [120, 0.02, 7]);
+    if (style === 'rain') for (const [x, z, w, d] of [[-13, 2.2, 3.2, 1.1], [-7, 4.0, 2.4, 0.9], [0, 2.6, 3.8, 1.2], [7, 4.1, 2.8, 0.85], [13, 2.0, 3.0, 1.0]]) b.box('water', [x, 0.025, z], [w, 0.018, d]);
     for (let x = -30; x <= 30; x += 3) b.box('trim', [x, 0.022, 3], [1.4, 0.01, 0.14]);
     for (let z = 0.2; z < 6; z += 0.8) b.box('trim', [6, 0.024, z], [2.4, 0.01, 0.4]);
     for (let i = -3; i <= 3; i++) b.tower(i * 8.5, -14 - b.rnd(0, 5), b.rnd(5, 7), b.rnd(14, 34), 5, i % 2 ? 'glass' : 'concrete');
