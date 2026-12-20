@@ -41,36 +41,36 @@ type NarratedActionMatch = {
 };
 
 const ACTION_PATTERNS: { type: CharacterAction['type']; re: RegExp; partnerTarget?: boolean }[] = [
-  { type: 'walk', re: /\\b(?:walk(?:s|ed|ing)?|step(?:s|ped|ping)\\s+(?:into|toward|towards))\\b/gi },
-  { type: 'run', re: /\\b(?:run(?:s|ning)?|ran|sprint(?:s|ed|ing)?)\\b/gi },
-  { type: 'sit', re: /\\b(?:sit(?:s|ting)?|sat\\s+down)\\b/gi },
-  { type: 'stand', re: /\\b(?:stand(?:s|ing)?|stood\\s+up)\\b/gi },
-  { type: 'reach', re: /\\b(?:reach(?:es|ed|ing)?|stretch(?:es|ed|ing)\\s+out)\\b/gi },
-  { type: 'pickup', re: /\\b(?:pick(?:s|ed|ing)?\\s+up|grab(?:s|bed|bing))\\b/gi },
-  { type: 'drink', re: /\\b(?:drink(?:s|ing)?|drank|sip(?:s|ped|ping)?)\\b/gi },
-  { type: 'eat', re: /\\b(?:eat(?:s|ing)?|ate|chew(?:s|ed|ing)?)\\b/gi },
-  { type: 'wave', re: /\\b(?:wave(?:s|d|ing)?)\\b/gi },
-  { type: 'point', re: /\\b(?:point(?:s|ed|ing)?)\\b/gi },
-  { type: 'handshake', re: /\\b(?:shake(?:s|n)?\\s+hands|shook\\s+hands|handshake)\\b/gi, partnerTarget: true },
-  { type: 'give', re: /\\b(?:give(?:s|n|ing)?|gave|hand(?:s|ed|ing)\\s+over)\\b/gi, partnerTarget: true },
-  { type: 'receive', re: /\\b(?:receive(?:s|d|ing)?|accept(?:s|ed|ing)\\s+(?:the|a|an)\\s+gift)\\b/gi, partnerTarget: true },
-  { type: 'hug', re: /\\b(?:hug(?:s|ged|ging)?)\\b/gi, partnerTarget: true },
-  { type: 'push', re: /\\b(?:push(?:es|ed|ing)?)\\b/gi, partnerTarget: true },
-  { type: 'punch', re: /\\b(?:punch(?:es|ed|ing)?)\\b/gi, partnerTarget: true },
-  { type: 'block', re: /\\b(?:block(?:s|ed|ing)?)\\b/gi, partnerTarget: true },
-  { type: 'dodge', re: /\\b(?:dodge(?:s|d|ing)?)\\b/gi, partnerTarget: true },
-  { type: 'kick', re: /\\b(?:kick(?:s|ed|ing)?)\\b/gi, partnerTarget: true },
+  { type: 'walk', re: /\b(?:walk(?:s|ed|ing)?|step(?:s|ped|ping)\s+(?:into|toward|towards))\b/gi },
+  { type: 'run', re: /\b(?:run(?:s|ning)?|ran|sprint(?:s|ed|ing)?)\b/gi },
+  { type: 'sit', re: /\b(?:sit(?:s|ting)?|sat\s+down)\b/gi },
+  { type: 'stand', re: /\b(?:stand(?:s|ing)?|stood\s+up)\b/gi },
+  { type: 'reach', re: /\b(?:reach(?:es|ed|ing)?|stretch(?:es|ed|ing)\s+out)\b/gi },
+  { type: 'pickup', re: /\b(?:pick(?:s|ed|ing)?\s+up|grab(?:s|bed|bing))\b/gi },
+  { type: 'drink', re: /\b(?:drink(?:s|ing)?|drank|sip(?:s|ped|ping)?)\b/gi },
+  { type: 'eat', re: /\b(?:eat(?:s|ing)?|ate|chew(?:s|ed|ing)?)\b/gi },
+  { type: 'wave', re: /\b(?:wave(?:s|d|ing)?)\b/gi },
+  { type: 'point', re: /\b(?:point(?:s|ed|ing)?)\b/gi },
+  { type: 'handshake', re: /\b(?:shake(?:s|n)?\s+hands|shook\s+hands|handshake)\b/gi, partnerTarget: true },
+  { type: 'give', re: /\b(?:give(?:s|n|ing)?|gave|hand(?:s|ed|ing)\s+over)\b/gi, partnerTarget: true },
+  { type: 'receive', re: /\b(?:receive(?:s|d|ing)?|accept(?:s|ed|ing)\s+(?:the|a|an)\s+gift)\b/gi, partnerTarget: true },
+  { type: 'hug', re: /\b(?:hug(?:s|ged|ging)?)\b/gi, partnerTarget: true },
+  { type: 'push', re: /\b(?:push(?:es|ed|ing)?)\b/gi, partnerTarget: true },
+  { type: 'punch', re: /\b(?:punch(?:es|ed|ing)?)\b/gi, partnerTarget: true },
+  { type: 'block', re: /\b(?:block(?:s|ed|ing)?)\b/gi, partnerTarget: true },
+  { type: 'dodge', re: /\b(?:dodge(?:s|d|ing)?)\b/gi, partnerTarget: true },
+  { type: 'kick', re: /\b(?:kick(?:s|ed|ing)?)\b/gi, partnerTarget: true },
 ];
 
 function propFromContext(text: string, index: number): string | undefined {
   const context = text.slice(Math.max(0, index - 44), Math.min(text.length, index + 88)).toLowerCase();
-  if (/\\b(?:cup|mug|glass)\\b/.test(context)) return 'cup';
-  if (/\\b(?:phone|mobile|smartphone)\\b/.test(context)) return 'phone';
-  if (/\\b(?:book|notebook|journal)\\b/.test(context)) return 'book';
-  if (/\\b(?:sandwich|burger|meal|food)\\b/.test(context)) return 'sandwich';
-  if (/\\b(?:bag|backpack)\\b/.test(context)) return 'bag';
-  if (/\\b(?:ball)\\b/.test(context)) return 'ball';
-  if (/\\b(?:letter|paper|document)\\b/.test(context)) return 'paper';
+  if (/\b(?:cup|mug|glass)\b/.test(context)) return 'cup';
+  if (/\b(?:phone|mobile|smartphone)\b/.test(context)) return 'phone';
+  if (/\b(?:book|notebook|journal)\b/.test(context)) return 'book';
+  if (/\b(?:sandwich|burger|meal|food)\b/.test(context)) return 'sandwich';
+  if (/\b(?:bag|backpack)\b/.test(context)) return 'bag';
+  if (/\b(?:ball)\b/.test(context)) return 'ball';
+  if (/\b(?:letter|paper|document)\b/.test(context)) return 'paper';
   return undefined;
 }
 
