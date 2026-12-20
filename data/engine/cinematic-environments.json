@@ -170,6 +170,39 @@
         "density": 0.9,
         "palette": "interior"
       }
+    },
+    "boardroom": {
+      "template": "boardroom",
+      "description": "Glass executive boardroom with twelve board seats, conference table and dramatic city-facing windows.",
+      "params": {
+        "seed": 83,
+        "palette": "interiorNight"
+      }
+    },
+    "cityBusInterior": {
+      "template": "busInterior",
+      "description": "Crowded city bus interior with clear center aisle, passenger seating and rainy windows.",
+      "params": {
+        "seed": 89,
+        "palette": "interiorNight"
+      }
+    },
+    "executiveElevator": {
+      "template": "elevator",
+      "description": "Polished executive elevator with mirrored wall and warm metal finishes.",
+      "params": {
+        "seed": 97,
+        "palette": "interiorNight"
+      }
+    },
+    "rooftop": {
+      "template": "rooftop",
+      "description": "Night rooftop with HVAC units, safe parapets and distant city skyline.",
+      "params": {
+        "seed": 101,
+        "palette": "night",
+        "particles": "dust"
+      }
     }
   }
 }
