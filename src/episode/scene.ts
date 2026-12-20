@@ -353,46 +353,37 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     return result;
   };
   const smoothedDirection = (current: CamState, tt: number): ReturnType<typeof directCameraPlacement> => {
-    // Smooth the planned world-space avoidance offsets symmetrically across neighbouring
-    // delivery frames. A Gaussian window avoids selecting a different left/right solution as
-    // the lens crosses the centre of an obstacle, while still allowing a full-strength response
-    // where several adjacent samples agree that the camera must move.
+    // Blend the complete correction trajectory over a half-second horizon. A weighted
+    // temporal kernel avoids switching abruptly when the strongest future obstacle sample
+    // changes from one frame to the next, while still routing the lens before contact.
     const currentIndex = Math.max(0, Math.floor(tt / GRID + 1e-9));
-    const currentAt = Math.min(currentIndex * GRID, dur);
-    const currentSample = sampleDirectionAt(currentAt);
-    const LOOKAROUND_FRAMES = 30;
-    const SIGMA_FRAMES = 10;
+    const HORIZON_FRAMES = 30;
+    const KERNEL_CENTER = 10;
+    const KERNEL_SIGMA = 8;
     let totalWeight = 0;
-    let sumPos = new THREE.Vector3();
-    let sumLook = new THREE.Vector3();
-    let sumFov = 0;
-    let peak = currentSample;
-    let peakStrength = currentSample.dPos.length() + currentSample.dLook.length() * 0.25 + Math.abs(currentSample.dFov) * 0.02;
-    for (let offset = -LOOKAROUND_FRAMES; offset <= LOOKAROUND_FRAMES; offset++) {
-      const index = currentIndex + offset;
-      if (index < 0) continue;
-      const at = Math.min(index * GRID, dur);
+    const dPos = new THREE.Vector3();
+    const dLook = new THREE.Vector3();
+    let dFov = 0;
+    let nearest = sampleDirectionAt(Math.min(currentIndex * GRID, dur));
+    let nearestStrength = -1;
+    for (let offset = 0; offset <= HORIZON_FRAMES; offset++) {
+      const at = Math.min((currentIndex + offset) * GRID, dur);
       const sample = sampleDirectionAt(at);
-      const weight = Math.exp(-0.5 * (offset / SIGMA_FRAMES) ** 2);
-      totalWeight += weight;
-      sumPos.add(sample.dPos.clone().multiplyScalar(weight));
-      sumLook.add(sample.dLook.clone().multiplyScalar(weight));
-      sumFov += sample.dFov * weight;
       const strength = sample.dPos.length() + sample.dLook.length() * 0.25 + Math.abs(sample.dFov) * 0.02;
-      if (strength > peakStrength + 1e-6) {
-        peak = sample;
-        peakStrength = strength;
-      }
-      if (at >= dur && offset >= 0) break;
+      if (strength > nearestStrength) { nearest = sample; nearestStrength = strength; }
+      const z = (offset - KERNEL_CENTER) / KERNEL_SIGMA;
+      const weight = Math.exp(-0.5 * z * z);
+      totalWeight += weight;
+      dPos.addScaledVector(sample.dPos, weight);
+      dLook.addScaledVector(sample.dLook, weight);
+      dFov += sample.dFov * weight;
+      if (at >= dur) break;
     }
-    const averagePos = sumPos.multiplyScalar(1 / Math.max(1e-9, totalWeight));
-    const averageLook = sumLook.multiplyScalar(1 / Math.max(1e-9, totalWeight));
-    const averageFov = sumFov / Math.max(1e-9, totalWeight);
-    // Retain one quarter of the strongest local correction so a narrow obstacle does not get
-    // washed out by safe samples on either side of it.
-    const dPos = averagePos.lerp(peak.dPos, 0.25);
-    const dLook = averageLook.lerp(peak.dLook, 0.25);
-    const dFov = averageFov + (peak.dFov - averageFov) * 0.25;
+    if (totalWeight > 0) {
+      dPos.multiplyScalar(1 / totalWeight);
+      dLook.multiplyScalar(1 / totalWeight);
+      dFov /= totalWeight;
+    }
     const out: CamState = {
       ...current,
       pos: current.pos.clone().add(dPos),
@@ -404,8 +395,8 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
       cam: out,
       adjusted,
       correction: out.pos.distanceTo(current.pos),
-      blocker: currentSample.res.blocker,
-      unresolved: currentSample.res.unresolved,
+      blocker: nearest.res.blocker,
+      unresolved: nearest.res.unresolved,
     };
   };
   // Continuity with the previous shot (same set, near-identical framing) is included in
