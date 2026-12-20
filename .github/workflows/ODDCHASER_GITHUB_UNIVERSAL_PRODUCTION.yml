@@ -86,6 +86,7 @@ jobs:
         run: |
           node tools/cloud/timing-from-srt.mjs "$EPISODE_SLUG" "$SUBTITLE_PATH" "$VOICEOVER_PATH"
           node tools/cloud/validate-episode.mjs "$EPISODE_SLUG" "$VOICEOVER_PATH" "$SUBTITLE_PATH"
+          node tools/qc/audio-srt-sync.mjs "$VOICEOVER_PATH" "$SUBTITLE_PATH"
           node tools/cloud/pipeline-selftest.mjs "$EPISODE_SLUG" 12 "$VOICEOVER_PATH" "$SUBTITLE_PATH"
           node tools/qc/asset-integrity.mjs "$EPISODE_SLUG" "$VOICEOVER_PATH" "$SUBTITLE_PATH"
       - name: Verify shard manifest and resume safety
