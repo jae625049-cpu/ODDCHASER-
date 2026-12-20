@@ -148,9 +148,14 @@ export function runSelfTests(): TestResult[] {
     const endA = evalShot(ca, 3, cast).cam, startB = evalShot(cb, 0, cast, ca).cam;
     const gap = endA.pos.distanceTo(startB.pos) + endA.look.distanceTo(startB.look);
     if (gap > 0.01) return `camera still jumps ${gap.toFixed(3)} m at the boundary`;
-    let worst = 0;
-    for (let f = 0; f < 40; f++) worst = Math.max(worst, evalShot(cb, f / 30, cast, ca).cam.pos.distanceTo(evalShot(cb, (f + 1) / 30, cast, ca).cam.pos));
-    return worst < 0.05 ? true : `camera moves ${worst.toFixed(3)} m in one frame during the flow`;
+    let worst = 0, worstFrame = 0;
+    for (let f = 0; f < 40; f++) {
+      const from = evalShot(cb, f / 30, cast, ca).cam.pos;
+      const to = evalShot(cb, (f + 1) / 30, cast, ca).cam.pos;
+      const delta = from.distanceTo(to);
+      if (delta > worst) { worst = delta; worstFrame = f; }
+    }
+    return worst < 0.05 ? true : `camera moves ${worst.toFixed(3)} m in one frame during the flow at frame ${worstFrame}`;
   }));
 
   out.push(test('a real angle change stays a cut', () => {
