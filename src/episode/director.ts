@@ -94,6 +94,7 @@ function generatedTravelPath(actor: ActorInShot, actions: CharacterAction[]): No
     const start = Math.max(cursorTime, Math.max(0, action.t));
     const duration = Math.max(0.42, Math.min(3, action.duration ?? (action.type === 'run' ? 0.8 : 1.0)));
     if (start > cursorTime + 1e-4) path.push({ t: start, pos: [...cursor] as Vec3 });
+    else if (path.length === 0) path.push({ t: 0, pos: [...cursor] as Vec3 });
     const distance = (action.type === 'run' ? 2.15 : 1.25) * scale;
     const end: Vec3 = [
       cursor[0] + Math.sin(heading) * distance,
