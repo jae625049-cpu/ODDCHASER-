@@ -122,8 +122,8 @@ export function framingDelta(a: CamState, b: CamState, points: THREE.Vector3[]) 
 }
 
 const rot0Cache = new WeakMap<Shot3D, Record<string, number>>();
-// Camera correction samples are deterministic at 0.1 s intervals. Cache them per shot so a
-// 60 FPS frame audit does not repeat the same obstacle/framing search six times per sample.
+// Camera correction samples are deterministic at exact 60 FPS intervals. Cache them per shot
+// so audits and cloud rendering reuse the same collision/framing solution for every frame.
 type DirectionSample = {
   raw: CamState;
   res: ReturnType<typeof directCameraPlacement>;

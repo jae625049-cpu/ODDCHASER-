@@ -331,9 +331,9 @@ export function directCameraPlacement(base: CamState, def: SetDef, states: Recor
     const correctionPos = candidate.pos.clone().sub(base.pos);
     const correctionLook = candidate.look.clone().sub(base.look);
     const continuityPenalty = preference
-      ? correctionPos.distanceTo(preference.pos) * 6.0
-        + correctionLook.distanceTo(preference.look) * 2.5
-        + Math.abs((candidate.fov - base.fov) - preference.fov) * 0.75
+      ? correctionPos.distanceTo(preference.pos) * 48.0
+        + correctionLook.distanceTo(preference.look) * 20.0
+        + Math.abs((candidate.fov - base.fov) - preference.fov) * 6.0
       : 0;
     const score = shift + lookShift * 0.75 + Math.abs(yaw) * 0.003 + Math.abs(rs - 1) * 1.2 + compositionPenalty * 4 + continuityPenalty;
     if (!best || score < best.score) best = { cam: candidate, score, framePenalty: compositionPenalty };
