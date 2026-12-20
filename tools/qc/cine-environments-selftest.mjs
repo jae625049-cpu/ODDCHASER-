@@ -10,6 +10,8 @@ const src = fs.readFileSync(path.join(ROOT, 'src/sets/cine/layout.ts'), 'utf8');
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const { buildLayout, MATERIALS } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 const { environments } = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/engine/cinematic-environments.json'), 'utf8'));
+const { environmentRules } = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/engine/director-rules.json'), 'utf8'));
+const presetIds = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/engine/environment-presets.json'), 'utf8')).environments.map(e => e.id));
 
 const R = 0.28, CELL = 0.2;
 const QUALITY = {
@@ -20,6 +22,15 @@ const QUALITY = {
 };
 let failed = 0;
 const check = (ok, msg) => { if (!ok) { failed++; console.log('FAIL ', msg); } };
+for (const rule of environmentRules.filter(r => String(r.set || '').startsWith('cine_'))) {
+  const id = rule.set.slice(5);
+  check(Boolean(environments[id]), `director rule "${rule.id}" points to missing cinematic environment "${rule.set}"`);
+  check(presetIds.has(rule.set), `director rule "${rule.id}" environment "${rule.set}" is missing from environment presets`);
+  if (environments[id]) {
+    const marks = buildLayout(environments[id]).marks;
+    check(Boolean(marks[rule.mark]), `director rule "${rule.id}" references missing mark "${rule.mark}" in "${rule.set}"`);
+  }
+}
 for (const [id, entry] of Object.entries(environments)) {
   const L = buildLayout(entry);
   check(JSON.stringify(L) === JSON.stringify(buildLayout(entry)), `${id}: not deterministic`);
