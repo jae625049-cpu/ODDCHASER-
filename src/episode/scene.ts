@@ -352,58 +352,27 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     if (!result) throw new Error(`Camera correction planner did not create sample ${key} for shot ${shot.id || 'unknown'}.`);
     return result;
   };
-  const smoothedDirection = (current: CamState, tt: number): ReturnType<typeof directCameraPlacement> => {
-    // Blend the complete correction trajectory over a half-second horizon. A weighted
-    // temporal kernel avoids switching abruptly when the strongest future obstacle sample
-    // changes from one frame to the next, while still routing the lens before contact.
-    const currentIndex = Math.max(0, Math.floor(tt / GRID + 1e-9));
-    const HORIZON_FRAMES = 30;
-    const KERNEL_CENTER = 10;
-    const KERNEL_SIGMA = 8;
-    let totalWeight = 0;
-    const dPos = new THREE.Vector3();
-    const dLook = new THREE.Vector3();
-    let dFov = 0;
-    let nearest = sampleDirectionAt(Math.min(currentIndex * GRID, dur));
-    let nearestStrength = -1;
-    for (let offset = 0; offset <= HORIZON_FRAMES; offset++) {
-      const at = Math.min((currentIndex + offset) * GRID, dur);
-      const sample = sampleDirectionAt(at);
-      const strength = sample.dPos.length() + sample.dLook.length() * 0.25 + Math.abs(sample.dFov) * 0.02;
-      if (strength > nearestStrength) { nearest = sample; nearestStrength = strength; }
-      const z = (offset - KERNEL_CENTER) / KERNEL_SIGMA;
-      const weight = Math.exp(-0.5 * z * z);
-      totalWeight += weight;
-      dPos.addScaledVector(sample.dPos, weight);
-      dLook.addScaledVector(sample.dLook, weight);
-      dFov += sample.dFov * weight;
-      if (at >= dur) break;
-    }
-    if (totalWeight > 0) {
-      dPos.multiplyScalar(1 / totalWeight);
-      dLook.multiplyScalar(1 / totalWeight);
-      dFov /= totalWeight;
-    }
-    const out: CamState = {
-      ...current,
-      pos: current.pos.clone().add(dPos),
-      look: current.look.clone().add(dLook),
-      fov: current.fov + dFov,
-    };
-    const adjusted = dPos.length() > 1e-4 || dLook.length() > 1e-4 || Math.abs(dFov) > 1e-4;
+  const smoothedDirection = (_current: CamState, tt: number): ReturnType<typeof directCameraPlacement> => {
+    // Rendering and the scene audit operate on exact 60fps frame times. Use the temporally
+    // planned, head-aware safe solution for that exact frame instead of averaging it with
+    // future camera corrections (which can dilute a required collision/sight-line correction).
+    // sampleDirectionAt still plans corrections chronologically, so out-of-order cloud frames
+    // get the same world-space avoidance lane and no per-frame candidate-side flipping.
+    const frameIndex = Math.max(0, Math.round(tt / GRID));
+    const sample = sampleDirectionAt(Math.min(frameIndex * GRID, dur));
     return {
-      cam: out,
-      adjusted,
-      correction: out.pos.distanceTo(current.pos),
-      blocker: nearest.res.blocker,
-      unresolved: nearest.res.unresolved,
+      cam: sample.res.cam,
+      adjusted: sample.res.adjusted,
+      correction: sample.res.correction,
+      blocker: sample.res.blocker,
+      unresolved: sample.res.unresolved,
     };
   };
   // Continuity with the previous shot (same set, near-identical framing) is included in
   // the precomputed correction samples; do not re-run a discontinuous placement search here.
   if (flow?.on && prevEnd && t < flow.camBlend) cam = orbitBlend(prevEnd.cam, cam, ease(t / flow.camBlend));
-  // Obstacle and subject-safe-frame corrections are solved on exact 60fps samples, then
-  // symmetrically smoothed across neighbouring frames. Final head-facing corrections are included.
+  // Obstacle and subject-safe-frame corrections use the exact temporally planned 60fps sample.
+  // Final head-facing corrections are included before the lens is returned to the renderer.
   let directedCamera = smoothedDirection(cam, t);
   cam = directedCamera.cam;
   if (def.room) camOut += keepInRoom(cam, def.room);
