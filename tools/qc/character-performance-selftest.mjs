@@ -75,7 +75,7 @@ assert.match(actorSource, /withReach\(/);
 assert.match(actorSource, /const renderedActor = \{ \.\.\.a, hold: heldProps \}/);
 assert.match(stickmanSource, /s\.spec\.hold\?\.\[side\]/);
 for (const pose of ["drink", "eat", "handshake", "push", "block", "dodge", "kick"]) {
-  assert.match(rigSource, new RegExp(pose + ": P\\("), "missing acting pose: " + pose);
+  assert.ok(rigSource.includes(pose + ": P({"), "missing acting pose: " + pose);
 }
 assert.doesNotMatch(actorSource, /Stickman\.tsx/);
 
