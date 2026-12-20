@@ -64,6 +64,7 @@ check(/new Set\(rawPlan\.poses/.test(director), 'auto performance must de-duplic
 check(/actor\.path\?\.length/.test(director) && /actor\.hold/.test(director) && /actor\.contact/.test(director), 'auto acting must preserve authored mechanics for paths/props/contact');
 check(/finalTargetsFor/.test(scene) && /directCameraPlacement\(correctionBase, def, finalTargetsFor\(res\.cam\), camSpec, finalPreference\)/.test(scene), 'camera director must include final head-facing actors in its sampled safety corrections');
 check(/CameraCorrectionPreference/.test(director) && /continuityPenalty/.test(director) && /correctionPos\.distanceTo\(preference\.pos\) \* 48/.test(director), 'camera director must strongly prefer the previous safe correction lane over opposite-side candidates');
+check(/const preferred: CamState/.test(director) && /preferredBlocker = bad\(preferred\)/.test(director), 'camera director must re-test and preserve the previous exact camera correction when that lane remains safe');
 check(/const GRID = 1 \/ 60/.test(scene), 'camera avoidance must be resolved at the exact delivery frame rate');
 check(/const decay = 0\.94/.test(scene) && /res = directCameraPlacement\(correctionBase/.test(scene), 'camera avoidance lane must release gradually after leaving geometry');
 check(/const frameIndex = Math\.max\(0, Math\.round\(tt \/ GRID\)\)/.test(scene) && /cam: sample\.res\.cam/.test(scene), 'camera renderer must use the exact head-aware safe solution for each delivery frame');

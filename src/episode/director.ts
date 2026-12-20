@@ -338,6 +338,26 @@ export function directCameraPlacement(base: CamState, def: SetDef, states: Recor
     const score = shift + lookShift * 0.75 + Math.abs(yaw) * 0.003 + Math.abs(rs - 1) * 1.2 + compositionPenalty * 4 + continuityPenalty;
     if (!best || score < best.score) best = { cam: candidate, score, framePenalty: compositionPenalty };
   }
+  // Preserve the preceding frame's exact world-space correction as a first-class candidate.
+  // The discrete yaw/radius grid alone can change radius bands in one frame even when the prior
+  // lane is still clear. Rebase the prior correction on this frame's raw lens and subject it to
+  // every normal safety/composition test before considering it.
+  if (preference) {
+    const preferred: CamState = {
+      ...base,
+      pos: base.pos.clone().add(preference.pos),
+      look: base.look.clone().add(preference.look),
+      fov: base.fov + preference.fov,
+    };
+    const preferredBlocker = bad(preferred);
+    const preferredPenalty = framePenalty(preferred, states, spec);
+    if (!preferredBlocker && (!multiSubject || preferredPenalty < 0.5)) {
+      const shift = preferred.pos.distanceTo(base.pos);
+      const lookShift = preferred.look.distanceTo(base.look);
+      const score = shift + lookShift * 0.75 + preferredPenalty * 4;
+      if (!best || score < best.score) best = { cam: preferred, score, framePenalty: preferredPenalty };
+    }
+  }
   if (best) return {
     cam: best.cam,
     adjusted: true,
