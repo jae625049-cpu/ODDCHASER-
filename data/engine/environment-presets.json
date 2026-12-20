@@ -1058,6 +1058,100 @@
       "variantPolicy": "deterministic-indexed",
       "setSource": "src/sets/cine/index.tsx",
       "reviewRequired": true
+    },
+    {
+      "id": "cine_aquarium",
+      "defaultMark": "center",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight",
+        "interior",
+        "night"
+      ],
+      "setSource": "src/sets/cine/layout.ts",
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_castleCourtyard",
+      "defaultMark": "center",
+      "defaultPalette": "golden",
+      "supportedPalettes": [
+        "golden",
+        "afternoon",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "setSource": "src/sets/cine/layout.ts",
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_themePark",
+      "defaultMark": "center",
+      "defaultPalette": "golden",
+      "supportedPalettes": [
+        "golden",
+        "afternoon",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "setSource": "src/sets/cine/layout.ts",
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_harbor",
+      "defaultMark": "center",
+      "defaultPalette": "golden",
+      "supportedPalettes": [
+        "golden",
+        "afternoon",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "setSource": "src/sets/cine/layout.ts",
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_greenhouse",
+      "defaultMark": "center",
+      "defaultPalette": "afternoon",
+      "supportedPalettes": [
+        "afternoon",
+        "day",
+        "golden",
+        "dusk",
+        "night"
+      ],
+      "setSource": "src/sets/cine/layout.ts",
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_redRockCanyon",
+      "defaultMark": "center",
+      "defaultPalette": "golden",
+      "supportedPalettes": [
+        "golden",
+        "afternoon",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "setSource": "src/sets/cine/layout.ts",
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "reviewRequired": true
     }
   ]
 }
