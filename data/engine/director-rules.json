@@ -80,6 +80,21 @@
       ]
     },
     {
+      "id": "rain-soaked-street",
+      "set": "cine_rainStreet",
+      "mark": "sidewalk",
+      "keywords": [
+        "rain-soaked street",
+        "rainy street",
+        "running through the rain",
+        "wet downtown street",
+        "in the rain",
+        "شارع ممطر",
+        "شارع تحت المطر",
+        "المطر في الشارع"
+      ]
+    },
+    {
       "id": "executive-boardroom",
       "set": "cine_boardroom",
       "mark": "headOfTable",
