@@ -123,7 +123,7 @@ function matchingPropTarget(actor: ActorInShot, propType: string | undefined, pr
   if (!propType) return undefined;
   const candidates = props.filter(prop => prop.type === propType && prop.pos);
   candidates.sort((a, b) => {
-    const distance = (prop: PropSpec) => Math.hypot(prop.pos![0] - (actor.pos?.[0] || 0), prop.pos![2] - (actor.pos?.[2] || 0));
+    const distance = (prop: WorldActionProp) => Math.hypot(prop.pos![0] - (actor.pos?.[0] || 0), prop.pos![2] - (actor.pos?.[2] || 0));
     return distance(a) - distance(b);
   });
   return propTargetInActorSpace(actor, candidates[0]);
