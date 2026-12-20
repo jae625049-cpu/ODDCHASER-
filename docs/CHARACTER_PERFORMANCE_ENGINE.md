@@ -22,7 +22,15 @@ director resolves word cues before they reach the actor evaluator.
 Supported action types: walk, run, sit, stand, reach, pickup, hold, putDown, release, drink,
 eat, wave, point, handshake, give, receive, hug, push, punch, block, dodge, kick, talkGesture.
 
-walk and run drive gait cycles in place; authored path waypoints remain responsible for moving the actor through the set. Furniture sitting continues to use the existing explicit support/furniture anchor system.
+The cinematic director conservatively recognizes explicit physical verbs in narration (for example,
+"picked up", "drank", "ate", "waved", "shook hands", "sat down", and "stood up") and creates
+shot-relative action cues for the hero and relevant visible partner. Manually authored performance
+arrays take precedence. Walk/run actions drive gait cycles in place; authored path waypoints remain
+responsible for moving the actor through the set.
+
+Furniture sit/stand cues use the actor's existing support/furniture anchor. A sit cue captures the
+actor at the path position where sitting begins, blends into the seated rig, and a later stand cue
+blends out through the authored furniture exit offset.
 
 pickup, receive, hold and food/drink actions attach a hand prop using the existing hand bone.
 putDown, release and give detach it at a deterministic phase. drink defaults to cup, while
