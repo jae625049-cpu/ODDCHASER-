@@ -25,8 +25,9 @@ eat, wave, point, handshake, give, receive, hug, push, punch, block, dodge, kick
 The cinematic director conservatively recognizes explicit physical verbs in narration (for example,
 "picked up", "drank", "ate", "waved", "shook hands", "sat down", and "stood up") and creates
 shot-relative action cues for the hero and relevant visible partner. Manually authored performance
-arrays take precedence. Walk/run actions reuse an authored path when present; otherwise the
-director creates a short, deterministic forward travel path from the actor's root and heading.
+arrays take precedence. Walk/run actions reuse authored path waypoints when present and switch
+the route segment to the requested gait. Without a route, the character performs the gait in place
+rather than being sent along an unvalidated path through scene geometry.
 
 Furniture sit/stand cues use the actor's existing support/furniture anchor. A sit cue captures the
 actor at the path position where sitting begins, blends into the seated rig, and a later stand cue
