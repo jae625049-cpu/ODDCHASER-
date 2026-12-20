@@ -1,5 +1,5 @@
 {
-  "note": "Thumbnail workflow: generate only after the video is finished or nearly final. Use manual ChatGPT prompts; do not call paid external image services without explicit approval. Preserve the pure-black Stickman hero.",
+  "note": "Thumbnail workflow: generate only after the episode video is finished or nearly final. Use manually approved prompts; do not call paid external image services without explicit approval. Preserve the exact canonical pure-black Stickman hero, established cream crescent face mark, proportions and no-clothing wardrobe. Preserve every registered supporting character's design. References guide style only and never override the model.",
   "mode": "chatgpt",
   "variants": 3
 }

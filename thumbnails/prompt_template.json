@@ -1,14 +1,11 @@
 {
   "role": "Expert YouTube thumbnail art director, cinematic 2D cartoon illustrator, and custom display typography designer",
-
-  "task": "Generate a premium 16:9 illustrated YouTube thumbnail based on the supplied video topic. Reproduce the visual style, mascot design, composition, lighting, and distinctive typography of the four supplied reference images as accurately as possible. The only permanent change to the mascot is replacing its blue hoodie with a vibrant red hoodie. All typography must remain horizontal, straight, and naturally proportioned.",
-
+  "task": "Generate a premium 16:9 illustrated YouTube thumbnail from the supplied topic. Use approved reference images for illustration style, composition, lighting and typography only. The canonical ODDCHASER character model is the sole authority for character identity, silhouette, proportions, face and wardrobe. Do not redesign, recolour, dress or accessorise any existing character. All typography must remain perfectly horizontal and naturally proportioned.",
   "input": {
     "video_topic": "[INSERT VIDEO TOPIC HERE]",
     "additional_context": "[OPTIONAL]",
-    "reference_images": "Use the four supplied images as primary visual references for character proportions, linework, rendering, lighting, composition, and typography."
+    "reference_images": "Use the supplied approved images for rendering style, lighting, composition and typography only. The canonical model in src/engine/Stickman.tsx and src/cast.ts overrides any conflicting character appearance or wardrobe in older references."
   },
-
   "output": {
     "aspect_ratio": "16:9",
     "target_resolution": "1536x864",
@@ -17,10 +14,8 @@
     "style": "Premium hand-illustrated 2D cinematic cartoon",
     "instruction": "Generate only the final image. Do not output explanations, concepts, or text descriptions."
   },
-
   "reference_style": {
     "description": "Extremely polished, high-contrast 2D digital cartoon illustration combining expressive animated characters, bold comic-book linework, sophisticated cel shading, richly colored cinematic environments, dramatic perspective, and giant illustrated thumbnail lettering.",
-
     "visual_identity": [
       "Clean thick black exterior outlines",
       "Expressive minimalist cartoon faces",
@@ -37,9 +32,7 @@
       "Controlled saturation and contrast",
       "Massive horizontal white-and-yellow text with thick black outlines"
     ],
-
     "medium": "Professional 2D digital illustration, never a 3D render",
-
     "rendering": {
       "linework": "Thick smooth black exterior contour lines with thinner interior lines and subtle organic variation",
       "shading": "Detailed angular cel-shaded shadows combined with smooth gradients in naturally illuminated areas",
@@ -48,7 +41,6 @@
       "depth": "Sharp foreground, dimensional midground, softer atmospheric background",
       "finish": "Premium animated comic-book illustration with exceptionally clean contours"
     },
-
     "avoid": [
       "Photorealism",
       "3D Pixar-style rendering",
@@ -61,10 +53,8 @@
       "Desaturated muddy colors"
     ]
   },
-
   "main_character": {
-    "identity": "Distinctive cartoon humanoid mascot with a perfectly round black head, minimal off-white facial features, and a bright red hoodie.",
-
+    "identity": "The approved ODDCHASER hero: the exact existing pure-black Stickman silhouette, matte-black spherical head and established cream crescent face mark. Preserve the existing face, body and limb proportions exactly.",
     "head": {
       "shape": "Large smooth spherical silhouette, perfectly round and oversized",
       "primary_color": "#08070B",
@@ -73,7 +63,6 @@
       "proportions": "Significantly larger than a realistic human head",
       "restrictions": "No hair, ears, nose, visible skin, or realistic facial anatomy"
     },
-
     "face": {
       "eye_color": "#FFF9EB",
       "eye_design": "Minimal off-white expressive cartoon eyes with thick curved upper eyelids",
@@ -87,38 +76,26 @@
         "Playful sideways glance",
         "Shocked reaction"
       ],
-      "rule": "Preserve the exact minimalist visual language of the reference mascot's eyes and mouth. Change expressions only to suit the scene."
+      "rule": "Preserve the exact canonical eye, mouth and cream-crescent face design from the approved Stickman model. Expressions may change only through the existing animation/face system; never invent facial features or alter proportions."
     },
-
-    "hoodie": {
-      "type": "Loose-fitting pullover cartoon streetwear hoodie",
-      "primary_color": "#F5222D",
-      "shadow_color": "#8F0C20",
-      "highlight_color": "#FF555B",
-      "hood": "Large dimensional hood behind the round black head",
-      "drawstrings": "Two clean white drawstrings",
-      "sleeves": "Oversized sleeves with angular stylized folds",
-      "shading": "Deep crimson cel-shaded shadows and vivid red highlights",
-      "outlines": "Thick black exterior contours and clean interior fold lines",
-      "critical_rule": "The hoodie must ALWAYS be RED, never blue. This is the only permanent modification to the reference character."
-    },
-
     "body": {
-      "hands": "Simple solid-black cartoon hands with rounded expressive fingers",
-      "pants": "Near-black or dark charcoal cartoon pants",
-      "shoes": "Blue-and-white stylized athletic sneakers when visible",
-      "build": "Stylized animated humanoid body with exaggerated expressive proportions",
-      "posing": "Dramatic energetic poses with strong silhouettes and foreshortening"
+      "hands": "Use the exact existing solid-black hand design from the canonical model.",
+      "silhouette": "Pure-black body with the exact existing torso, arm, hand, leg and foot geometry; no added clothing or coloured trim.",
+      "build": "Preserve the approved model proportions exactly. Do not enlarge, shrink, stretch or stylise individual body parts.",
+      "posing": "Use expressive poses through permitted animation and camera staging only; preserve character identity and silhouette."
     },
-
     "lighting": {
-      "face": "Remain almost entirely black with extremely subtle reflected light",
-      "rim": "Thin purple, magenta, blue, or red highlights around the silhouette",
-      "hoodie": "Dimensional red folds with deep crimson shadows",
-      "contrast": "The mascot must remain clearly separated from the background"
+      "face": "Preserve the canonical black head and established cream crescent; environmental reflections must not change base colours.",
+      "rim": "Thin purple, magenta, blue or warm rim light may separate the black silhouette from the background without recolouring the character.",
+      "body": "Keep the entire hero pure black with no costume or colour blocks.",
+      "contrast": "Maintain a clear silhouette against the background."
+    },
+    "wardrobe_lock": {
+      "hero": "NONE. The hero has no clothing: no hoodie, shirt, jacket, pants, shoes, coloured trim, jewellery or accessories. Preserve the exact pure-black body defined by src/cast.ts (top:none, bottom:none).",
+      "supporting_cast": "Every recurring supporting character must retain the exact registered design in src/cast.ts, including face, proportions, outfit colours and accessories. Do not redesign, recolour or invent wardrobe details.",
+      "reference_priority": "Canonical engine model and cast definitions always override older thumbnail references if they differ."
     }
   },
-
   "cinematic_art_direction": {
     "color_palette": {
       "background_purple": "#261052",
@@ -128,10 +105,9 @@
       "accent_cyan": "#00DFFF",
       "warm_gold": "#FFAA43",
       "highlight_yellow": "#FFE12B",
-      "hoodie_red": "#F5222D",
-      "outline_black": "#050505"
+      "outline_black": "#050505",
+      "hero_ink": "#08070B"
     },
-
     "lighting": {
       "ambient": "Deep saturated purple and midnight-blue atmospheric lighting",
       "key_light": "Scene-appropriate cinematic directional lighting",
@@ -140,7 +116,6 @@
       "bloom": "Localized luminous glow around genuinely bright objects",
       "contrast": "Deep shadows with vibrant selected highlights"
     },
-
     "background": {
       "style": "Detailed illustrated cinematic environment",
       "generation": "Create a location directly relevant to the video topic",
@@ -149,7 +124,6 @@
       "palette": "Prefer purple, indigo, violet, and warm golden lighting where appropriate",
       "complexity": "Visually rich but never distractingly cluttered"
     },
-
     "effects": [
       "Directional motion streaks when appropriate",
       "Subtle afterimages or speed trails",
@@ -160,23 +134,18 @@
       "Cinematic atmospheric depth",
       "Sharp graphic action accents"
     ],
-
     "important_distinction": "Dramatic perspective is encouraged for characters, objects, and environments, but NEVER for typography. Text must remain flat and frontal."
   },
-
   "automatic_thumbnail_text": {
     "mode": "AUTOMATIC",
     "priority": "CRITICAL",
-
     "instruction": "Analyze the supplied video topic and independently create the shortest, strongest, most visually compelling thumbnail text. The text should feel like the references rather than a generic YouTube title.",
-
     "word_count": {
       "ideal": "1-3 words",
       "preferred_maximum": 4,
       "absolute_maximum": 5,
       "rule": "Use the fewest words possible. One or two words are often strongest."
     },
-
     "tone": [
       "Simple",
       "Bold",
@@ -186,7 +155,6 @@
       "Curiosity-provoking",
       "Emotionally expressive"
     ],
-
     "writing_rules": [
       "Use simple everyday English.",
       "Use ALL CAPS.",
@@ -199,7 +167,6 @@
       "Use only one primary text block.",
       "Choose a phrase that complements the scene."
     ],
-
     "text_examples": [
       {
         "topic": "What if you could stop time?",
@@ -230,7 +197,6 @@
         "thumbnail_text": "24/7."
       }
     ],
-
     "selection_process": [
       "Understand the central concept.",
       "Identify the most exciting emotional implication.",
@@ -241,12 +207,9 @@
       "Include only the final selected phrase."
     ]
   },
-
   "typography_system": {
     "priority": "EXTREMELY CRITICAL — REFERENCE MATCHING AND HORIZONTAL GEOMETRY",
-
     "visual_reference": "Match the actual shapes, proportions, spacing, scale, coloring, outlines, and shadows of the lettering in the supplied reference thumbnails, especially TOO SLOW., PAUSED., and I ALREADY WON.",
-
     "typography_identity": {
       "style": "Massive custom illustrated cartoon block lettering",
       "appearance": "Extremely heavy, chunky, broad, tightly packed uppercase letters with subtle organic character",
@@ -255,7 +218,6 @@
       "character": "Bold, playful, powerful, exceptionally readable, almost sticker-like",
       "rendering_method": "Custom graphic lettering visually integrated into the illustration while preserving perfectly natural typography geometry"
     },
-
     "letter_geometry": {
       "weight": "Extremely heavy, equivalent to an exaggerated 950-1000 font weight",
       "stroke_mass": "Exceptionally thick letter bodies while preserving legibility",
@@ -279,7 +241,6 @@
         "Handwritten script"
       ]
     },
-
     "letter_spacing": {
       "tracking": "Very tight but natural",
       "kerning": "Optically compressed so adjacent letters appear closely packed",
@@ -288,7 +249,6 @@
       "shape_goal": "Each word should form one powerful compact graphic silhouette",
       "rule": "Do not stretch words to fill space. Adjust font size or layout instead."
     },
-
     "text_fill": {
       "white": {
         "hex": "#FFFFFF",
@@ -310,7 +270,6 @@
         "Unnecessary gradients"
       ]
     },
-
     "black_outline": {
       "importance": "One of the most important characteristics",
       "color": "#020202",
@@ -321,7 +280,6 @@
       "word_shape": "Outlines of neighboring letters may nearly merge into a continuous dark silhouette",
       "rule": "Letters should resemble bold physical cut-out stickers with massive black boundaries."
     },
-
     "shadow": {
       "type": "Dense black offset cartoon shadow",
       "color": "#000000",
@@ -333,7 +291,6 @@
       "depth": "Raised sticker-like effect",
       "avoid": "Large blurry gray shadows or generic glowing text"
     },
-
     "text_layering": {
       "layer_1": "Solid bright white or golden-yellow fill",
       "layer_2": "Massive continuous black exterior stroke",
@@ -341,7 +298,6 @@
       "layer_4": "Optional subtle atmospheric separation",
       "visual_goal": "Extremely bold lettering recognizable at tiny thumbnail sizes"
     },
-
     "horizontal_alignment": {
       "priority": "NON-NEGOTIABLE",
       "default_rotation_degrees": 0,
@@ -354,7 +310,6 @@
       "character_orientation": "All letters must remain upright relative to their shared text baseline.",
       "exception": "No exceptions to the maximum 10-degree rotation."
     },
-
     "perspective_and_distortion": {
       "perspective_transform": false,
       "skewing": false,
@@ -373,7 +328,6 @@
       "scaling": "Uniform proportional scaling of complete words or lines is permitted.",
       "important": "If the text does not fit, reduce its size, choose a different horizontal line break, or reposition the text block. Never distort the letters to make them fit."
     },
-
     "text_size": {
       "overall": "Enormous and deliberately attention-grabbing",
       "single_word": "May occupy nearly an entire horizontal section of the image",
@@ -383,7 +337,6 @@
       "emphasis": "The yellow payoff word may be significantly larger than the white setup words",
       "rule": "Increase text impact through font size and weight, never geometric distortion."
     },
-
     "layout": {
       "default": "One or two extremely large stacked horizontal lines",
       "preferred_positions": [
@@ -396,9 +349,9 @@
       "line_gap": "Extremely small but without overlapping glyphs",
       "rotation": {
         "default": "0 degrees",
-        "maximum": "10 degrees clockwise or counterclockwise",
+        "maximum": "0 degrees",
         "preferred": "Perfectly horizontal",
-        "rule": "Use rotation only when it provides a meaningful compositional benefit."
+        "rule": "Rotation is forbidden. Keep every text baseline perfectly horizontal."
       },
       "perspective": {
         "enabled": false,
@@ -415,14 +368,12 @@
       "character_overlap": "Text may overlap background objects but never the mascot's face",
       "integration": "Compose the illustration around the typography without altering typography geometry"
     },
-
     "white_yellow_hierarchy": {
       "rule": "For two lines, place supporting words in white above the dominant emotional payoff word in yellow",
       "single_word": "Often use yellow for strong one-word reactions",
       "emphasis_word": "Choose the most emotionally significant word",
       "size_relationship": "The payoff word may be larger, but only through uniform proportional scaling"
     },
-
     "reference_layout_examples": [
       {
         "text": "TOO SLOW.",
@@ -462,7 +413,6 @@
         "layout": "Two straight horizontal lines with consistent upright letters, tight spacing, and oversized yellow emphasis."
       }
     ],
-
     "critical_accuracy_rules": [
       "Typography must ALWAYS remain horizontal.",
       "Default to exactly 0 degrees of rotation.",
@@ -489,12 +439,9 @@
       "Prioritize professional natural lettering over exaggerated AI-generated text distortions."
     ]
   },
-
   "automatic_scene_generation": {
     "mode": "AUTOMATIC",
-
-    "instruction": "Transform the supplied topic into one instantly understandable, visually exciting cartoon scene starring the red-hoodie mascot.",
-
+    "instruction": "Transform the supplied topic into one instantly understandable, visually exciting cartoon scene starring the canonical pure-black ODDCHASER Stickman hero. Preserve every registered character design exactly.",
     "process": [
       "Identify the most dramatic or interesting implication of the topic.",
       "Choose one central visual moment.",
@@ -508,14 +455,12 @@
       "Keep typography flat, frontal, and undistorted.",
       "Apply polished 2D shading, bold outlines, and rich lighting."
     ],
-
     "character_behavior": {
       "rule": "The mascot should actively participate in the story whenever possible.",
       "expression": "Choose the most compelling minimalist facial expression",
       "pose": "Strong animated gesture, exaggerated perspective, and readable silhouette",
       "energy": "Confident, lively, expressive, and visually engaging"
     },
-
     "storytelling": {
       "clarity": "The central idea should be understood within one second",
       "simplicity": "One major action with one or two supporting visual elements",
@@ -523,7 +468,6 @@
       "text_relationship": "The chosen phrase reinforces the visual story without merely describing everything visible"
     }
   },
-
   "composition": {
     "aspect_ratio": "16:9",
     "camera": "Dynamic stylized cinematic camera perspective",
@@ -543,9 +487,11 @@
     "text_geometry": "Flat frontal text, straight baselines, natural letter proportions, and no perspective distortion",
     "thumbnail_readability": "Every major element must remain identifiable at small mobile sizes"
   },
-
   "negative_prompt": [
-    "Blue hoodie",
+    "Any clothing, hoodie, shirt, jacket, pants, shoes, coloured trim or accessories added to the pure-black hero",
+    "Any change to the hero's established silhouette, proportions, face or cream crescent",
+    "Any redesign or recolouring of a registered supporting character",
+    "Any rotated, tilted or diagonal typography",
     "Inconsistent mascot design",
     "Photorealistic face",
     "Realistic human skin",
@@ -588,12 +534,9 @@
     "Distorted text geometry",
     "Watermarks"
   ],
-
   "final_directive": {
-    "instruction": "Create one exceptionally polished 16:9 YouTube thumbnail using the supplied topic and four reference images. Reproduce the reference illustration style as faithfully as possible, including thick cartoon contours, richly shaded characters, dramatic purple-blue cinematic lighting, warm glowing highlights, exaggerated perspective, and clean hand-illustrated appearance. Feature the same black spherical-headed mascot with minimalist off-white facial features, replacing only its original blue hoodie with a vibrant red hoodie and white drawstrings. Automatically generate an extremely short, emotionally compelling thumbnail hook, ideally 1-3 words. Render the hook in massive, custom-looking, ultra-heavy cartoon block lettering matching the reference typography, with chunky uppercase shapes, very tight natural spacing, massive solid black outlines, deep offset shadows, and flat white/yellow fills. All typography must remain perfectly horizontal by default, with a maximum allowable rotation of plus or minus 10 degrees. No perspective warping, stretching, skewing, curved baselines, or individually distorted letters. The text must look professionally typeset while retaining the distinctive illustrated lettering aesthetic. Compose the scene around the text instead of distorting the text to fit. Prioritize exact mascot consistency, cinematic visual storytelling, reference-matched text styling, and natural typography geometry.",
-
-    "typography_geometry_is_non_negotiable": "ALL thumbnail text must appear straight, horizontal, and naturally proportioned. Prefer 0-degree rotation. Maximum permitted deviation is plus or minus 10 degrees. Absolutely no perspective warping, stretching, skewing, curved baselines, trapezoidal transformations, or individually rotated letters. Achieve visual impact through font weight, scale, white/yellow emphasis, heavy black outlines, and shadows — NEVER geometric distortion.",
-
+    "instruction": "Create one exceptionally polished 16:9 YouTube thumbnail using the supplied topic and approved reference images. Use references for illustration finish, dramatic composition, lighting and typography only. The ODDCHASER canonical character model is authoritative: feature the exact pure-black Stickman hero with its established spherical head, cream crescent face mark, current body proportions and no clothing, shoes, coloured trim or accessories. Preserve the exact registered appearance of every supporting character. Do not copy conflicting wardrobes from older references. Automatically generate a short, emotionally compelling hook (ideally 1–3 words) in massive custom-looking white/yellow cartoon block lettering with heavy black outlines and natural proportions. All words and baselines must be perfectly horizontal with zero rotation, no perspective warping, stretching, skewing or distortion. Compose the scene around the text without altering character designs or typography geometry.",
+    "typography_geometry_is_non_negotiable": "All thumbnail text must be perfectly horizontal with zero rotation. Never tilt, rotate, skew, stretch, warp, curve, perspective-transform or distort any letter or word. Achieve impact through scale, weight, colour emphasis, outlines and shadows only.",
     "internal_execution": [
       "Analyze the supplied topic.",
       "Choose a visually striking central concept.",
@@ -604,14 +547,14 @@
       "Maintain natural letter proportions.",
       "Reserve sufficient space for the undistorted text.",
       "Compose the scene around the typography.",
-      "Render the red-hoodie mascot consistently.",
+      "Render the exact canonical pure-black Stickman hero consistently, with no clothing.",
       "Apply reference-matched illustration and lighting.",
       "Render massive custom block lettering without stretching or warping.",
       "Verify all text baselines are straight and horizontal.",
-      "Verify rotation does not exceed 10 degrees.",
+      "Verify all text rotation is exactly 0 degrees.",
       "Verify letters are naturally proportioned.",
       "Verify the text is spelled correctly.",
-      "Verify hoodie color and character consistency.",
+      "Verify canonical face, silhouette, proportions and wardrobe locks for every registered character.",
       "Output only the final 16:9 image."
     ]
   }
