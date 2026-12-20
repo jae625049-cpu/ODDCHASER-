@@ -667,8 +667,10 @@ export const TEMPLATES: Record<string, Template> = {
         b.box('glow', [x, 3.1, 5.3], [2.4, 0.12, 0.08]);
       }
       for (let i = 0; i < 12; i++) {
-        const x = -11 + i * 2;
-        b.box('fabric', [x, 8.2, 0], [0.65, 0.38, 0.06], [0, 0, i % 2 ? 0.18 : -0.18]);
+        // Each deterministic environment variant subtly shifts the midway bunting.
+        const x = -11 + i * 2 + b.rnd(-0.22, 0.22);
+        const y = 8.2 + b.rnd(-0.18, 0.18);
+        b.box('fabric', [x, y, 0], [0.65, 0.38, 0.06], [0, 0, i % 2 ? 0.18 : -0.18]);
       }
       b.box('glow', [0, 7.7, 0], [22, 0.06, 0.06]);
       return { center: [0, 0, 5], plaza: [0, 0, 9], ticketLine: [-13, 0, 10], carouselApproach: [8, 0, -2], wheelView: [-8, 0, 1] };
@@ -720,6 +722,13 @@ export const TEMPLATES: Record<string, Template> = {
         b.cyl('darkwood', x, 0.32, 3.0, 0.16, 0.64);
         b.cyl('metal', x, 0.68, 3.0, 0.21, 0.12);
         b.box('glow', [x, 0.18, -2.5], [0.22, 0.07, 0.14]);
+      }
+      // Variable pallet stacks and cargo straps make repeated harbour visits feel lived-in.
+      for (let i = 0; i < 2 * k; i++) {
+        const side = i % 2 ? -1 : 1;
+        const x = side * b.rnd(13.1, 16.0), z = b.rnd(-10.8, -4.2), h = b.rnd(0.55, 1.25);
+        b.box(i % 3 ? 'wood' : 'darkwood', [x, h / 2, z], [b.rnd(0.7, 1.25), h, b.rnd(0.55, 0.95)]);
+        b.box('trim', [x, h + 0.025, z], [b.rnd(0.75, 1.3), 0.05, 0.04]);
       }
       return { center: [0, 0, 2], pier: [0, 0, 4], pierEnd: [0, 0, -3], westLookout: [-7, 0, 5], eastLoadingLane: [7, 0, 5] };
     } },
