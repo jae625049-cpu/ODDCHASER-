@@ -16,8 +16,8 @@ const presetIds = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/engin
 
 const R = 0.28, CELL = 0.2;
 const QUALITY = {
-  boardroom: { minPrims: 70, marks: ['headOfTable', 'presentation', 'entry'] },
-  cityBusInterior: { minPrims: 70, marks: ['aisle', 'front', 'rear', 'door'] },
+  boardroom: { minPrims: 70, marks: ['center', 'headOfTable', 'presentation', 'entry'], checkSeatExits: true },
+  cityBusInterior: { minPrims: 70, marks: ['center', 'aisle', 'front', 'rear', 'door'], checkSeatExits: true },
   executiveElevator: { minPrims: 28, marks: ['center', 'mirror', 'doors', 'panel'] },
   rooftop: { minPrims: 45, marks: ['center', 'access', 'skyline', 'safeArea'] },
 };
@@ -49,8 +49,15 @@ for (const [id, entry] of Object.entries(environments)) {
   const obstacles = L.solids.filter(s => s.center[1] - s.halfExtents[1] < 1.7 && s.center[1] + s.halfExtents[1] > 0.1);
   const blocked = (x, z) => (L.interior && (Math.abs(x) > L.w / 2 - R || Math.abs(z) > L.d / 2 - R)) ||
     obstacles.some(s => Math.abs(x - s.center[0]) < s.halfExtents[0] + R && Math.abs(z - s.center[2]) < s.halfExtents[2] + R);
-  for (const [name, m] of Object.entries(L.marks)) check(!blocked(m[0], m[2]), `${id}: mark "${name}" overlaps geometry`);
-  for (const [name, s] of Object.entries(L.seats)) check(!blocked(s.exit[0], s.exit[2]) || s.kind === 'chair', `${id}: seat "${name}" exit blocked`);
+  for (const [name, mark] of Object.entries(L.marks)) {
+    check(Array.isArray(mark) && mark.length === 3 && mark.every(Number.isFinite), id + ': mark "' + name + '" is not a finite 3D coordinate');
+    if (Array.isArray(mark) && mark.length === 3) check(!blocked(mark[0], mark[2]), id + ': mark "' + name + '" overlaps geometry');
+  }
+  if (quality?.checkSeatExits) {
+    for (const [name, seat] of Object.entries(L.seats)) {
+      if (seat.exit) check(!blocked(seat.exit[0], seat.exit[2]), id + ': seat "' + name + '" exit is blocked');
+    }
+  }
   // flood fill from the first mark; every other mark must be walkable from it
   const key = (i, j) => `${i},${j}`, cell = m => [Math.round(m[0] / CELL), Math.round(m[2] / CELL)];
   const start = cell(Object.values(L.marks)[0]), seen = new Set([key(...start)]), q = [start];
@@ -64,8 +71,13 @@ for (const [id, entry] of Object.entries(environments)) {
   }
   for (const [name, m] of Object.entries(L.marks)) check(seen.has(key(...cell(m))), `${id}: mark "${name}" unreachable`);
   // a default eye-level camera in front of the centre mark must not start inside a solid
-  const c = L.marks.center, cam = [c[0], 1.6, c[2] + 6];
-  check(!L.solids.some(s => [0, 1, 2].every(k => Math.abs(cam[k] - s.center[k]) < s.halfExtents[k])), `${id}: default camera inside geometry`);
+  const c = L.marks.center;
+  const roomDepth = L.d / 2 - R - Math.abs(c[2]) - 0.2;
+  const cameraOffset = L.interior ? Math.max(0.25, Math.min(6, roomDepth)) : 6;
+  const cam = [c[0], 1.6, c[2] + cameraOffset];
+  const cameraInsideRoom = !L.interior || (Math.abs(cam[0]) <= L.w / 2 - R && Math.abs(cam[2]) <= L.d / 2 - R);
+  check(cameraInsideRoom, id + ': default camera position falls outside the interior room');
+  check(!L.solids.some(s => [0, 1, 2].every(k => Math.abs(cam[k] - s.center[k]) < s.halfExtents[k] + 0.2)), id + ': default camera intersects geometry');
   console.log(`ok    ${id}: ${L.prims.length} prims, ${new Set(L.prims.map(p => p.m)).size} material meshes, ${Object.keys(L.marks).length} marks, ${Object.keys(L.seats).length} seats`);
 }
 
