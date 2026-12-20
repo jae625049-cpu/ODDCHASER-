@@ -173,7 +173,7 @@ jobs:
 
   render:
     name: Render frame shard ${{ matrix.shard }} / 12
-    if: ${{ github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_render == true }}
     needs: preflight
     runs-on: ubuntu-latest
     timeout-minutes: 360
