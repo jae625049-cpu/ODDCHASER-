@@ -174,11 +174,12 @@ function titleFromText(text) {
   return first.length > 72 ? `${first.slice(0, 69).trim()}…` : first;
 }
 
-let previousSet;
+let previousSet, sceneVariant = 3;
 const shots = groups.map((group, i) => {
   const text = group.map(c => c.text).join(' ').replace(/\s+/g, ' ').trim();
   const set = chooseEnvironment(text, previousSet);
   const changed = i === 0 || set !== previousSet;
+  if (changed) sceneVariant = (i * 7 + 3) % 97;
   const envPreset = envPresets.get(set);
   if (!envPreset) throw new Error(`No environment default/preset found for ${set}`);
   const mark = envPreset.defaultMark;
@@ -188,7 +189,7 @@ const shots = groups.map((group, i) => {
     vo: text,
     set,
     time: choosePalette(set, text),
-    variant: (i * 7 + 3) % 97,
+    variant: sceneVariant,
     actors: [{ id: 'hero', pos: mark, acting: { mode: 'auto', role: 'hero', intensity: 'natural' } }],
     camera: { shot: chooseShot(text, i, changed), move: 'auto', target: 'hero' },
     cut: changed ? 'cut' : 'flow',
