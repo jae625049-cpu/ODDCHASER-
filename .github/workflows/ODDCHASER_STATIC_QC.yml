@@ -1,0 +1,162 @@
+name: ODDCHASER — Static Engine QC (No Rendering)
+
+on:
+  pull_request:
+    branches:
+      - feature/cinematic-master-upgrade
+    paths:
+      - "src/**"
+      - "data/engine/**"
+      - "tools/qc/**"
+      - "tools/ai/**"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/**"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: oddchaser-static-qc-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  static-qc:
+    name: Typecheck and non-browser engine self-tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout PR source branch (not synthetic merge ref)
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install FFmpeg for audio-timing fixture tests
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install pinned dependencies
+        run: npm ci
+      - name: Audit pinned dependencies (informational; no automatic upgrades)
+        run: |
+          mkdir -p out/dependency-audit
+          npm audit --json > out/dependency-audit/all-dependencies.json || true
+          npm audit --omit=dev --json > out/dependency-audit/production-dependencies.json || true
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const report = (file, label) => {
+            let data = {};
+            try { data = JSON.parse(fs.readFileSync(file, 'utf8')); }
+            catch { console.log(label + ': npm audit did not return valid JSON'); return; }
+            const vulns = data.vulnerabilities || {};
+            const counts = data.metadata?.vulnerabilities || {};
+            console.log(label + ': ' + JSON.stringify(counts));
+            for (const [name, item] of Object.entries(vulns)) {
+              const via = (item.via || []).filter(x => typeof x === 'object').map(x => x.title + (x.url ? ' (' + x.url + ')' : '')).join('; ');
+              console.log('  ' + item.severity + ' ' + name + ' direct=' + item.isDirect +
+                ' range=' + (item.range || 'n/a') + ' fix=' + JSON.stringify(item.fixAvailable ?? false) +
+                (via ? ' advisories=' + via : ''));
+            }
+            const table = Object.entries(counts).map(([k,v]) => '| ' + k + ' | ' + v + ' |').join('\\n');
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,
+              '### ' + label + '\\n\\n| Severity | Count |\\n|---|---:|\\n' + (table || '| none | 0 |') + '\\n\\n');
+          };
+          report('out/dependency-audit/all-dependencies.json', 'All dependency audit');
+          report('out/dependency-audit/production-dependencies.json', 'Production dependency audit');
+          NODE
+      - name: Upload dependency audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddchaser-dependency-audit
+          path: out/dependency-audit/*.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Prepare patched lockfile draft in isolated workspace
+        run: |
+          mkdir -p out/dependency-lock-refresh
+          cp package.json package-lock.json out/dependency-lock-refresh/
+          cd out/dependency-lock-refresh
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const file = 'package.json';
+          const pkg = JSON.parse(fs.readFileSync(file, 'utf8'));
+          for (const section of ['dependencies', 'devDependencies']) {
+            for (const name of Object.keys(pkg[section] || {})) {
+              if (name === 'remotion' || name.startsWith('@remotion/')) pkg[section][name] = '4.0.550';
+            }
+          }
+          pkg.overrides = { ...(pkg.overrides || {}), zod: '4.6.6', 'semver@^7': '7.8.6' };
+          fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + String.fromCharCode(10));
+          NODE
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install and audit patched dependency draft in isolation
+        run: |
+          cd out/dependency-lock-refresh
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          npm audit --json > patched-audit.json
+          audit_exit=$?
+          npm audit --omit=dev --json > patched-production-audit.json
+          production_audit_exit=$?
+          set -e
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const files = ['patched-audit.json', 'patched-production-audit.json'];
+          let failed = false;
+          for (const file of files) {
+            const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+            const counts = data.metadata?.vulnerabilities || {};
+            console.log(file + ': ' + JSON.stringify(counts));
+            for (const severity of ['critical', 'high', 'moderate']) {
+              if ((counts[severity] || 0) > 0) failed = true;
+            }
+          }
+          if (failed) process.exit(1);
+          NODE
+      - name: Upload patched dependency audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddchaser-patched-dependency-audit
+          path: |
+            out/dependency-lock-refresh/patched-audit.json
+            out/dependency-lock-refresh/patched-production-audit.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload patched dependency lockfile draft
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddchaser-patched-dependency-lock
+          path: |
+            out/dependency-lock-refresh/package.json
+            out/dependency-lock-refresh/package-lock.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: Apply verified patched dependency graph to PR branch
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          PR_BRANCH: ${{ github.head_ref }}
+        run: |
+          cp out/dependency-lock-refresh/package.json package.json
+          cp out/dependency-lock-refresh/package-lock.json package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Security: patch Remotion and transitive dependencies"
+            git push origin "HEAD:$PR_BRANCH"
+          else
+            echo "Dependency manifests already match the validated patch."
+          fi
+          npm ci
+      - name: Verify dependency manifest, lockfile and installed versions
+        run: npm run deps:verify
+      - name: Typecheck TypeScript
+        run: npm run typecheck
+      - name: Run deterministic non-browser engine test suite
+        run: npm run test:static

@@ -1,6 +1,6 @@
 {
   "schema": "oddchaser-asset-library-v1",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "policy": {
     "externalDownloads": false,
     "paidAssetServices": false,
@@ -979,6 +979,61 @@
     },
     {
       "id": "cine_redRockCanyon",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/layout.ts",
+      "registry": "src/sets/cine/index.tsx",
+      "builder": "CineWorld / buildLayout",
+      "variantMode": "deterministic-indexed",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_boardroom",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/layout.ts",
+      "registry": "src/sets/cine/index.tsx",
+      "builder": "CineWorld / buildLayout",
+      "variantMode": "deterministic-indexed",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_cityBusInterior",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/layout.ts",
+      "registry": "src/sets/cine/index.tsx",
+      "builder": "CineWorld / buildLayout",
+      "variantMode": "deterministic-indexed",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_executiveElevator",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/layout.ts",
+      "registry": "src/sets/cine/index.tsx",
+      "builder": "CineWorld / buildLayout",
+      "variantMode": "deterministic-indexed",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_rooftop",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/layout.ts",
+      "registry": "src/sets/cine/index.tsx",
+      "builder": "CineWorld / buildLayout",
+      "variantMode": "deterministic-indexed",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_rainStreet",
       "assetType": "procedural-3d-environment",
       "source": "src/sets/cine/layout.ts",
       "registry": "src/sets/cine/index.tsx",

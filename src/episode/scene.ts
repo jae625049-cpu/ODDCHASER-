@@ -132,7 +132,13 @@ type DirectionSample = {
   dFov: number;
   targetsFor: (camera: CamState) => Record<string, ActorState>;
 };
-const directionSampleCache = new WeakMap<Shot3D, Map<number, DirectionSample>>();
+type DirectionSampleCache = {
+  withoutPrevious: Map<number, DirectionSample>;
+  withPrevious: WeakMap<Shot3D, Map<number, DirectionSample>>;
+};
+// The same shot is evaluated once in isolation while flowInfo measures a cut, then again with
+// its predecessor while rendering that flow. These camera plans are not interchangeable.
+const directionSampleCache = new WeakMap<Shot3D, DirectionSampleCache>();
 
 /** Actors' facing at t=0 (cached per shot). Cameras orient on this so a swap/turn never flips the camera. */
 function rotAtStart(ctx: ShotCtx, cast: Record<string, CastMember>, now: Record<string, ActorState>, t: number): Record<string, number> {
@@ -149,7 +155,9 @@ function rotAtStart(ctx: ShotCtx, cast: Record<string, CastMember>, now: Record<
   return r;
 }
 
-const flowCache = new WeakMap<Shot3D, FlowInfo>();
+// A reused shot object may follow different predecessors in different timelines. Cache
+// continuity decisions by both shots so one transition cannot leak into another.
+const flowCache = new WeakMap<Shot3D, WeakMap<Shot3D, FlowInfo>>();
 
 /**
  * Decide whether the cut from `prev` into `cur` should play as one continuous camera move.
@@ -157,7 +165,12 @@ const flowCache = new WeakMap<Shot3D, FlowInfo>();
  * Real angle changes stay cuts. `cut: "flow"` forces flow; any other explicit cut type forces a cut.
  */
 export function flowInfo(prev: ShotCtx, cur: ShotCtx, cast: Record<string, CastMember>): FlowInfo {
-  const cached = flowCache.get(cur.shot);
+  let byPrevious = flowCache.get(cur.shot);
+  if (!byPrevious) {
+    byPrevious = new WeakMap<Shot3D, FlowInfo>();
+    flowCache.set(cur.shot, byPrevious);
+  }
+  const cached = byPrevious.get(prev.shot);
   if (cached) return cached;
   let info: FlowInfo;
   const sameSet = prev.shot.set === cur.shot.set && (prev.shot.time || '') === (cur.shot.time || '');
@@ -181,7 +194,7 @@ export function flowInfo(prev: ShotCtx, cur: ShotCtx, cast: Record<string, CastM
       screenShift: +d.shift.toFixed(3), angle: +d.angle.toFixed(1), scale: +d.scale.toFixed(2),
     };
   }
-  flowCache.set(cur.shot, info);
+  byPrevious.set(prev.shot, info);
   return info;
 }
 
@@ -327,8 +340,17 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
       targetsFor: finalTargetsFor,
     };
   };
-  let directionSamples = directionSampleCache.get(shot);
-  if (!directionSamples) { directionSamples = new Map(); directionSampleCache.set(shot, directionSamples); }
+  let directionCache = directionSampleCache.get(shot);
+  if (!directionCache) {
+    directionCache = { withoutPrevious: new Map<number, DirectionSample>(), withPrevious: new WeakMap<Shot3D, Map<number, DirectionSample>>() };
+    directionSampleCache.set(shot, directionCache);
+  }
+  let directionSamples = prev ? directionCache.withPrevious.get(prev.shot) : directionCache.withoutPrevious;
+  if (!directionSamples) {
+    directionSamples = new Map<number, DirectionSample>();
+    if (prev) directionCache.withPrevious.set(prev.shot, directionSamples);
+    else directionCache.withoutPrevious = directionSamples;
+  }
   const sampleDirectionAt = (tt: number): DirectionSample => {
     const key = Math.max(0, Math.round(tt / GRID));
     const step = 1;
