@@ -38,7 +38,16 @@ on:
       - "src/sets/worldPacks.tsx"
       - "src/sets/indoor.ts"
       - "src/sets/outdoor.ts"
-      - "src/sets/cine.tsx"
+      - "src/sets/cine/index.tsx"
+      - "src/sets/cine/layout.ts"
+      - "src/sets/cine/render.tsx"
+      - "src/**"
+      - "data/engine/**"
+      - "tools/cloud/**"
+      - "tools/production/**"
+      - "tools/qc/**"
+      - "tools/ai/**"
+      - "package*.json"
       - "tools/qc/world-pack-selftest.mjs"
       - "tools/cloud/render-shard.mjs"
       - "tools/cloud/assemble-shards.mjs"
@@ -151,6 +160,10 @@ jobs:
           path: |
             public/episodes/${{ env.EPISODE_SLUG }}/episode.json
             public/episodes/${{ env.EPISODE_SLUG }}/timing.json
+            public/episodes/${{ env.EPISODE_SLUG }}/cinematic-analysis.json
+            out/${{ env.EPISODE_SLUG }}/audit.json
+            out/preflight/${{ env.EPISODE_SLUG }}-smoke-*.mp4
+            out/preflight/${{ env.EPISODE_SLUG }}-smoke-report.json
           if-no-files-found: error
           retention-days: 7
 
