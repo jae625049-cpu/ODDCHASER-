@@ -1073,7 +1073,7 @@
       "reviewRequired": true
     },
     {
-      "id": "cine_busInterior",
+      "id": "cine_cityBusInterior",
       "defaultMark": "aisle",
       "defaultPalette": "interiorNight",
       "supportedPalettes": [
@@ -1086,7 +1086,7 @@
       "reviewRequired": true
     },
     {
-      "id": "cine_elevator",
+      "id": "cine_executiveElevator",
       "defaultMark": "center",
       "defaultPalette": "interiorNight",
       "supportedPalettes": [
