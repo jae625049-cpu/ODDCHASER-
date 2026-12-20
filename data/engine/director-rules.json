@@ -12,6 +12,103 @@
   },
   "environmentRules": [
     {
+      "id": "aquarium-gallery",
+      "set": "cine_aquarium",
+      "mark": "center",
+      "keywords": [
+        "aquarium",
+        "oceanarium",
+        "marine gallery",
+        "coral reef exhibit",
+        "aquatic tunnel",
+        "حوض أسماك",
+        "أكواريوم",
+        "عالم البحار",
+        "الشعاب المرجانية"
+      ]
+    },
+    {
+      "id": "medieval-castle",
+      "set": "cine_castleCourtyard",
+      "mark": "center",
+      "keywords": [
+        "castle courtyard",
+        "medieval castle",
+        "fortress courtyard",
+        "royal castle",
+        "castle gate",
+        "قلعة",
+        "ساحة القلعة",
+        "قلعة تاريخية",
+        "بوابة القلعة"
+      ]
+    },
+    {
+      "id": "amusement-park",
+      "set": "cine_themePark",
+      "mark": "center",
+      "keywords": [
+        "theme park",
+        "amusement park",
+        "fairground",
+        "ferris wheel",
+        "carousel",
+        "الملاهي",
+        "مدينة ملاهي",
+        "عجلة دوارة",
+        "كاروسيل"
+      ]
+    },
+    {
+      "id": "commercial-harbor",
+      "set": "cine_harbor",
+      "mark": "center",
+      "keywords": [
+        "harbor",
+        "harbour",
+        "seaport",
+        "dockyard",
+        "shipping port",
+        "pier",
+        "ميناء",
+        "ميناء بحري",
+        "رصيف الميناء",
+        "سفن الشحن"
+      ]
+    },
+    {
+      "id": "botanical-glasshouse",
+      "set": "cine_greenhouse",
+      "mark": "center",
+      "keywords": [
+        "greenhouse",
+        "glasshouse",
+        "conservatory",
+        "botanical garden",
+        "tropical greenhouse",
+        "صوبة زراعية",
+        "بيت زجاجي",
+        "حديقة نباتية",
+        "نباتات استوائية"
+      ]
+    },
+    {
+      "id": "red-rock-canyon",
+      "set": "cine_redRockCanyon",
+      "mark": "center",
+      "keywords": [
+        "canyon",
+        "red rock canyon",
+        "river gorge",
+        "sandstone cliffs",
+        "waterfall canyon",
+        "وادي صخري",
+        "أخدود",
+        "وادي عميق",
+        "شلال بين الصخور"
+      ]
+    },
+    {
       "id": "doomsday-bunker",
       "set": "cine_doomsdayBunker",
       "mark": "corridor",
