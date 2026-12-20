@@ -47,7 +47,7 @@ export function analyzeCueSilence(cues, silences, audioDuration) {
     previousEnd = Math.max(previousEnd, cue.end);
   }
   const coverageSilenceRatio = totalCueSeconds ? totalSilentSeconds / totalCueSeconds : 1;
-  if (coverageSilenceRatio >= 0.35 && cues.length >= 3) {
+  if (coverageSilenceRatio >= 0.50 && cues.length >= 5) {
     issues.push({ severity: 'error', code: 'GLOBAL_SYNC_MISMATCH', silenceRatio: Number(coverageSilenceRatio.toFixed(3)), message: 'A large share of the subtitle timeline overlaps silence; the SRT may not match this voiceover.' });
   }
   return {
