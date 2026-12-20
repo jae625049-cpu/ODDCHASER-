@@ -1421,6 +1421,141 @@
       "status": "registered",
       "renderMode": "procedural-3d",
       "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_aquarium",
+      "family": "marine-public",
+      "displayName": "Immersive public aquarium",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight",
+        "interior",
+        "night"
+      ],
+      "useCases": [
+        "aquarium",
+        "marine life",
+        "coral reef",
+        "underwater gallery"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Procedural 3D environment; visual review required."
+    },
+    {
+      "id": "cine_castleCourtyard",
+      "family": "historical-fantasy",
+      "displayName": "Medieval castle courtyard",
+      "defaultPalette": "golden",
+      "palettes": [
+        "golden",
+        "afternoon",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "useCases": [
+        "castle",
+        "medieval courtyard",
+        "fortress",
+        "royal gate"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Procedural 3D environment; visual review required."
+    },
+    {
+      "id": "cine_themePark",
+      "family": "entertainment",
+      "displayName": "Amusement park midway",
+      "defaultPalette": "golden",
+      "palettes": [
+        "golden",
+        "afternoon",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "useCases": [
+        "theme park",
+        "amusement park",
+        "Ferris wheel",
+        "carousel",
+        "fairground"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Procedural 3D environment; visual review required."
+    },
+    {
+      "id": "cine_harbor",
+      "family": "coastal-industry",
+      "displayName": "Commercial harbour and pier",
+      "defaultPalette": "golden",
+      "palettes": [
+        "golden",
+        "afternoon",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "useCases": [
+        "harbor",
+        "harbour",
+        "dock",
+        "pier",
+        "shipping containers",
+        "boats"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Procedural 3D environment; visual review required."
+    },
+    {
+      "id": "cine_greenhouse",
+      "family": "botanical",
+      "displayName": "Botanical glasshouse",
+      "defaultPalette": "afternoon",
+      "palettes": [
+        "afternoon",
+        "day",
+        "golden",
+        "dusk",
+        "night"
+      ],
+      "useCases": [
+        "greenhouse",
+        "glasshouse",
+        "botanical garden",
+        "tropical plants",
+        "conservatory"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Procedural 3D environment; visual review required."
+    },
+    {
+      "id": "cine_redRockCanyon",
+      "family": "wilderness-geology",
+      "displayName": "Red-rock canyon and river",
+      "defaultPalette": "golden",
+      "palettes": [
+        "golden",
+        "afternoon",
+        "day",
+        "dusk",
+        "night"
+      ],
+      "useCases": [
+        "canyon",
+        "red rocks",
+        "river crossing",
+        "waterfall",
+        "desert canyon"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Procedural 3D environment; visual review required."
     }
   ],
   "palettes": [
