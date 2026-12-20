@@ -46,5 +46,25 @@ for (const [id, entry] of Object.entries(environments)) {
   check(!L.solids.some(s => [0, 1, 2].every(k => Math.abs(cam[k] - s.center[k]) < s.halfExtents[k])), `${id}: default camera inside geometry`);
   console.log(`ok    ${id}: ${L.prims.length} prims, ${new Set(L.prims.map(p => p.m)).size} material meshes, ${Object.keys(L.marks).length} marks, ${Object.keys(L.seats).length} seats`);
 }
+
+const expanded = {
+  aquarium: { template: 'aquarium', minPrims: 90, minMaterials: 5 },
+  castleCourtyard: { template: 'castleCourtyard', minPrims: 55, minMaterials: 5 },
+  themePark: { template: 'themePark', minPrims: 90, minMaterials: 5 },
+  harbor: { template: 'harbor', minPrims: 65, minMaterials: 5 },
+  greenhouse: { template: 'greenhouse', minPrims: 85, minMaterials: 5 },
+  redRockCanyon: { template: 'redRockCanyon', minPrims: 65, minMaterials: 5 },
+};
+for (const [id, contract] of Object.entries(expanded)) {
+  const entry = environments[id];
+  check(Boolean(entry), `expanded world ${id}: missing cinematic environment registration`);
+  if (!entry) continue;
+  check(entry.template === contract.template, `expanded world ${id}: must use its own authored template, not a generic alias`);
+  const L = buildLayout(entry);
+  check(L.prims.length >= contract.minPrims, `expanded world ${id}: expected a substantive environment build, got ${L.prims.length} primitives`);
+  check(new Set(L.prims.map(p => p.m)).size >= contract.minMaterials, `expanded world ${id}: insufficient material variety`);
+  check(Object.keys(L.marks).length >= 4, `expanded world ${id}: needs multiple director staging marks`);
+}
+
 console.log(failed ? `${failed} FAILED` : `ALL PASS (${Object.keys(environments).length} environments)`);
 process.exit(failed ? 1 : 0);
