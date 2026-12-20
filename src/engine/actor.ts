@@ -387,8 +387,9 @@ export function evalActor(
       pose = { ...pose, armR: [pose.armR[0], pose.armR[1], pose.armR[2], pose.armR[3] + swing] };
     }
   }
-  if (performance.reachTo || performance.targetActor) {
-    let reachTarget: Reach['to'] = performance.reachTo || 'chest';
+  if ((performance.reachTo || performance.targetActor) && (performance.weight || 0) > 0) {
+    let reachTarget: Reach['to'] | undefined = performance.reachTo || (performance.targetActor ? undefined : 'chest');
+    let targetAvailable = !performance.targetActor;
     if (performance.targetActor && lookAt) {
       const anchor = performance.targetAnchor || 'handR';
       const worldTarget = lookAt('actor:' + performance.targetActor + ':' + anchor);
@@ -401,14 +402,19 @@ export function evalActor(
           d.y / Math.max(0.001, scale),
           (sn * d.x + cs * d.z) / Math.max(0.001, scale),
         ];
+        targetAvailable = true;
       }
     }
-    const reach: Reach = { to: reachTarget };
-    pose = withReach({
-      ...pose,
-      ...(actionHand === 'L' || actionHand === 'both' ? { reachL: reach } : {}),
-      ...(actionHand === 'R' || actionHand === 'both' ? { reachR: reach } : {}),
-    });
+    if (reachTarget && targetAvailable) {
+      const reach: Reach = { to: reachTarget };
+      const solved = withReach({
+        ...pose,
+        ...(actionHand === 'L' || actionHand === 'both' ? { reachL: reach } : {}),
+        ...(actionHand === 'R' || actionHand === 'both' ? { reachR: reach } : {}),
+      });
+      // Blend the IK solution by the action envelope so the hand never snaps on/off.
+      pose = blendPose(pose, solved, performance.weight || 0);
+    }
   }
 
   // head look-at is solved from the adjusted world position, not the floor-level locomotion root.
