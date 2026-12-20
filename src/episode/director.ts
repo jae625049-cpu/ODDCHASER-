@@ -49,16 +49,16 @@ const ACTION_PATTERNS: { type: CharacterAction['type']; re: RegExp; partnerTarge
   { type: 'pickup', re: /\b(?:pick(?:s|ed|ing)?\s+up|grab(?:s|bed|bing))\b/gi },
   { type: 'drink', re: /\b(?:drink(?:s|ing)?|drank|sip(?:s|ped|ping)?)\b/gi },
   { type: 'eat', re: /\b(?:eat(?:s|ing)?|ate|chew(?:s|ed|ing)?)\b/gi },
-  { type: 'wave', re: /\b(?:wave(?:s|d|ing)?)\b/gi },
+  { type: 'wave', re: /\b(?:wave(?:s|d)?|waving)\b/gi },
   { type: 'point', re: /\b(?:point(?:s|ed|ing)?)\b/gi },
   { type: 'handshake', re: /\b(?:shake(?:s|n)?\s+hands|shook\s+hands|handshake)\b/gi, partnerTarget: true },
-  { type: 'give', re: /\b(?:give(?:s|n|ing)?|gave|hand(?:s|ed|ing)\s+over)\b/gi, partnerTarget: true },
-  { type: 'receive', re: /\b(?:receive(?:s|d|ing)?|accept(?:s|ed|ing)\s+(?:the|a|an)\s+gift)\b/gi, partnerTarget: true },
+  { type: 'give', re: /\b(?:give(?:s|n)?|gave|giving|hand(?:s|ed|ing)\s+over)\b/gi, partnerTarget: true },
+  { type: 'receive', re: /\b(?:receive(?:s|d)?|receiving|accept(?:s|ed|ing)\s+(?:the|a|an)\s+gift)\b/gi, partnerTarget: true },
   { type: 'hug', re: /\b(?:hug(?:s|ged|ging)?)\b/gi, partnerTarget: true },
   { type: 'push', re: /\b(?:push(?:es|ed|ing)?)\b/gi, partnerTarget: true },
   { type: 'punch', re: /\b(?:punch(?:es|ed|ing)?)\b/gi, partnerTarget: true },
   { type: 'block', re: /\b(?:block(?:s|ed|ing)?)\b/gi, partnerTarget: true },
-  { type: 'dodge', re: /\b(?:dodge(?:s|d|ing)?)\b/gi, partnerTarget: true },
+  { type: 'dodge', re: /\b(?:dodge(?:s|d)?|dodging)\b/gi, partnerTarget: true },
   { type: 'kick', re: /\b(?:kick(?:s|ed|ing)?)\b/gi, partnerTarget: true },
 ];
 
@@ -122,17 +122,24 @@ function narratedActionPlan(text: string, actors: ActorInShot[], duration: numbe
     };
     primaryActions.push(action);
 
-    if (partner && intent.partnerTarget && (intent.type === 'handshake' || intent.type === 'give' || intent.type === 'receive' || intent.type === 'hug')) {
-      const reciprocal: CharacterAction = {
-        t: action.t,
-        type: intent.type === 'give' ? 'receive' : intent.type === 'receive' ? 'give' : intent.type,
-        duration: actionDuration,
-        hand: 'R',
-        ...(intent.prop ? { prop: intent.prop } : {}),
-        targetActor: primary.id,
-        targetAnchor: intent.type === 'handshake' ? 'handR' : 'chest',
-      };
-      partnerActions.push(reciprocal);
+    if (partner && intent.partnerTarget) {
+      const reciprocalType: CharacterAction['type'] | undefined =
+        intent.type === 'give' ? 'receive' :
+        intent.type === 'receive' ? 'give' :
+        intent.type === 'punch' || intent.type === 'kick' ? 'dodge' :
+        intent.type === 'push' ? 'block' :
+        intent.type === 'handshake' || intent.type === 'hug' ? intent.type : undefined;
+      if (reciprocalType) {
+        const reciprocal: CharacterAction = {
+          t: action.t,
+          type: reciprocalType,
+          duration: actionDuration,
+          hand: 'R',
+          ...(intent.prop ? { prop: intent.prop } : {}),
+          ...(reciprocalType === 'handshake' || reciprocalType === 'hug' ? { targetActor: primary.id, targetAnchor: reciprocalType === 'handshake' ? 'handR' : 'chest' } : {}),
+        };
+        partnerActions.push(reciprocal);
+      }
     }
   });
 
