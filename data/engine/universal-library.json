@@ -1,6 +1,6 @@
 {
   "$schema": "oddchaser-universal-library-v1",
-  "version": "11.2.0",
+  "version": "11.3.0",
   "purpose": "Single source of truth for capabilities actually registered in the ODDCHASER runtime. The runtime catalogue and procedural pack source are cross-checked in CI.",
   "renderProfile": {
     "width": 1920,
@@ -1556,6 +1556,91 @@
       "status": "registered",
       "renderMode": "procedural-3d",
       "qualityNote": "Procedural 3D environment; visual review required."
+    },
+    {
+      "id": "cine_boardroom",
+      "family": "corporate",
+      "displayName": "Executive boardroom",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "shareholder meeting",
+        "executive confrontation",
+        "conference table"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Deterministic custom scene with twelve seats; human visual review required."
+    },
+    {
+      "id": "cine_cityBusInterior",
+      "family": "public-transport",
+      "displayName": "City bus interior",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "passenger bus",
+        "commute",
+        "bus discovery scene"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Deterministic custom scene with authored passenger-seat and aisle staging; human visual review required."
+    },
+    {
+      "id": "cine_executiveElevator",
+      "family": "corporate",
+      "displayName": "Executive elevator",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interiorNight"
+      ],
+      "useCases": [
+        "elevator ride",
+        "executive lobby",
+        "closing reveal"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Deterministic custom scene with mirror wall and floor indicator; human visual review required."
+    },
+    {
+      "id": "cine_rooftop",
+      "family": "urban-public",
+      "displayName": "High-rise rooftop at night",
+      "defaultPalette": "night",
+      "palettes": [
+        "night"
+      ],
+      "useCases": [
+        "rooftop conversation",
+        "city skyline",
+        "night planning scene"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Deterministic custom rooftop with parapets and HVAC equipment; human visual review required."
+    },
+    {
+      "id": "cine_rainStreet",
+      "family": "urban-public",
+      "displayName": "Rain-soaked downtown street",
+      "defaultPalette": "night",
+      "palettes": [
+        "night"
+      ],
+      "useCases": [
+        "rainy street",
+        "wet asphalt",
+        "night escape"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Deterministic rain variant with reflective puddles; human visual review required."
     }
   ],
   "palettes": [
