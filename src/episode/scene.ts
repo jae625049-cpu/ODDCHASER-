@@ -58,6 +58,7 @@ function prepareShotActors(shot: Shot3D, words: Words, setKey: string, duration:
     poses: a.poses?.map(k => ({ ...k, t: cue(k.t as number | string, words, 0) })),
     faces: a.faces?.map(k => ({ ...k, t: cue(k.t as number | string, words, 0) })),
     path: a.path?.map(w => ({ ...w, t: cue(w.t as number | string, words, 0) })),
+    performance: a.performance?.map(action => ({ ...action, t: cue(action.t as number | string, words, 0) })),
   }, setKey));
   actors = directActorStaging(actors, SETS[setKey]).actors;
   actors = directActorPerformance(shot, actors, duration);
@@ -290,8 +291,13 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     const finalTargetsFor = (camera: CamState): Record<string, ActorState> => {
       let finalStates = aa.map((a, i) => {
         const at = actorTime(a, tt);
-        return evalActor(a, cast[a.id] || cast.hero, at, seeds[i], target =>
-          target === 'camera' ? camera.pos : typeof target === 'string' ? fs[target]?.anchors.head : new THREE.Vector3(...target), ctx.start + at);
+        return evalActor(a, cast[a.id] || cast.hero, at, seeds[i], target => {
+          if (target === 'camera') return camera.pos;
+          if (typeof target !== 'string') return new THREE.Vector3(...target);
+          const actorAnchor = /^actor:(.+):(head|headTop|chest|hips|handL|handR)$/.exec(target);
+          if (actorAnchor) return fs[actorAnchor[1]]?.anchors[actorAnchor[2] as keyof ActorState['anchors']];
+          return fs[target]?.anchors.head;
+        }, ctx.start + at);
       });
       if (flow?.on && prevEnd && tt < flow.actorBlend) {
         const k = ease(tt / flow.actorBlend);
@@ -478,8 +484,13 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
 
   const evaluateFinalStates = (camera: CamState) => actors.map((a, i) => {
     const at = actorTime(a, t);
-    return evalActor(a, cast[a.id] || cast.hero, at, seeds[i], target =>
-      target === 'camera' ? camera.pos : typeof target === 'string' ? first[target]?.anchors.head : new THREE.Vector3(...target), ctx.start + at);
+    return evalActor(a, cast[a.id] || cast.hero, at, seeds[i], target => {
+      if (target === 'camera') return camera.pos;
+      if (typeof target !== 'string') return new THREE.Vector3(...target);
+      const actorAnchor = /^actor:(.+):(head|headTop|chest|hips|handL|handR)$/.exec(target);
+      if (actorAnchor) return first[actorAnchor[1]]?.anchors[actorAnchor[2] as keyof ActorState['anchors']];
+      return first[target]?.anchors.head;
+    }, ctx.start + at);
   });
   const applyFlowActorBlend = (next: ActorState[]) => {
     if (flow?.on && prevEnd && t < flow.actorBlend) {
