@@ -524,7 +524,7 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
 
   const byId: Record<string, ActorState> = {};
   states.forEach(s => { if (!byId[s.spec.id]) byId[s.spec.id] = s; });
-  const props = (shot.props || []).map(p => {
+  const resolvedProps = (shot.props || []).map(p => {
     let pos = place(p.pos, setKey);
     if (p.follow) {
       // ride along under an actor (e.g. a skateboard), optionally switching actor at given times
@@ -538,5 +538,25 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     const path = p.follow || !p.path ? undefined : p.path.map(k => ({ ...k, t: cue(k.t as number | string, words, 0) }));
     return { ...p, pos, path, ...(ignite !== undefined ? { ignite: cue(ignite, words, 0) } : {}) } as PropSpec;
   });
+
+  // A world prop transfers to the actor's hand when its matching pickup/receive action attaches
+  // it. Hide only the nearest matching static instance; other objects of the same type remain.
+  const claimedHeldPropInstances = new Set<number>();
+  for (const state of states) {
+    for (const propType of [...new Set(Object.values(state.heldProps || {}).filter(Boolean))]) {
+      let nearestIndex = -1;
+      let nearestDistance = Infinity;
+      resolvedProps.forEach((prop, index) => {
+        if (claimedHeldPropInstances.has(index) || prop.follow || prop.type !== propType || !prop.pos) return;
+        const distance = Math.hypot(prop.pos[0] - state.pos[0], prop.pos[2] - state.pos[2]);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearestIndex = index;
+        }
+      });
+      if (nearestIndex >= 0 && nearestDistance <= 1.45) claimedHeldPropInstances.add(nearestIndex);
+    }
+  }
+  const props = resolvedProps.filter((_prop, index) => !claimedHeldPropInstances.has(index));
   return { setKey, def, palKey, actors, states, byId, cam, swap, frozen, worldTime, worldClock, props, flow, camOut, cameraAdjusted: directedCamera.adjusted, cameraCorrection: directedCamera.correction, cameraBlocker: directedCamera.unresolved };
 }
