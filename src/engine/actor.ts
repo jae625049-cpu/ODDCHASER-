@@ -1,10 +1,11 @@
 // Pure evaluation of an actor at time t: position, heading, pose, face, and forward kinematics.
 // The renderer and the camera solver both use this, so framing always matches what is drawn.
 import * as THREE from 'three';
-import type { ActorInShot, CastMember, Gait, Vec3 } from '../types';
+import type { ActorInShot, CastMember, Gait, Reach, Vec3 } from '../types';
+import { resolveCharacterOutfit, sampleCharacterPerformance } from './character-performance.mjs';
 import {
   blendFace, blendPose, deg, ease, FACE_BASE, full, gaitPose, GAIT_STRIDE, idleOffset,
-  resolveFace, resolvePose, talkOffset, track,
+  resolveFace, resolvePose, talkOffset, track, withReach,
 } from './rig';
 
 export type FullPose = ReturnType<typeof full>;
@@ -27,6 +28,7 @@ export type Bones = {
 
 export type ActorState = {
   spec: ActorInShot;
+  heldProps: { L?: string; R?: string };
   supportActive: boolean;
   cast: CastMember;
   pos: Vec3;
@@ -278,7 +280,9 @@ export function evalActor(
   lookAt?: (target: string | Vec3) => THREE.Vector3 | undefined,
   clock: number = t,
 ): ActorState {
-  const height = cast.height ?? 1;
+  const actorCast = resolveCharacterOutfit(cast, a.id, a.wardrobe);
+  const performance = sampleCharacterPerformance(a.performance, t, a.hold);
+  const height = actorCast.height ?? 1;
   const scale = (a.scale ?? 1) * height;
   const headScale = height < 1 ? 1 + (1 - height) * 0.75 : 1;
   const support = a.support;
@@ -336,11 +340,15 @@ export function evalActor(
   // face track + blink
   const faceKeys = [{ t: -1, v: resolveFace(a.face), blend: 0 }, ...(a.faces || []).map(k => ({ t: k.t, v: resolveFace(k.face), blend: k.blend ?? 0.15 }))];
   const face = { ...track(faceKeys, t, blendFace, 0.15) };
+  if (performance.expression && (performance.weight || 0) > 0) {
+    Object.assign(face, blendFace(face, resolveFace(performance.expression), performance.weight || 0));
+  }
   const blinkPeriod = 3.2 + hash(seed) * 2.2;
   const bp = (clock + hash(seed + 1) * blinkPeriod) % blinkPeriod;
   if (bp < 0.13 && face.eyes > 0.2) face.eyes *= 0.08;
   let mouthOpen = face.open;
   if (talkW > 0) mouthOpen = Math.max(mouthOpen, talkW * (0.15 + 0.35 * Math.abs(Math.sin(clock * 11 + seed) * Math.sin(clock * 4.3))));
+  if (performance.mouthOpen !== undefined) mouthOpen = Math.max(mouthOpen, performance.mouthOpen * (performance.weight || 0));
 
   let renderPos: Vec3 = loco.pos;
   if (support && restPose) {
@@ -351,6 +359,51 @@ export function evalActor(
     const seatLift = (seatHeight - (loco.pos[1] + restHip)) * (1 - releaseK);
     const offset = localExitOffset(exit, loco.rot, releaseK);
     renderPos = [loco.pos[0] + offset[0], loco.pos[1] + seatLift + offset[1], loco.pos[2] + offset[2]];
+  }
+
+  // Performance actions overlay the authored pose without changing the canonical mesh.
+  if (performance.pose && (performance.weight || 0) > 0) {
+    pose = blendPose(pose, resolvePose(performance.pose), performance.weight || 0);
+  }
+  const actionHand = performance.hand || 'R';
+  if (performance.handPose) {
+    pose = {
+      ...pose,
+      ...(actionHand === 'L' || actionHand === 'both' ? { handL: performance.handPose } : {}),
+      ...(actionHand === 'R' || actionHand === 'both' ? { handR: performance.handPose } : {}),
+    };
+  }
+  if (performance.wavePhase !== undefined && (performance.weight || 0) > 0) {
+    const swing = Math.sin(performance.wavePhase * Math.PI * 6) * 22 * (performance.weight || 0);
+    if (actionHand === 'L' || actionHand === 'both') {
+      pose = { ...pose, armL: [pose.armL[0], pose.armL[1], pose.armL[2], pose.armL[3] + swing] };
+    }
+    if (actionHand === 'R' || actionHand === 'both') {
+      pose = { ...pose, armR: [pose.armR[0], pose.armR[1], pose.armR[2], pose.armR[3] + swing] };
+    }
+  }
+  if (performance.reachTo || performance.targetActor) {
+    let reachTarget: Reach['to'] = performance.reachTo || 'chest';
+    if (performance.targetActor && lookAt) {
+      const anchor = performance.targetAnchor || 'handR';
+      const worldTarget = lookAt('actor:' + performance.targetActor + ':' + anchor);
+      if (worldTarget) {
+        const d = worldTarget.clone().sub(new THREE.Vector3(...renderPos));
+        const yaw = deg(loco.rot);
+        const cs = Math.cos(yaw), sn = Math.sin(yaw);
+        reachTarget = [
+          (cs * d.x - sn * d.z) / Math.max(0.001, scale),
+          d.y / Math.max(0.001, scale),
+          (sn * d.x + cs * d.z) / Math.max(0.001, scale),
+        ];
+      }
+    }
+    const reach: Reach = { to: reachTarget };
+    pose = withReach({
+      ...pose,
+      ...(actionHand === 'L' || actionHand === 'both' ? { reachL: reach } : {}),
+      ...(actionHand === 'R' || actionHand === 'both' ? { reachR: reach } : {}),
+    });
   }
 
   // head look-at is solved from the adjusted world position, not the floor-level locomotion root.
@@ -374,7 +427,9 @@ export function evalActor(
     }
   }
 
-  return composeState(a, cast, renderPos, loco.rot, scale, headScale, pose, face, mouthOpen, loco.moving, loco.speed, supportActive);
+  const state = composeState(a, actorCast, renderPos, loco.rot, scale, headScale, pose, face, mouthOpen, loco.moving, loco.speed, supportActive);
+  state.heldProps = performance.heldProps || { ...(a.hold || {}) };
+  return state;
 }
 
 /** Build a full ActorState (bones + anchors) from a pose; used directly to blend across shots. */
@@ -397,7 +452,7 @@ export function composeState(
   const bones = skeleton(renderPos, rot, scale, headScale, pose);
   const r = DIM.headR;
   return {
-    spec: a, cast, pos: renderPos, groundY, rot, scale, headScale, pose, face, mouthOpen, moving, speed, supportActive, bones,
+    spec: a, heldProps: { ...(a.hold || {}) }, cast, pos: renderPos, groundY, rot, scale, headScale, pose, face, mouthOpen, moving, speed, supportActive, bones,
     anchors: {
       head: at(bones.head),
       headTop: at(bones.head, 0, r * 1.15, 0),
@@ -416,7 +471,9 @@ export function blendStates(a: ActorState, b: ActorState, k: number): ActorState
   // already-lifted pos[1] would count each lift twice (soles floating mid-blend).
   const pos: Vec3 = [a.pos[0] + (b.pos[0] - a.pos[0]) * k, a.groundY + (b.groundY - a.groundY) * k, a.pos[2] + (b.pos[2] - a.pos[2]) * k];
   const d = ((b.rot - a.rot + 540) % 360) - 180;
-  return composeState(b.spec, b.cast, pos, a.rot + d * k, b.scale, b.headScale, blendPose(a.pose, b.pose, k), blendFace(a.face, b.face, k), a.mouthOpen + (b.mouthOpen - a.mouthOpen) * k, b.moving, b.speed, b.supportActive);
+  const state = composeState(b.spec, b.cast, pos, a.rot + d * k, b.scale, b.headScale, blendPose(a.pose, b.pose, k), blendFace(a.face, b.face, k), a.mouthOpen + (b.mouthOpen - a.mouthOpen) * k, b.moving, b.speed, b.supportActive);
+  state.heldProps = k < 0.5 ? a.heldProps : b.heldProps;
+  return state;
 }
 
 export { P0 };
