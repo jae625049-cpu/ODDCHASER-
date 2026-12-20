@@ -340,14 +340,16 @@ export function runSelfTests(): TestResult[] {
       const forwardShot = shot;
       const forward: [number, number, number][] = [];
       let previous: ReturnType<typeof evalShot> | undefined;
-      let worst = 0;
+      let worst = 0, worstFrame = 0, worstDelta = 0, worstScale = 0;
       for (let frame = 0; frame <= 180; frame++) {
         const state = evalShot(ctx(forwardShot, 3), frame / 60, cast);
         if (state.cameraBlocker) return `interpolated camera path remains blocked at t=${(frame / 60).toFixed(3)}s: ${state.cameraBlocker}; correction=${state.cameraCorrection.toFixed(3)}m; lens=[${state.cam.pos.toArray().map(v => v.toFixed(2)).join(',')}]`;
         forward.push(state.cam.pos.toArray() as [number, number, number]);
         if (previous) {
           const scale = Math.max(0.5, previous.cam.pos.distanceTo(previous.cam.look));
-          worst = Math.max(worst, state.cam.pos.distanceTo(previous.cam.pos) / scale);
+          const delta = state.cam.pos.distanceTo(previous.cam.pos);
+          const ratio = delta / scale;
+          if (ratio > worst) { worst = ratio; worstFrame = frame; worstDelta = delta; worstScale = scale; }
         }
         previous = state;
       }
@@ -363,7 +365,7 @@ export function runSelfTests(): TestResult[] {
           return `out-of-order frame ${frame} changed the camera path: expected [${expected.join(',')}], got [${actual.join(',')}]`;
         }
       }
-      return worst <= 0.12 ? true : 'camera jumps ' + (worst * 100).toFixed(1) + '% of its distance in one frame';
+      return worst <= 0.12 ? true : `camera jumps ${(worst * 100).toFixed(1)}% at frame ${worstFrame} (t=${(worstFrame / 60).toFixed(3)}s): ${worstDelta.toFixed(3)}m / ${worstScale.toFixed(3)}m`;
     } finally {
       if (original) SETS[key] = original;
       else delete SETS[key];

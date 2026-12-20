@@ -353,30 +353,49 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     return result;
   };
   const smoothedDirection = (current: CamState, tt: number): ReturnType<typeof directCameraPlacement> => {
-    // Interpolate neighbouring safe camera corrections. Sample selection itself is temporally
-    // constrained above, so the solution cannot alternate between opposite obstacle sides.
-    const i0 = Math.max(0, Math.floor(tt / GRID + 1e-9));
-    const i1 = Math.min(i0 + 1, Math.ceil(dur / GRID));
-    const t0 = Math.min(i0 * GRID, dur), t1 = Math.min(i1 * GRID, dur);
-    const a = sampleDirectionAt(t0), b = t1 > t0 + 1e-9 ? sampleDirectionAt(t1) : a;
-    if (!a.res.adjusted && !b.res.adjusted) return { cam: current, adjusted: false, correction: 0 };
-    const k = t1 > t0 ? ease(Math.min(1, Math.max(0, (tt - t0) / (t1 - t0)))) : 0;
-    const dPos = a.dPos.clone().lerp(b.dPos, k);
-    const dLook = a.dLook.clone().lerp(b.dLook, k);
-    const dFov = a.dFov + (b.dFov - a.dFov) * k;
+    // Plan half a second ahead. Corrections are solved on exact 60fps samples in chronological
+    // order, then eased in before a future obstruction is reached. This prevents the lens from
+    // waiting until it touches a blocker before making a metre-scale move.
+    const currentIndex = Math.max(0, Math.floor(tt / GRID + 1e-9));
+    const currentAt = Math.min(currentIndex * GRID, dur);
+    const currentSample = sampleDirectionAt(currentAt);
+    const LOOKAHEAD_FRAMES = 30;
+    const FULL_WEIGHT_FRAMES = 6;
+    let peak = currentSample;
+    let peakIndex = currentIndex;
+    let peakStrength = currentSample.dPos.length() + currentSample.dLook.length() * 0.25 + Math.abs(currentSample.dFov) * 0.02;
+    for (let offset = 1; offset <= LOOKAHEAD_FRAMES; offset++) {
+      const index = currentIndex + offset;
+      const at = Math.min(index * GRID, dur);
+      const sample = sampleDirectionAt(at);
+      const strength = sample.dPos.length() + sample.dLook.length() * 0.25 + Math.abs(sample.dFov) * 0.02;
+      if (strength > peakStrength + 1e-6) {
+        peak = sample;
+        peakIndex = index;
+        peakStrength = strength;
+      }
+      if (at >= dur) break;
+    }
+    const distance = Math.max(0, peakIndex - currentIndex);
+    const weight = distance <= FULL_WEIGHT_FRAMES
+      ? 1
+      : 1 - ease(Math.min(1, (distance - FULL_WEIGHT_FRAMES) / (LOOKAHEAD_FRAMES - FULL_WEIGHT_FRAMES)));
+    const dPos = currentSample.dPos.clone().lerp(peak.dPos, weight);
+    const dLook = currentSample.dLook.clone().lerp(peak.dLook, weight);
+    const dFov = currentSample.dFov + (peak.dFov - currentSample.dFov) * weight;
     const out: CamState = {
       ...current,
       pos: current.pos.clone().add(dPos),
       look: current.look.clone().add(dLook),
       fov: current.fov + dFov,
     };
-    const nearest = k < 0.5 ? a.res : b.res;
+    const adjusted = dPos.length() > 1e-4 || dLook.length() > 1e-4 || Math.abs(dFov) > 1e-4;
     return {
       cam: out,
-      adjusted: true,
+      adjusted,
       correction: out.pos.distanceTo(current.pos),
-      blocker: nearest.blocker,
-      unresolved: nearest.unresolved,
+      blocker: currentSample.res.blocker,
+      unresolved: currentSample.res.unresolved,
     };
   };
   // Continuity with the previous shot (same set, near-identical framing) is included in
