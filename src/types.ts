@@ -216,7 +216,7 @@ export type ShotFx = {
 // Positions may be a set mark name ("desk") or "mark+x,y,z" offsets ("sidewalk+1.5,0,0").
 export type Place = Vec3 | string;
 
-export type EpisodeActor = Omit<ActorInShot, 'pos' | 'path' | 'look'> & {
+export type EpisodeActor = Omit<ActorInShot, 'pos' | 'path' | 'look' | 'performance'> & {
   pos?: Place;
   path?: { t: number | string; pos: Place; gait?: Gait; rot?: number }[]; // t may be a word cue
   performance?: (Omit<CharacterAction, 't'> & { t: number | string })[]; // supports word cue timestamps
