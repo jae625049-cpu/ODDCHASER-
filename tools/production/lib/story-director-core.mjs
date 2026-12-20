@@ -13,7 +13,7 @@ export const tokenise = text => (text.normalize('NFKC').toLowerCase().replace(/[
 const norm = s => s.normalize('NFKC').toLocaleLowerCase().replace(/[’‘]/g, "'");
 const hashStr = s => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const pick = (arr, seed) => arr[Math.abs(seed) % arr.length];
-const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');');
+const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const QUOTED_SPEAKER_ALIASES = {
   mom: /\b(?:mom|mother|mum)\b/i,
   dad: /\b(?:dad|father)\b/i,
