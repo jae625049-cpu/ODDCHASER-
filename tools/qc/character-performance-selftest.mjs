@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   CHARACTER_ACTIONS,
+  CHARACTER_WARDROBE_PRESETS,
   sampleCharacterPerformance,
   resolveCharacterOutfit,
 } from "../../src/engine/character-performance.mjs";
@@ -70,8 +71,14 @@ assert.equal(sampleCharacterPerformance(release, 0.4).heldProps.R, "book");
 assert.equal(sampleCharacterPerformance(release, 1.45).heldProps.R, undefined);
 
 const canonical = { top: "hoodie", topColor: "#6f45b8" };
-assert.equal(resolveCharacterOutfit(canonical, "hero", { top: "suit" }), canonical);
+assert.equal(resolveCharacterOutfit(canonical, "hero", { top: "suit" }, "formal"), canonical);
 assert.deepEqual(resolveCharacterOutfit(canonical, "merchant", { top: "suit" }), { top: "suit", topColor: "#6f45b8" });
+for (const preset of ["casual", "sporty", "formal", "work", "winter", "rain", "medical", "chef"]) {
+  assert.ok(CHARACTER_WARDROBE_PRESETS[preset]?.top, "missing wardrobe preset: " + preset);
+}
+const outfittedMerchant = resolveCharacterOutfit(canonical, "merchant", undefined, "formal");
+assert.equal(outfittedMerchant.top, "suit");
+assert.equal(outfittedMerchant.bottom, "pants");
 
 // Guard the production wiring: cues must reach the evaluator and the existing hand-bone renderer.
 const fs = await import("node:fs");
