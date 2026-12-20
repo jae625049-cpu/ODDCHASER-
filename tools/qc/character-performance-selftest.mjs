@@ -138,8 +138,7 @@ const fullSequence = directActorPerformance({
   acting: { role: "hero", mode: "auto" },
 }], 3.6);
 assert.deepEqual(fullSequence[0].performance.map(action => action.type), ["walk", "sit", "pickup", "drink"]);
-assert.ok(fullSequence[0].path?.some(point => point.gait === "walk"), "walk action must move the actor along a generated path");
-assert.ok(fullSequence[0].path?.at(-1).pos[2] > 0, "generated path must advance actor forward");
+assert.equal(fullSequence[0].path, undefined, "director must not invent an unvalidated travel route");
 
 const explicitPerformance = directActorPerformance({
   id: "ep1-shot-20",
@@ -151,7 +150,19 @@ const explicitPerformance = directActorPerformance({
   rot: 90,
   performance: [{ t: 0, type: "run", duration: 1 }],
 }], 2);
-assert.ok(explicitPerformance[0].path?.some(point => point.gait === "run"));
-assert.ok(explicitPerformance[0].path?.at(-1).pos[0] > 2);
+assert.equal(explicitPerformance[0].path, undefined);
+assert.equal(explicitPerformance[0].performance[0].type, "run");
+
+const routedRun = directActorPerformance({
+  id: "ep1-shot-21",
+  set: "cafe",
+  vo: "No narration.",
+}, [{
+  id: "hero",
+  pos: [0, 0, 0],
+  path: [{ t: 0.5, pos: [0, 0, 0] }, { t: 1.5, pos: [0, 0, 1], gait: "walk" }],
+  performance: [{ t: 0.6, type: "run", duration: 0.8 }],
+}], 2);
+assert.equal(routedRun[0].path[1].gait, "run", "run cue must change gait on an existing route segment");
 
 console.log("CHARACTER PERFORMANCE SELFTEST: all checks passed");
