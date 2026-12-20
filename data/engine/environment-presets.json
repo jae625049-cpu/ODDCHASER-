@@ -1111,6 +1111,20 @@
       "variantPolicy": "deterministic-indexed",
       "setSource": "src/sets/cine",
       "reviewRequired": true
+    },
+    {
+      "id": "cine_rainStreet",
+      "defaultMark": "sidewalk",
+      "defaultPalette": "night",
+      "supportedPalettes": [
+        "night",
+        "dusk",
+        "golden"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine",
+      "reviewRequired": true
     }
   ]
 }
