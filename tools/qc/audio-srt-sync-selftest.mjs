@@ -22,7 +22,7 @@ const risky = analyzeCueSilence(cues, [{ start: 0, end: 0.9 }], 2.1);
 assert.equal(risky.status, 'PASS_WITH_WARNINGS');
 assert.ok(risky.issues.some(x => x.code === 'MOSTLY_SILENT'));
 
-const mismatch = analyzeCueSilence(cues, [{ start: 0, end: 1.8 }], 2.1);
+const mismatch = analyzeCueSilence([...cues, { index: 3, start: 2.1, end: 3 }], [{ start: 0, end: 3 }], 3.1);
 assert.equal(mismatch.status, 'FAIL');
 assert.ok(mismatch.issues.some(x => x.code === 'GLOBAL_SYNC_MISMATCH'));
 
