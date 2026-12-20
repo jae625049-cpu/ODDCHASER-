@@ -393,12 +393,16 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     // During a same-set flowing cut, anchor the route to the previous shot's final lens.
     // Gradually introduce look-ahead corrections over the authored camera blend so frame zero
     // is exactly continuous rather than inheriting a future shot's avoidance offset immediately.
+    const flowStart = Boolean(flow?.on && prevEnd && tt <= 1e-9);
     const flowWeight = flow?.on && prevEnd
       ? ease(Math.min(1, Math.max(0, tt / Math.max(0.1, flow.camBlend))))
       : 1;
-    const plannedPos = current.dPos.clone().lerp(smoothPos, flowWeight);
-    const plannedLook = current.dLook.clone().lerp(smoothLook, flowWeight);
-    const plannedFov = current.dFov + (smoothFov - current.dFov) * flowWeight;
+    // Frame zero belongs visually to the outgoing shot. Begin the incoming shot's new lens
+    // correction from zero and ease it in; allow only composition overflow at this exact
+    // continuity frame, never a room/obstacle/head/sight-line collision.
+    const plannedPos = smoothPos.clone().multiplyScalar(flowWeight);
+    const plannedLook = smoothLook.clone().multiplyScalar(flowWeight);
+    const plannedFov = smoothFov * flowWeight;
 
     const candidateAt = (alpha: number) => {
       const dPos = plannedPos.clone().lerp(current.dPos, alpha);
@@ -410,7 +414,7 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
         look: current.raw.look.clone().add(dLook),
         fov: current.raw.fov + dFov,
       };
-      const safety = directCameraPlacement(cam, def, current.targetsFor(cam), camSpec);
+      const safety = directCameraPlacement(cam, def, current.targetsFor(cam), camSpec, undefined, flowStart);
       return {
         cam,
         safe: !safety.adjusted && !safety.unresolved,
@@ -485,7 +489,7 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   states.forEach(state => { if (!finalTargets[state.spec.id]) finalTargets[state.spec.id] = state; });
   // Validate at the real frame time but never hard-snap the lens here. If interpolation is
   // insufficient, surface a release-blocking residual so the sample cadence/plan is improved.
-  const exactSafety = directCameraPlacement(cam, def, finalTargets, camSpec);
+  const exactSafety = directCameraPlacement(cam, def, finalTargets, camSpec, undefined, Boolean(flow?.on && prevEnd && t <= 1e-9));
   const residualDistance = exactSafety.adjusted ? exactSafety.cam.pos.distanceTo(cam.pos) : 0;
   if (exactSafety.unresolved || residualDistance > 0.12) {
     directedCamera = {

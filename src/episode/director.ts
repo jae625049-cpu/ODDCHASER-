@@ -263,7 +263,7 @@ function blockersFor(def: SetDef): CameraBlocker[] {
  * safe margins. It rejects both a lens located inside furniture and a sight-line passing through
  * a registered obstacle. It uses no network/model calls and has no per-render credit cost.
  */
-export function directCameraPlacement(base: CamState, def: SetDef, states: Record<string, ActorState> = {}, spec?: CameraSpec, preference?: CameraCorrectionPreference): DirectorCameraResult {
+export function directCameraPlacement(base: CamState, def: SetDef, states: Record<string, ActorState> = {}, spec?: CameraSpec, preference?: CameraCorrectionPreference, allowSoftFrameOverflow = false): DirectorCameraResult {
   const blockers = blockersFor(def);
   const radius = 0.24;
   // Furniture that physically contains the subject (the sofa a character sits on, the table a diner sits at) can never
@@ -291,7 +291,7 @@ export function directCameraPlacement(base: CamState, def: SetDef, states: Recor
   };
   const initialBlocker = bad(base);
   const initialFramePenalty = framePenalty(base, states, spec);
-  if (!initialBlocker && initialFramePenalty < 0.5) return { cam: base, adjusted: false, correction: 0 };
+  if (!initialBlocker && (initialFramePenalty < 0.5 || allowSoftFrameOverflow)) return { cam: base, adjusted: false, correction: 0 };
 
   // A coarse deterministic search is enough to find a safe alternate view. The original
   // 450-candidate grid was unnecessarily expensive when evaluated on every rendered frame.
