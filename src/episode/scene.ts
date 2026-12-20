@@ -61,7 +61,11 @@ function prepareShotActors(shot: Shot3D, words: Words, setKey: string, duration:
     performance: a.performance?.map(action => ({ ...action, t: cue(action.t as number | string, words, 0) })),
   }, setKey));
   actors = directActorStaging(actors, SETS[setKey]).actors;
-  actors = directActorPerformance(shot, actors, duration);
+  const directorShot = {
+    ...shot,
+    props: (shot.props || []).map(prop => ({ ...prop, pos: place(prop.pos, setKey) })),
+  };
+  actors = directActorPerformance(directorShot, actors, duration);
   preparedActorCache.set(shot, { setKey, words, duration, actors });
   return actors;
 }
