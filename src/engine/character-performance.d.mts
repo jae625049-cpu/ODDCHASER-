@@ -27,6 +27,8 @@ export type HeldProps = { L?: string; R?: string };
 export type CharacterPerformanceSample = {
   action?: CharacterActionName;
   pose?: string;
+  gait?: "walk" | "run";
+  gaitPhase?: number;
   weight?: number;
   hand?: "L" | "R" | "both";
   handPose?: "fist" | "open" | "point";
