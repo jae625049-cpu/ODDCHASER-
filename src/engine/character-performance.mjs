@@ -53,6 +53,29 @@ export function sampleCharacterPerformance(actions, t, baseHeld = {}) {
     : [];
 
   const heldProps = { ...(baseHeld || {}) };
+  let supportEnterAt;
+  let supportEnterDuration;
+  let supportReleaseAt;
+  let supportReleaseDuration;
+  for (const action of keys) {
+    const start = Number(action.t);
+    if (start > t) continue;
+    if (action.type === "sit") {
+      supportEnterAt = start;
+      supportEnterDuration = durationOf(action);
+      supportReleaseAt = undefined;
+      supportReleaseDuration = undefined;
+    } else if (action.type === "stand") {
+      supportReleaseAt = start;
+      supportReleaseDuration = durationOf(action);
+    }
+  }
+  const supportTiming = {
+    supportEnterAt,
+    supportEnterDuration,
+    supportReleaseAt,
+    supportReleaseDuration,
+  };
 
   for (const action of keys) {
     const start = Number(action.t);
@@ -107,7 +130,7 @@ export function sampleCharacterPerformance(actions, t, baseHeld = {}) {
     active.push({ action, u, hand: handOf(action), weight: clamp(envelope * pulse * intensity) });
   }
 
-  if (!active.length) return { heldProps };
+  if (!active.length) return { heldProps, ...supportTiming };
   active.sort((a, b) => b.weight - a.weight || Number(b.action.t) - Number(a.action.t));
   const chosen = active[0];
   const action = chosen.action;
@@ -166,6 +189,7 @@ export function sampleCharacterPerformance(actions, t, baseHeld = {}) {
     mouthOpen,
     wavePhase,
     heldProps,
+    ...supportTiming,
   };
 }
 
