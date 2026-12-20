@@ -203,6 +203,16 @@
         "palette": "night",
         "particles": "dust"
       }
+    },
+    "rainStreet": {
+      "template": "city",
+      "description": "Rain-soaked downtown street at night with wet asphalt, skyline, street lights and continuous rain particles.",
+      "params": {
+        "seed": 107,
+        "palette": "night",
+        "particles": "rain",
+        "density": 1
+      }
     }
   }
 }
