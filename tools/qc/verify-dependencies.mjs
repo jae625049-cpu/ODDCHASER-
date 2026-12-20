@@ -12,12 +12,12 @@ const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'));
 const lockRoot = lock.packages?.[''];
 const errors = [];
 const expectedRuntime = {
-  '@remotion/bundler': '4.0.539',
-  '@remotion/renderer': '4.0.539',
-  '@remotion/cli': '4.0.539',
-  '@remotion/media-utils': '4.0.539',
-  '@remotion/three': '4.0.539',
-  'remotion': '4.0.539',
+  '@remotion/bundler': '4.0.550',
+  '@remotion/renderer': '4.0.550',
+  '@remotion/cli': '4.0.550',
+  '@remotion/media-utils': '4.0.550',
+  '@remotion/three': '4.0.550',
+  'remotion': '4.0.550',
 };
 const expectedDev = {
   '@types/node': '26.6.5',
