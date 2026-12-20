@@ -338,7 +338,7 @@ export function evalActor(
 
   // Solve feet only while fully seated. During the authored stand-up release the rig
   // transitions naturally and the normal grounded-pose correction takes over at release.
-  if (supportActive && support && restPose && enterK >= 0.999 && releaseK === 0) {
+  if (supportActive && support && restPose && releaseK === 0 && enterK >= 0.999) {
     const defaults = support.kind ? SUPPORT_DEFAULTS[support.kind] : SUPPORT_DEFAULTS.chair;
     pose = solveSeatedFeet(pose, support.seatHeight ?? defaults.seatHeight, scale, headScale, restPose.hipY);
   }
