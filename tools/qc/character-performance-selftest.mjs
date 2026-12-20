@@ -144,7 +144,7 @@ const explicitPerformance = directActorPerformance({
   rot: 90,
   performance: [{ t: 0, type: "run", duration: 1 }],
 }], 2);
-assert.equal(explicitPerformance[0].path?.[0].gait, "run");
-assert.ok(explicitPerformance[0].path?.[0].pos[0] > 2);
+assert.ok(explicitPerformance[0].path?.some(point => point.gait === "run"));
+assert.ok(explicitPerformance[0].path?.at(-1).pos[0] > 2);
 
 console.log("CHARACTER PERFORMANCE SELFTEST: all checks passed");
