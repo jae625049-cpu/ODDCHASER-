@@ -1,6 +1,6 @@
 {
   "schema": "oddchaser-environment-presets-v1",
-  "version": "4.1.0",
+  "version": "4.2.0",
   "coordinateSystem": "metres; y-up; floor at mark height",
   "selectionPolicy": "The director may choose only registered environment IDs; explicit authored set IDs always take precedence.",
   "environments": [
@@ -1151,6 +1151,73 @@
       "setSource": "src/sets/cine/layout.ts",
       "renderMode": "procedural-3d",
       "variantPolicy": "deterministic-indexed",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_boardroom",
+      "defaultMark": "headOfTable",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight",
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_cityBusInterior",
+      "defaultMark": "aisle",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight",
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_executiveElevator",
+      "defaultMark": "center",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interiorNight",
+        "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_rooftop",
+      "defaultMark": "center",
+      "defaultPalette": "night",
+      "supportedPalettes": [
+        "night",
+        "dusk",
+        "golden"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_rainStreet",
+      "defaultMark": "sidewalk",
+      "defaultPalette": "night",
+      "supportedPalettes": [
+        "night",
+        "dusk",
+        "golden"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine",
       "reviewRequired": true
     }
   ]
