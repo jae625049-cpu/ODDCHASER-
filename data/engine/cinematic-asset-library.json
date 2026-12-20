@@ -3,17 +3,128 @@
   "version": "1.0.0",
   "description": "Reusable procedural asset families and interaction affordances for episode-independent world dressing.",
   "families": {
-    "architecture": ["blast_door", "reinforced_frame", "modular_wall_panel", "window_frame", "ceiling_truss", "column", "stair_module", "floor_inlay"],
-    "furniture": ["sofa", "armchair", "dining_table", "banquet_table", "chair", "bunk_bed", "storage_shelf", "cabinet", "counter", "bench"],
-    "technology": ["control_console", "wall_monitor", "desktop_monitor", "status_panel", "medical_monitor", "surgical_light", "timetable_display"],
-    "props": ["supply_crate", "water_canister", "family_frame", "toy_basket", "bookshelf_books", "plant_pot", "warning_sign", "lamp_fixture"],
-    "environment": ["street_tree", "planter", "rail_track", "platform_canopy", "safety_stripe", "curtain", "stage_backdrop", "decorative_uplight"]
+    "architecture": [
+      "blast_door",
+      "reinforced_frame",
+      "modular_wall_panel",
+      "window_frame",
+      "ceiling_truss",
+      "column",
+      "stair_module",
+      "floor_inlay",
+      "castle_tower",
+      "crenellated_battlement",
+      "gatehouse_arch",
+      "greenhouse_rib",
+      "dock_crane",
+      "pier_piling",
+      "canyon_cliff_shelf"
+    ],
+    "furniture": [
+      "sofa",
+      "armchair",
+      "dining_table",
+      "banquet_table",
+      "chair",
+      "bunk_bed",
+      "storage_shelf",
+      "cabinet",
+      "counter",
+      "bench",
+      "aquarium_viewing_bench",
+      "ticket_kiosk",
+      "concession_stall",
+      "botanical_propagation_bench"
+    ],
+    "technology": [
+      "control_console",
+      "wall_monitor",
+      "desktop_monitor",
+      "status_panel",
+      "medical_monitor",
+      "surgical_light",
+      "timetable_display",
+      "aquarium_information_panel",
+      "marine_tank_lighting",
+      "greenhouse_grow_light",
+      "harbor_navigation_light"
+    ],
+    "props": [
+      "supply_crate",
+      "water_canister",
+      "family_frame",
+      "toy_basket",
+      "bookshelf_books",
+      "plant_pot",
+      "warning_sign",
+      "lamp_fixture",
+      "coral_cluster",
+      "reef_fish_silhouette",
+      "castle_banner",
+      "carousel_ornament",
+      "shipping_container",
+      "moored_vessel",
+      "hanging_planter",
+      "canyon_hoodoo"
+    ],
+    "environment": [
+      "street_tree",
+      "planter",
+      "rail_track",
+      "platform_canopy",
+      "safety_stripe",
+      "curtain",
+      "stage_backdrop",
+      "decorative_uplight",
+      "aquarium_tank_glazing",
+      "amusement_midway_pennants",
+      "timber_pier_deck",
+      "greenhouse_glass_roof",
+      "canyon_river",
+      "timber_footbridge"
+    ]
   },
   "interactionAffordances": {
-    "sit": ["sofa", "armchair", "chair", "bench", "bunk_bed"],
-    "stand_at": ["control_console", "counter", "dining_table", "banquet_table", "status_panel"],
-    "inspect": ["wall_monitor", "desktop_monitor", "status_panel", "family_frame", "timetable_display", "supply_crate"],
-    "walk_through_or_approach": ["blast_door", "window_frame", "stair_module", "platform_canopy"]
+    "sit": [
+      "sofa",
+      "armchair",
+      "chair",
+      "bench",
+      "bunk_bed"
+    ],
+    "stand_at": [
+      "control_console",
+      "counter",
+      "dining_table",
+      "banquet_table",
+      "status_panel"
+    ],
+    "inspect": [
+      "wall_monitor",
+      "desktop_monitor",
+      "status_panel",
+      "family_frame",
+      "timetable_display",
+      "supply_crate"
+    ],
+    "walk_through_or_approach": [
+      "blast_door",
+      "window_frame",
+      "stair_module",
+      "platform_canopy"
+    ],
+    "observe": [
+      "aquarium_viewing_bench",
+      "aquarium_information_panel",
+      "reef_fish_silhouette",
+      "canyon_hoodoo"
+    ],
+    "approach": [
+      "ticket_kiosk",
+      "concession_stall",
+      "pier_piling",
+      "botanical_propagation_bench"
+    ]
   },
   "implementationNote": "This catalog describes reusable procedural asset families and semantic interaction intent. It does not claim that every listed family is a standalone GLB/FBX asset or that a full physics interaction controller is implemented."
 }
