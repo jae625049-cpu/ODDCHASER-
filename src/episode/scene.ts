@@ -353,36 +353,46 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     return result;
   };
   const smoothedDirection = (current: CamState, tt: number): ReturnType<typeof directCameraPlacement> => {
-    // Plan half a second ahead. Corrections are solved on exact 60fps samples in chronological
-    // order, then eased in before a future obstruction is reached. This prevents the lens from
-    // waiting until it touches a blocker before making a metre-scale move.
+    // Smooth the planned world-space avoidance offsets symmetrically across neighbouring
+    // delivery frames. A Gaussian window avoids selecting a different left/right solution as
+    // the lens crosses the centre of an obstacle, while still allowing a full-strength response
+    // where several adjacent samples agree that the camera must move.
     const currentIndex = Math.max(0, Math.floor(tt / GRID + 1e-9));
     const currentAt = Math.min(currentIndex * GRID, dur);
     const currentSample = sampleDirectionAt(currentAt);
-    const LOOKAHEAD_FRAMES = 30;
-    const FULL_WEIGHT_FRAMES = 6;
+    const LOOKAROUND_FRAMES = 30;
+    const SIGMA_FRAMES = 10;
+    let totalWeight = 0;
+    let sumPos = new THREE.Vector3();
+    let sumLook = new THREE.Vector3();
+    let sumFov = 0;
     let peak = currentSample;
-    let peakIndex = currentIndex;
     let peakStrength = currentSample.dPos.length() + currentSample.dLook.length() * 0.25 + Math.abs(currentSample.dFov) * 0.02;
-    for (let offset = 1; offset <= LOOKAHEAD_FRAMES; offset++) {
+    for (let offset = -LOOKAROUND_FRAMES; offset <= LOOKAROUND_FRAMES; offset++) {
       const index = currentIndex + offset;
+      if (index < 0) continue;
       const at = Math.min(index * GRID, dur);
       const sample = sampleDirectionAt(at);
+      const weight = Math.exp(-0.5 * (offset / SIGMA_FRAMES) ** 2);
+      totalWeight += weight;
+      sumPos.add(sample.dPos.clone().multiplyScalar(weight));
+      sumLook.add(sample.dLook.clone().multiplyScalar(weight));
+      sumFov += sample.dFov * weight;
       const strength = sample.dPos.length() + sample.dLook.length() * 0.25 + Math.abs(sample.dFov) * 0.02;
       if (strength > peakStrength + 1e-6) {
         peak = sample;
-        peakIndex = index;
         peakStrength = strength;
       }
-      if (at >= dur) break;
+      if (at >= dur && offset >= 0) break;
     }
-    const distance = Math.max(0, peakIndex - currentIndex);
-    const weight = distance <= FULL_WEIGHT_FRAMES
-      ? 1
-      : 1 - ease(Math.min(1, (distance - FULL_WEIGHT_FRAMES) / (LOOKAHEAD_FRAMES - FULL_WEIGHT_FRAMES)));
-    const dPos = currentSample.dPos.clone().lerp(peak.dPos, weight);
-    const dLook = currentSample.dLook.clone().lerp(peak.dLook, weight);
-    const dFov = currentSample.dFov + (peak.dFov - currentSample.dFov) * weight;
+    const averagePos = sumPos.multiplyScalar(1 / Math.max(1e-9, totalWeight));
+    const averageLook = sumLook.multiplyScalar(1 / Math.max(1e-9, totalWeight));
+    const averageFov = sumFov / Math.max(1e-9, totalWeight);
+    // Retain one quarter of the strongest local correction so a narrow obstacle does not get
+    // washed out by safe samples on either side of it.
+    const dPos = averagePos.lerp(peak.dPos, 0.25);
+    const dLook = averageLook.lerp(peak.dLook, 0.25);
+    const dFov = averageFov + (peak.dFov - averageFov) * 0.25;
     const out: CamState = {
       ...current,
       pos: current.pos.clone().add(dPos),
@@ -401,8 +411,8 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   // Continuity with the previous shot (same set, near-identical framing) is included in
   // the precomputed correction samples; do not re-run a discontinuous placement search here.
   if (flow?.on && prevEnd && t < flow.camBlend) cam = orbitBlend(prevEnd.cam, cam, ease(t / flow.camBlend));
-  // Obstacle and subject-safe-frame corrections are sampled on a fixed 0.1 s grid and
-  // interpolated (smoothstep). Final head-facing corrections are included in those samples.
+  // Obstacle and subject-safe-frame corrections are solved on exact 60fps samples, then
+  // symmetrically smoothed across neighbouring frames. Final head-facing corrections are included.
   let directedCamera = smoothedDirection(cam, t);
   cam = directedCamera.cam;
   if (def.room) camOut += keepInRoom(cam, def.room);
