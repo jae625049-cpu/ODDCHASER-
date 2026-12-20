@@ -11,17 +11,39 @@ const renderer = fs.readFileSync(path.join(ROOT, 'src/sets/cine/render.tsx'), 'u
 const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 } }).outputText;
 const { buildLayout, MATERIALS } = await import('data:text/javascript;base64,' + Buffer.from(js).toString('base64'));
 const { environments } = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/engine/cinematic-environments.json'), 'utf8'));
+const { environmentRules } = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/engine/director-rules.json'), 'utf8'));
+const presetIds = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'data/engine/environment-presets.json'), 'utf8')).environments.map(e => e.id));
 
 const R = 0.28, CELL = 0.2;
+const QUALITY = {
+  boardroom: { minPrims: 70, marks: ['headOfTable', 'presentation', 'entry'] },
+  cityBusInterior: { minPrims: 70, marks: ['aisle', 'front', 'rear', 'door'] },
+  executiveElevator: { minPrims: 28, marks: ['center', 'mirror', 'doors', 'panel'] },
+  rooftop: { minPrims: 45, marks: ['center', 'access', 'skyline', 'safeArea'] },
+};
 let failed = 0;
 const check = (ok, msg) => { if (!ok) { failed++; console.log('FAIL ', msg); } };
 check(/const target = pm\.fromScene\(room, 0\.03\)/.test(renderer) && /envMap: env\.texture/.test(renderer), 'cine renderer must retain the PMREM target and bind its texture');
 check(/temporaryMaterials\.forEach\(material => material\.dispose\(\)\)/.test(renderer), 'cine renderer must dispose temporary PMREM panel materials');
 check(/useLayoutEffect\(\(\) => \(\) => env\.dispose\(\), \[env\]\)/.test(renderer), 'cine renderer must dispose the PMREM target when the world unmounts');
 
+for (const rule of environmentRules.filter(r => String(r.set || '').startsWith('cine_'))) {
+  const id = rule.set.slice(5);
+  check(Boolean(environments[id]), 'director rule "' + rule.id + '" points to missing cinematic environment "' + rule.set + '"');
+  check(presetIds.has(rule.set), 'director rule "' + rule.id + '" environment "' + rule.set + '" is missing from environment presets');
+  if (environments[id]) {
+    const marks = buildLayout(environments[id]).marks;
+    check(Boolean(marks[rule.mark]), 'director rule "' + rule.id + '" references missing mark "' + rule.mark + '" in "' + rule.set + '"');
+  }
+}
 for (const [id, entry] of Object.entries(environments)) {
   const L = buildLayout(entry);
   check(JSON.stringify(L) === JSON.stringify(buildLayout(entry)), `${id}: not deterministic`);
+  const quality = QUALITY[id];
+  if (quality) {
+    check(L.prims.length >= quality.minPrims, id + ': too sparse (' + L.prims.length + ' primitives; expected at least ' + quality.minPrims + ')');
+    for (const mark of quality.marks) check(Boolean(L.marks[mark]), id + ': missing required mark "' + mark + '"');
+  }
   for (const p of L.prims) check([...p.p, ...p.s, ...(p.r || [])].every(Number.isFinite) && p.s.every(v => v > 0) && MATERIALS[p.m], `${id}: bad primitive ${JSON.stringify(p)}`);
   // characters occupy y 0.05..1.7
   const obstacles = L.solids.filter(s => s.center[1] - s.halfExtents[1] < 1.7 && s.center[1] + s.halfExtents[1] > 0.1);
