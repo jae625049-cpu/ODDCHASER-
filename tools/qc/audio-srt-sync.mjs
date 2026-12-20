@@ -25,18 +25,26 @@ function main() {
   if (!Number.isFinite(duration) || duration <= 0) throw new Error('Could not determine voiceover duration.');
   const cues = parseSrt(fs.readFileSync(srt, 'utf8'));
   if (!cues.length) throw new Error('No valid SRT cues were found.');
-  const detect = run('ffmpeg', ['-hide_banner','-nostats','-i',audio,'-af','silencedetect=noise=-48dB:d=0.12','-f','null','-']);
+  const detect = run('ffmpeg', ['-hide_banner','-nostats','-loglevel','info','-i',audio,'-af','silencedetect=noise=-50dB:d=0.18','-f','null','-']);
   const log = detect.stderr || '';
   const silences = [];
-  const starts = [...log.matchAll(/silence_start:\s*([0-9.]+)/g)].map(m => Number(m[1]));
-  const ends = [...log.matchAll(/silence_end:\s*([0-9.]+)/g)].map(m => Number(m[1]));
-  for (let i=0;i<starts.length;i++) silences.push({ start: starts[i], end: ends[i] ?? duration });
+  let openSilence = null;
+  const events = [...log.matchAll(/silence_start:\s*([0-9.]+)|silence_end:\s*([0-9.]+)/g)];
+  for (const event of events) {
+    if (event[1] !== undefined) openSilence = Number(event[1]);
+    else if (event[2] !== undefined && openSilence !== null) {
+      const end = Number(event[2]);
+      if (end > openSilence) silences.push({ start: openSilence, end });
+      openSilence = null;
+    }
+  }
+  if (openSilence !== null && duration > openSilence) silences.push({ start: openSilence, end: duration });
   const report = {
     generatedAt: new Date().toISOString(),
     audio: path.relative(ROOT, audio),
     subtitles: path.relative(ROOT, srt),
     audioDurationSeconds: Number(duration.toFixed(3)),
-    detection: { filter: 'silencedetect', thresholdDb: -48, minimumSilenceSeconds: 0.12 },
+    detection: { filter: 'silencedetect', thresholdDb: -50, minimumSilenceSeconds: 0.18, interpretation: 'advisory-only' },
     ...analyzeCueSilence(cues, silences, duration),
     note: 'Silence detection is a timing-risk signal, not forced phoneme alignment. Natural pauses and quiet speech require human listening.',
   };
