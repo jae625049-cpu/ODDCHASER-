@@ -7,7 +7,7 @@
  * reproducible and credit-free so the same cut renders identically on GitHub Actions.
  */
 import * as THREE from 'three';
-import type { ActingRole, ActorInShot, CameraSpec, CharacterAction, Vec3 } from '../types';
+import type { ActingRole, ActorInShot, CameraSpec, CharacterAction, PropSpec, Vec3 } from '../types';
 import type { ActorState } from '../engine/actor';
 import { POSES, FACES } from '../engine/rig';
 import { project, type CamState } from '../engine/cam';
@@ -107,7 +107,27 @@ function applyActionGaitToPath(
   return changed ? updated : path;
 }
 
-function narratedActionPlan(text: string, actors: ActorInShot[], duration: number): Map<string, CharacterAction[]> {
+function propTargetInActorSpace(actor: ActorInShot, prop: PropSpec | undefined): Vec3 | undefined {
+  if (!prop?.pos || !actor.pos) return undefined;
+  const dx = prop.pos[0] - actor.pos[0];
+  const dy = prop.pos[1] - actor.pos[1];
+  const dz = prop.pos[2] - actor.pos[2];
+  const yaw = (actor.rot ?? 0) * Math.PI / 180;
+  const cs = Math.cos(yaw), sn = Math.sin(yaw);
+  return [cs * dx - sn * dz, dy, sn * dx + cs * dz];
+}
+
+function matchingPropTarget(actor: ActorInShot, propType: string | undefined, props: PropSpec[]): Vec3 | undefined {
+  if (!propType) return undefined;
+  const candidates = props.filter(prop => prop.type === propType && prop.pos);
+  candidates.sort((a, b) => {
+    const distance = (prop: PropSpec) => Math.hypot(prop.pos![0] - (actor.pos?.[0] || 0), prop.pos![2] - (actor.pos?.[2] || 0));
+    return distance(a) - distance(b);
+  });
+  return propTargetInActorSpace(actor, candidates[0]);
+}
+
+function narratedActionPlan(text: string, actors: ActorInShot[], duration: number, props: PropSpec[] = []): Map<string, CharacterAction[]> {
   const result = new Map<string, CharacterAction[]>();
   const source = text || '';
   if (!source.trim() || !actors.length) return result;
@@ -141,10 +161,14 @@ function narratedActionPlan(text: string, actors: ActorInShot[], duration: numbe
 
   selected.forEach((intent, index) => {
     const usesPartnerHandTarget = ['handshake', 'give', 'receive', 'hug', 'push', 'punch'].includes(intent.type);
+    const propTarget = ['pickup', 'reach'].includes(intent.type)
+      ? matchingPropTarget(primary, intent.prop, props)
+      : undefined;
     const defaultReachTarget: Vec3 | undefined =
-      intent.type === 'pickup' ? [-0.22, 0.90, 0.30] :
+      propTarget ||
+      (intent.type === 'pickup' ? [-0.22, 0.90, 0.30] :
       intent.type === 'receive' ? [-0.22, 1.02, 0.36] :
-      undefined;
+      undefined);
     const action: CharacterAction = {
       t: Math.max(0, Math.min(Math.max(0, duration - actionDuration), 0.04 + spacing * index)),
       type: intent.type,
@@ -257,14 +281,14 @@ const PERFORMANCE: Record<ActingRole, Record<NarrativeMood, Performance>> = {
  * a path, or a carefully timed expression written in episode.json.
  */
 export function directActorPerformance(
-  shot: { id?: string; set: string; vo?: string },
+  shot: { id?: string; set: string; vo?: string; props?: PropSpec[] },
   actors: ActorInShot[],
   duration = 3.0,
 ): ActorInShot[] {
   const ordinal = shotOrdinal(shot.id);
   const shotDuration = Number.isFinite(duration) && duration > 0 ? duration : 3.0;
   const mood = inferNarrativeMood(shot.vo || '', shot.set);
-  const actionPlan = narratedActionPlan(shot.vo || '', actors, shotDuration);
+  const actionPlan = narratedActionPlan(shot.vo || '', actors, shotDuration, shot.props || []);
   const stagedActors = actors.map(actor => {
     const actions = actor.performance?.length ? actor.performance : actionPlan.get(actor.id);
     const actionPath = actions?.length ? applyActionGaitToPath(actor.path, actions) : actor.path;
