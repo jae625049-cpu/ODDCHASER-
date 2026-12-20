@@ -133,6 +133,26 @@ const hospitalStaging = hospitalEpisode.shots.filter(s => s.set === 'hospitalCor
 check('hospital support cast is never spawned inside a bed/furniture footprint', hospitalStaging.length > 0 && hospitalStaging.every(x => x.overlaps.length === 0), JSON.stringify(hospitalStaging));
 
 
+
+const expandedWorldRoutes = [
+  { arrival: 'Then they arrive at the aquarium.', follow: 'Maya watches the fish glide past the glass.', set: 'cine_aquarium' },
+  { arrival: 'Then they arrive at the castle courtyard.', follow: 'The guards gather beside the stone gate.', set: 'cine_castleCourtyard' },
+  { arrival: 'Then they arrive at the theme park.', follow: 'The Ferris wheel turns above the midway.', set: 'cine_themePark' },
+  { arrival: 'Then they arrive at the harbor.', follow: 'Boats are moored beside the pier.', set: 'cine_harbor' },
+  { arrival: 'Then they arrive at the greenhouse.', follow: 'Tropical plants fill the glasshouse.', set: 'cine_greenhouse' },
+  { arrival: 'Then they arrive at the red-rock canyon.', follow: 'A river winds through the cliffs.', set: 'cine_redRockCanyon' },
+];
+for (const route of expandedWorldRoutes) {
+  const cues = parseSrt([
+    'The story begins.',
+    route.arrival,
+    route.follow,
+  ].map((t, i) => `${i + 1}\\n${stamp(i * 3)} --> ${stamp(i * 3 + 2.8)}\\n${t}`).join('\\n\\n') + '\\n');
+  const episode = directStory({ cues, ...ctx });
+  check(`director selects ${route.set} from an explicit story arrival`, episode.shots[1]?.set === route.set, episode.shots.map(x => x.set).join(' → '));
+  check(`director keeps ${route.set} across the follow-up action`, episode.shots[2]?.set === route.set, episode.shots.map(x => x.set).join(' → '));
+}
+
 check('uses >= 5 distinct environments on generic engine fixture', a.report.uniqueSets.length >= 5, a.report.uniqueSets.join());
 check('no two adjacent shots share the same shot size inside a scene', a.shots.every((s, i) => i === 0 || s.set !== a.shots[i - 1].set || s.camera.shot !== a.shots[i - 1].camera.shot));
 check('multi-actor staging exists (not single-actor only)', a.shots.some(s => s.actors.length > 1));
