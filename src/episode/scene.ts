@@ -547,7 +547,7 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
       let nearestIndex = -1;
       let nearestDistance = Infinity;
       resolvedProps.forEach((prop, index) => {
-        if (claimedHeldPropInstances.has(index) || prop.follow || prop.type !== propType || !prop.pos) return;
+        if (claimedHeldPropInstances.has(index) || prop.follow || prop.path || prop.type !== propType || !prop.pos) return;
         const distance = Math.hypot(prop.pos[0] - state.pos[0], prop.pos[2] - state.pos[2]);
         if (distance < nearestDistance) {
           nearestDistance = distance;
