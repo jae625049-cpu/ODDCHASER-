@@ -211,7 +211,8 @@
         "seed": 107,
         "palette": "night",
         "particles": "rain",
-        "density": 1
+        "density": 1,
+        "style": "rain"
       }
     }
   }
