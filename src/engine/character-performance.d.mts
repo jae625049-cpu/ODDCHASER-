@@ -39,6 +39,10 @@ export type CharacterPerformanceSample = {
   mouthOpen?: number;
   wavePhase?: number;
   heldProps: HeldProps;
+  supportEnterAt?: number;
+  supportEnterDuration?: number;
+  supportReleaseAt?: number;
+  supportReleaseDuration?: number;
 };
 
 export const CHARACTER_ACTIONS: readonly CharacterActionName[];
