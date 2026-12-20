@@ -64,6 +64,8 @@ check(/new Set\(rawPlan\.poses/.test(director), 'auto performance must de-duplic
 check(/actor\.path\?\.length/.test(director) && /actor\.hold/.test(director) && /actor\.contact/.test(director), 'auto acting must preserve authored mechanics for paths/props/contact');
 check(/finalTargetsFor/.test(scene) && /directCameraPlacement\(raw, def, finalTargetsFor\(res\.cam\), camSpec, finalPreference\)/.test(scene), 'camera director must include final head-facing actors in its sampled safety corrections');
 check(/CameraCorrectionPreference/.test(director) && /continuityPenalty/.test(director), 'camera director must prefer the previous safe correction lane over opposite-side candidates');
+check(/const GRID = 1 \/ 60/.test(scene), 'camera avoidance must be resolved at the exact delivery frame rate');
+check(/const decay = 0\.94/.test(scene) && /correctionBase = directCameraPlacement/.test(scene), 'camera avoidance lane must release gradually after leaving geometry');
 check(/for \(let index = previousKey \+ step; index <= key; index \+= step\)/.test(scene), 'camera correction samples must be planned chronologically for out-of-order render determinism');
 check(/const exactSafety = directCameraPlacement\(cam, def, finalTargets, camSpec\)/.test(scene), 'camera director must verify the interpolated lens at the exact rendered frame');
 check(/interpolated-camera-safety-residual/.test(scene), 'camera director must fail closed when sampled interpolation is not safe');

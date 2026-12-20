@@ -246,7 +246,7 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   if (shot.fx?.shake) cam = shake(cam, t, 0.03 * shot.fx.shake, 18, 4);
   // Work out shot-to-shot flow before caching camera corrections so the sampled safety plan
   // is built against the same base camera that the renderer will actually use.
-  const GRID = 0.1;
+  const GRID = 1 / 60; // One exact correction sample per deliverable frame.
   const flow = prev ? flowInfo(prev, ctx, cast) : undefined;
   let prevEnd: SceneState | undefined;
   // Every sample in this shot uses the same previous-shot endpoint, including samples
@@ -264,7 +264,28 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
 
     // First solve static geometry, then re-evaluate camera-facing heads against that lens.
     // Both corrections are sampled and interpolated; they are never applied as a hard per-frame snap.
+    let correctionBase = raw;
     let res = directCameraPlacement(raw, def, fs, camSpec, preference);
+    // After a blocker clears, release the avoidance lane gradually instead of dropping a
+    // metre-scale offset in one frame. The decayed candidate is collision-checked again.
+    if (!res.adjusted && preference &&
+        (preference.pos.length() > 0.01 || preference.look.length() > 0.01 || Math.abs(preference.fov) > 0.01)) {
+      const decay = 0.94;
+      correctionBase = {
+        ...raw,
+        pos: raw.pos.clone().add(preference.pos.clone().multiplyScalar(decay)),
+        look: raw.look.clone().add(preference.look.clone().multiplyScalar(decay)),
+        fov: raw.fov + preference.fov * decay,
+      };
+      res = directCameraPlacement(correctionBase, def, fs, camSpec, {
+        pos: new THREE.Vector3(), look: new THREE.Vector3(), fov: 0,
+      });
+      res = {
+        ...res,
+        adjusted: true,
+        correction: res.cam.pos.distanceTo(raw.pos),
+      };
+    }
     const finalTargetsFor = (camera: CamState): Record<string, ActorState> => {
       let finalStates = aa.map((a, i) => {
         const at = actorTime(a, tt);
@@ -289,7 +310,7 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
       };
       // Re-solve from the same raw camera, but bias the search toward the correction already
       // chosen for its pre-look-at pose. This keeps the lens on one continuous avoidance lane.
-      const finalFrame = directCameraPlacement(raw, def, finalTargetsFor(res.cam), camSpec, finalPreference);
+      const finalFrame = directCameraPlacement(correctionBase, def, finalTargetsFor(res.cam), camSpec, finalPreference);
       if (!finalFrame.adjusted) break;
       res = {
         ...finalFrame,
