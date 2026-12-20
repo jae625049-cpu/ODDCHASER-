@@ -7,7 +7,7 @@
  * reproducible and credit-free so the same cut renders identically on GitHub Actions.
  */
 import * as THREE from 'three';
-import type { ActingRole, ActorInShot, CameraSpec, CharacterAction, PropSpec, Vec3 } from '../types';
+import type { ActingRole, ActorInShot, CameraSpec, CharacterAction, Vec3 } from '../types';
 import type { ActorState } from '../engine/actor';
 import { POSES, FACES } from '../engine/rig';
 import { project, type CamState } from '../engine/cam';
@@ -32,6 +32,8 @@ export function inferNarrativeMood(text: string, set: string): NarrativeMood {
 }
 
 type Performance = { poses: string[]; faces: string[] };
+
+type WorldActionProp = { type: string; pos?: Vec3 };
 
 type NarratedActionMatch = {
   index: number;
@@ -107,7 +109,7 @@ function applyActionGaitToPath(
   return changed ? updated : path;
 }
 
-function propTargetInActorSpace(actor: ActorInShot, prop: PropSpec | undefined): Vec3 | undefined {
+function propTargetInActorSpace(actor: ActorInShot, prop: WorldActionProp | undefined): Vec3 | undefined {
   if (!prop?.pos || !actor.pos) return undefined;
   const dx = prop.pos[0] - actor.pos[0];
   const dy = prop.pos[1] - actor.pos[1];
@@ -117,7 +119,7 @@ function propTargetInActorSpace(actor: ActorInShot, prop: PropSpec | undefined):
   return [cs * dx - sn * dz, dy, sn * dx + cs * dz];
 }
 
-function matchingPropTarget(actor: ActorInShot, propType: string | undefined, props: PropSpec[]): Vec3 | undefined {
+function matchingPropTarget(actor: ActorInShot, propType: string | undefined, props: WorldActionProp[]): Vec3 | undefined {
   if (!propType) return undefined;
   const candidates = props.filter(prop => prop.type === propType && prop.pos);
   candidates.sort((a, b) => {
@@ -127,7 +129,7 @@ function matchingPropTarget(actor: ActorInShot, propType: string | undefined, pr
   return propTargetInActorSpace(actor, candidates[0]);
 }
 
-function narratedActionPlan(text: string, actors: ActorInShot[], duration: number, props: PropSpec[] = []): Map<string, CharacterAction[]> {
+function narratedActionPlan(text: string, actors: ActorInShot[], duration: number, props: WorldActionProp[] = []): Map<string, CharacterAction[]> {
   const result = new Map<string, CharacterAction[]>();
   const source = text || '';
   if (!source.trim() || !actors.length) return result;
@@ -281,7 +283,7 @@ const PERFORMANCE: Record<ActingRole, Record<NarrativeMood, Performance>> = {
  * a path, or a carefully timed expression written in episode.json.
  */
 export function directActorPerformance(
-  shot: { id?: string; set: string; vo?: string; props?: PropSpec[] },
+  shot: { id?: string; set: string; vo?: string; props?: WorldActionProp[] },
   actors: ActorInShot[],
   duration = 3.0,
 ): ActorInShot[] {
