@@ -67,7 +67,8 @@ check(/CameraCorrectionPreference/.test(director) && /continuityPenalty/.test(di
 check(/const preferred: CamState/.test(director) && /preferredBlocker = bad\(preferred\)/.test(director), 'camera director must re-test and preserve the previous exact camera correction when that lane remains safe');
 check(/const GRID = 1 \/ 60/.test(scene), 'camera avoidance must be resolved at the exact delivery frame rate');
 check(/const decay = 0\.94/.test(scene) && /res = directCameraPlacement\(correctionBase/.test(scene), 'camera avoidance lane must release gradually after leaving geometry');
-check(/const frameIndex = Math\.max\(0, Math\.round\(tt \/ GRID\)\)/.test(scene) && /cam: sample\.res\.cam/.test(scene), 'camera renderer must use the exact head-aware safe solution for each delivery frame');
+check(/const candidateAt = \(alpha: number\)/.test(scene) && /const exact = candidateAt\(1\)/.test(scene) && /for \(let iteration = 0; iteration < 10; iteration\+\+\)/.test(scene), 'camera smoothing must be projected back onto exact per-frame geometric and subject safety constraints');
+check(/targetsFor: finalTargetsFor/.test(scene) && /current\.targetsFor\(cam\)/.test(scene), 'camera safety projection must recompute camera-facing actor poses at the blended lens');
 check(/for \(let index = previousKey \+ step; index <= key; index \+= step\)/.test(scene) && /continuityPenalty/.test(director), 'frame corrections must be planned chronologically and preserve a consistent obstacle-avoidance lane');
 check(/for \(let index = previousKey \+ step; index <= key; index \+= step\)/.test(scene), 'camera correction samples must be planned chronologically for out-of-order render determinism');
 check(/const exactSafety = directCameraPlacement\(cam, def, finalTargets, camSpec\)/.test(scene), 'camera director must verify the interpolated lens at the exact rendered frame');

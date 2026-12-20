@@ -123,13 +123,14 @@ export function framingDelta(a: CamState, b: CamState, points: THREE.Vector3[]) 
 
 const rot0Cache = new WeakMap<Shot3D, Record<string, number>>();
 // Camera correction samples are deterministic at exact 60 FPS intervals. Cache them per shot
-// so audits and cloud rendering reuse the same collision/framing solution for every frame.
+// so audits and cloud rendering reuse each frame's collision/framing solution.
 type DirectionSample = {
   raw: CamState;
   res: ReturnType<typeof directCameraPlacement>;
   dPos: THREE.Vector3;
   dLook: THREE.Vector3;
   dFov: number;
+  targetsFor: (camera: CamState) => Record<string, ActorState>;
 };
 const directionSampleCache = new WeakMap<Shot3D, Map<number, DirectionSample>>();
 
@@ -318,7 +319,13 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
         unresolved: finalFrame.unresolved || res.unresolved,
       };
     }
-    return { raw, res, dPos: res.cam.pos.clone().sub(raw.pos), dLook: res.cam.look.clone().sub(raw.look), dFov: res.cam.fov - raw.fov };
+    return {
+      raw, res,
+      dPos: res.cam.pos.clone().sub(raw.pos),
+      dLook: res.cam.look.clone().sub(raw.look),
+      dFov: res.cam.fov - raw.fov,
+      targetsFor: finalTargetsFor,
+    };
   };
   let directionSamples = directionSampleCache.get(shot);
   if (!directionSamples) { directionSamples = new Map(); directionSampleCache.set(shot, directionSamples); }
@@ -353,19 +360,90 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     return result;
   };
   const smoothedDirection = (_current: CamState, tt: number): ReturnType<typeof directCameraPlacement> => {
-    // Rendering and the scene audit operate on exact 60fps frame times. Use the temporally
-    // planned, head-aware safe solution for that exact frame instead of averaging it with
-    // future camera corrections (which can dilute a required collision/sight-line correction).
-    // sampleDirectionAt still plans corrections chronologically, so out-of-order cloud frames
-    // get the same world-space avoidance lane and no per-frame candidate-side flipping.
-    const frameIndex = Math.max(0, Math.round(tt / GRID));
-    const sample = sampleDirectionAt(Math.min(frameIndex * GRID, dur));
+    // Build a forward temporal camera route, then project it back onto the exact safe set for
+    // this frame. Unlike plain Gaussian averaging, the safety projection cannot dilute a
+    // required obstacle/head/framing correction. The endpoint is the exact per-frame solution;
+    // binary search finds the smallest blend from the smooth route that remains fully safe.
+    const currentIndex = Math.max(0, Math.floor(tt / GRID + 1e-9));
+    const current = sampleDirectionAt(Math.min(currentIndex * GRID, dur));
+    const HORIZON_FRAMES = 30;
+    const KERNEL_CENTER = 10;
+    const KERNEL_SIGMA = 8;
+    let totalWeight = 0;
+    const smoothPos = new THREE.Vector3();
+    const smoothLook = new THREE.Vector3();
+    let smoothFov = 0;
+    for (let offset = 0; offset <= HORIZON_FRAMES; offset++) {
+      const at = Math.min((currentIndex + offset) * GRID, dur);
+      const sample = sampleDirectionAt(at);
+      const z = (offset - KERNEL_CENTER) / KERNEL_SIGMA;
+      const weight = Math.exp(-0.5 * z * z);
+      totalWeight += weight;
+      smoothPos.addScaledVector(sample.dPos, weight);
+      smoothLook.addScaledVector(sample.dLook, weight);
+      smoothFov += sample.dFov * weight;
+      if (at >= dur) break;
+    }
+    if (totalWeight > 0) {
+      smoothPos.multiplyScalar(1 / totalWeight);
+      smoothLook.multiplyScalar(1 / totalWeight);
+      smoothFov /= totalWeight;
+    }
+
+    const candidateAt = (alpha: number) => {
+      const dPos = smoothPos.clone().lerp(current.dPos, alpha);
+      const dLook = smoothLook.clone().lerp(current.dLook, alpha);
+      const dFov = smoothFov + (current.dFov - smoothFov) * alpha;
+      const cam: CamState = {
+        ...current.raw,
+        pos: current.raw.pos.clone().add(dPos),
+        look: current.raw.look.clone().add(dLook),
+        fov: current.raw.fov + dFov,
+      };
+      const safety = directCameraPlacement(cam, def, current.targetsFor(cam), camSpec);
+      return {
+        cam,
+        safe: !safety.adjusted && !safety.unresolved,
+        safety,
+      };
+    };
+
+    const smooth = candidateAt(0);
+    if (smooth.safe) {
+      return {
+        cam: smooth.cam,
+        adjusted: smooth.cam.pos.distanceTo(current.raw.pos) > 1e-4,
+        correction: smooth.cam.pos.distanceTo(current.raw.pos),
+        blocker: current.res.blocker,
+        unresolved: current.res.unresolved,
+      };
+    }
+
+    // Exact per-frame correction is the guaranteed safe endpoint. Find the least movement
+    // toward it that clears all current-frame geometric and subject-framing constraints.
+    const exact = candidateAt(1);
+    if (!exact.safe) {
+      return {
+        cam: current.res.cam,
+        adjusted: current.res.adjusted,
+        correction: current.res.correction,
+        blocker: current.res.blocker || exact.safety.blocker,
+        unresolved: current.res.unresolved || exact.safety.unresolved || 'camera-safety-endpoint-not-safe',
+      };
+    }
+    let low = 0, high = 1;
+    for (let iteration = 0; iteration < 10; iteration++) {
+      const mid = (low + high) / 2;
+      if (candidateAt(mid).safe) high = mid;
+      else low = mid;
+    }
+    const chosen = candidateAt(high);
     return {
-      cam: sample.res.cam,
-      adjusted: sample.res.adjusted,
-      correction: sample.res.correction,
-      blocker: sample.res.blocker,
-      unresolved: sample.res.unresolved,
+      cam: chosen.safe ? chosen.cam : current.res.cam,
+      adjusted: true,
+      correction: (chosen.safe ? chosen.cam : current.res.cam).pos.distanceTo(current.raw.pos),
+      blocker: current.res.blocker,
+      unresolved: current.res.unresolved,
     };
   };
   // Continuity with the previous shot (same set, near-identical framing) is included in
