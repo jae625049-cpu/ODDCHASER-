@@ -304,9 +304,9 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
     };
     for (let attempt = 0; attempt < 2; attempt++) {
       const finalPreference = {
-        pos: res.cam.pos.clone().sub(raw.pos),
-        look: res.cam.look.clone().sub(raw.look),
-        fov: res.cam.fov - raw.fov,
+        pos: res.cam.pos.clone().sub(correctionBase.pos),
+        look: res.cam.look.clone().sub(correctionBase.look),
+        fov: res.cam.fov - correctionBase.fov,
       };
       // Re-solve from the same raw camera, but bias the search toward the correction already
       // chosen for its pre-look-at pose. This keeps the lens on one continuous avoidance lane.
