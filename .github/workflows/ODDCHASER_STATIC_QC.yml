@@ -14,7 +14,7 @@ on:
       - ".github/workflows/**"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: oddchaser-static-qc-${{ github.event.pull_request.number }}
@@ -92,6 +92,40 @@ jobs:
           fs.writeFileSync(file, JSON.stringify(pkg, null, 2) + String.fromCharCode(10));
           NODE
           npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install and audit patched dependency draft in isolation
+        run: |
+          cd out/dependency-lock-refresh
+          npm ci --ignore-scripts --no-audit --no-fund
+          set +e
+          npm audit --json > patched-audit.json
+          audit_exit=$?
+          npm audit --omit=dev --json > patched-production-audit.json
+          production_audit_exit=$?
+          set -e
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const files = ['patched-audit.json', 'patched-production-audit.json'];
+          let failed = false;
+          for (const file of files) {
+            const data = JSON.parse(fs.readFileSync(file, 'utf8'));
+            const counts = data.metadata?.vulnerabilities || {};
+            console.log(file + ': ' + JSON.stringify(counts));
+            for (const severity of ['critical', 'high', 'moderate']) {
+              if ((counts[severity] || 0) > 0) failed = true;
+            }
+          }
+          if (failed) process.exit(1);
+          NODE
+      - name: Upload patched dependency audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: oddchaser-patched-dependency-audit
+          path: |
+            out/dependency-lock-refresh/patched-audit.json
+            out/dependency-lock-refresh/patched-production-audit.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Upload patched dependency lockfile draft
         uses: actions/upload-artifact@v4
         with:
@@ -101,6 +135,23 @@ jobs:
             out/dependency-lock-refresh/package-lock.json
           if-no-files-found: error
           retention-days: 14
+      - name: Apply verified patched dependency graph to PR branch
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          PR_BRANCH: ${{ github.head_ref }}
+        run: |
+          cp out/dependency-lock-refresh/package.json package.json
+          cp out/dependency-lock-refresh/package-lock.json package-lock.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Security: patch Remotion and transitive dependencies"
+            git push origin "HEAD:$PR_BRANCH"
+          else
+            echo "Dependency manifests already match the validated patch."
+          fi
+          npm ci
       - name: Verify dependency manifest, lockfile and installed versions
         run: npm run deps:verify
       - name: Typecheck TypeScript
