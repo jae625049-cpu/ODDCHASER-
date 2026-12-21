@@ -82,7 +82,7 @@ const P0 = () => new THREE.Vector3();
 // --- two-bone arm IK ------------------------------------------------------------------------
 const LANDMARK: Record<string, { bone: 'head' | 'chest' | 'hips'; p: [number, number, number] }> = {
   // head-local points (head centre origin, face toward +z); the wrist sits a fist below/in front
-  mouth: { bone: 'head', p: [0, -0.165, DIM.headR + 0.075] },
+  mouth: { bone: 'head', p: [0, -0.165, 0.212 + 0.075] }, // match the projected face-shell surface, not the full sphere radius
   chin: { bone: 'head', p: [0, -0.17, DIM.headR - 0.02] },
   face: { bone: 'head', p: [0, -0.06, DIM.headR + 0.07] },
   forehead: { bone: 'head', p: [0, 0.02, DIM.headR + 0.06] },
@@ -429,8 +429,8 @@ export function blendStates(a: ActorState, b: ActorState, k: number): ActorState
   const pos: Vec3 = [a.pos[0] + (b.pos[0] - a.pos[0]) * k, a.groundY + (b.groundY - a.groundY) * k, a.pos[2] + (b.pos[2] - a.pos[2]) * k];
   const d = ((b.rot - a.rot + 540) % 360) - 180;
   const pose = blendPose(a.pose, b.pose, k);
-  if (pose.reachL || pose.reachR) withReach(pose);
-  return composeState(b.spec, b.cast, pos, a.rot + d * k, b.scale, b.headScale, pose.reachL || pose.reachR ? withReach(pose) : pose, blendFace(a.face, b.face, k), a.mouthOpen + (b.mouthOpen - a.mouthOpen) * k, b.moving, b.speed, b.supportActive);
+  const finalPose = pose.reachL || pose.reachR ? withReach(pose) : pose;
+  return composeState(b.spec, b.cast, pos, a.rot + d * k, b.scale, b.headScale, finalPose, blendFace(a.face, b.face, k), a.mouthOpen + (b.mouthOpen - a.mouthOpen) * k, b.moving, b.speed, b.supportActive);
 }
 
 export { P0 };
