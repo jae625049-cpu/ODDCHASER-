@@ -549,6 +549,96 @@ export const TEMPLATES: Record<string, Template> = {
     for (const x of [-4, 4]) { b.cyl('dark', x, 0.55, -7, 0.08, 1.1); b.cyl('gold', x, 1.15, -7, 0.3, 0.2); b.add('cone', 'glow', [x, 1.5, -7], [0.18, 0.5, 0.18]); b.solid(x, -7, 0.6, 1.4, 0.6); b.lights.push({ p: [x, 1.7, -6.8], c: '#ff9a4a', i: 7, d: 8 }); }
     return { forum: [0, 0, -2], steps: [0, 0, -7.6], left: [-6, 0, -1], right: [6, 0, -1] };
   } },
+
+  retail: { interior: true, w: 18, d: 14, h: 4.8, palette: 'interior', description: 'Cartoon boutique with display counters, product cases, wall shelving and bright retail lighting. style: jewelry | electronics | fashion.', build: (b, { w, d, h, style }) => {
+    const jewelry = style === 'jewelry', electronics = style === 'electronics';
+    b.shell(w, d, h, jewelry ? 'marble' : 'tile', 'wall', false);
+    b.block(jewelry ? 'darkwood' : electronics ? 'accent' : 'wood', -5.1, -0.7, 3.7, 1.0, 1.15);
+    b.block(jewelry ? 'darkwood' : electronics ? 'accent' : 'wood', 5.1, -0.7, 3.7, 1.0, 1.15);
+    b.box('glass', [-5.1, 1.08, -0.7], [3.8, 0.10, 1.22]);
+    b.box('glass', [5.1, 1.08, -0.7], [3.8, 0.10, 1.22]);
+    b.shelf(0, -5.7, 7.0, 2.5);
+    for (const x of [-5.1, 5.1]) {
+      b.lamp(x, 2.8, -0.7, jewelry ? '#ffe0a0' : '#e7f5ff', jewelry ? 7 : 5);
+      if (jewelry) {
+        for (let i = -1; i <= 1; i++) { b.box('gold', [x + i * 0.9, 1.22, -0.7], [0.25, 0.07, 0.2]); b.add('ball', 'glow', [x + i * 0.9, 1.34, -0.7], [0.12, 0.12, 0.12]); }
+      } else if (electronics) {
+        for (let i = -1; i <= 1; i++) b.monitor(x + i * 0.9, 1.48, -0.7, 0.52, 0.72);
+      } else {
+        for (let i = -1; i <= 1; i++) { b.box('fabric', [x + i * 0.82, 1.56, -0.7], [0.52, 0.88, 0.08]); b.cyl('metal', x + i * 0.82, 2.08, -0.7, 0.025, 0.36); }
+      }
+    }
+    b.block('wood', 0, -5.8, 4.8, 0.95, 0.75);
+    b.box('trim', [0, 1.04, -5.8], [4.9, 0.08, 0.82]);
+    b.lamp(0, h - 0.55, -2.4, jewelry ? '#ffe0a0' : '#e4f4ff', 6);
+    return { entry: [0, 0, 5.8], center: [0, 0, 3.3], counter: [0, 0, -3.7], displayLeft: [-2.6, 0, 1.4], displayRight: [2.6, 0, 1.4] };
+  } },
+  showroom: { interior: true, w: 24, d: 18, h: 6, palette: 'interior', description: 'Spacious cartoon automotive showroom with three display vehicles, glass frontage, ceiling light strips and a reception desk.', build: (b, { w, d, h }) => {
+    b.shell(w, d, h, 'marble', 'wall', true);
+    b.box('glass', [0, 2.25, d / 2 - 0.08], [w - 1, 4.3, 0.07]);
+    for (const x of [-7, 0, 7]) {
+      const body = x < 0 ? 'accent' : x > 0 ? 'fabric' : 'gold';
+      b.block(body, x, -0.8, 4.0, 0.72, 2.15);
+      b.box('dark', [x, 1.23, -0.8], [2.25, 0.66, 1.75]);
+      b.box('glass', [x, 1.28, -0.8], [2.1, 0.52, 1.64]);
+      for (const side of [-1, 1]) for (const z of [-1.48, -0.12]) b.cyl('rubber', x + side * 1.75, 0.36, z, 0.38, 0.22, [0, 0, Math.PI / 2]);
+      b.box('trim', [x, 0.94, 0.32], [3.7, 0.08, 0.08]);
+      b.lamp(x, 3.8, -0.8, '#fff0c8', 6);
+    }
+    b.block('darkwood', 0, -6.7, 4.2, 1.05, 0.95);
+    b.box('marble', [0, 1.12, -6.7], [4.25, 0.10, 1.0]);
+    b.monitor(0, 1.72, -6.55, 0.9, 0.52);
+    b.lamp(-8, h - 0.55, 1, '#e6f4ff', 7); b.lamp(8, h - 0.55, 1, '#e6f4ff', 7);
+    return { entry: [0, 0, 7.5], center: [0, 0, 5.2], carLeft: [-7, 0, 2.4], carRight: [7, 0, 2.4], salesDesk: [0, 0, -4.9] };
+  } },
+  interrogation: { interior: true, w: 14, d: 12, h: 4.2, palette: 'interiorNight', description: 'Compact police interview room with opposing chairs, a bolted table, one-way observation window and focused ceiling light.', build: (b, { w, d, h }) => {
+    b.shell(w, d, h, 'tile', 'accent', false);
+    b.block('darkwood', 0, -0.9, 3.5, 0.84, 1.35);
+    b.box('wood', [0, 0.9, -0.9], [3.6, 0.10, 1.4]);
+    b.chair(-2.55, -0.9, Math.PI / 2, 'fabric', 'suspectSeat');
+    b.chair(2.55, -0.9, -Math.PI / 2, 'dark', 'officerSeat');
+    b.box('glass', [0, 2.55, -5.75], [4.2, 1.7, 0.06]);
+    b.box('dark', [0, 3.45, -5.68], [4.35, 0.08, 0.13]);
+    for (const x of [-2.1, 2.1]) b.box('trim', [x, 2.55, -5.66], [0.08, 1.8, 0.12]);
+    b.monitor(4.9, 2.0, -5.65, 0.8, 0.55);
+    b.lamp(0, h - 0.5, -0.5, '#fff0c8', 8);
+    return { entry: [0, 0, 4.8], center: [0, 0, 3.5], suspect: [-1.2, 0, 1.65], officer: [1.2, 0, -2.9], tableSide: [0, 0, -3.1] };
+  } },
+  carriage: { interior: true, w: 22, d: 10, h: 4.2, palette: 'interiorNight', description: 'Interior of a modern metro carriage with side seating, sliding doors, windows, grab poles, overhead bars and a clear central aisle.', build: (b, { w, d, h }) => {
+    b.shell(w, d, h, 'tile', 'accent', false);
+    for (const x of [-7.6, -3.8, 0, 3.8, 7.6]) {
+      b.box('glass', [x, 2.35, -4.72], [2.45, 1.45, 0.07]);
+      b.box('glass', [x, 2.35, 4.72], [2.45, 1.45, 0.07]);
+      b.box('metal', [x - 1.25, 1.45, -4.62], [0.08, 2.8, 0.14]);
+      b.box('metal', [x + 1.25, 1.45, -4.62], [0.08, 2.8, 0.14]);
+    }
+    for (const side of [-1, 1]) {
+      for (const z of [-3.1, -1.0, 1.1, 3.2]) b.chair(side * 8.0, z, side < 0 ? Math.PI / 2 : -Math.PI / 2, 'accent', `seat${side < 0 ? 'L' : 'R'}${z}`);
+      b.cyl('metal', side * 5.2, 1.55, -0.1, 0.055, 3.1);
+      b.box('metal', [side * 5.2, 3.05, 0], [0.12, 0.08, 8.6]);
+      for (const z of [-2.7, 0, 2.7]) b.cyl('metal', side * 5.2, 3.45, z, 0.035, 0.65, [Math.PI / 2, 0, 0]);
+    }
+    b.box('dark', [0, 2.15, -4.65], [2.7, 2.7, 0.12]); b.box('glass', [0, 2.05, -4.56], [1.6, 1.3, 0.05]);
+    b.box('dark', [0, 2.15, 4.65], [2.7, 2.7, 0.12]); b.box('glass', [0, 2.05, 4.56], [1.6, 1.3, 0.05]);
+    b.lamp(-4.5, h - 0.45, 0, '#d7f3ff', 5); b.lamp(4.5, h - 0.45, 0, '#d7f3ff', 5);
+    return { aisle: [0, 0, 3.9], center: [0, 0, 1], frontDoor: [0, 0, -3.4], leftSeats: [-6.1, 0, 0], rightSeats: [6.1, 0, 0] };
+  } },
+  vault: { interior: true, w: 18, d: 14, h: 5.2, palette: 'interiorNight', description: 'Secure bank vault with heavy circular steel door, locking wheel, reinforced frame and neatly arranged deposit storage.', build: (b, { w, d, h }) => {
+    b.shell(w, d, h, 'concrete', 'accent', false);
+    b.block('dark', 0, -6.15, 5.7, 4.6, 0.5, 0.2);
+    b.cyl('stainless', 0, 2.25, -5.78, 1.55, 0.18, [Math.PI / 2, 0, 0]);
+    b.cyl('metal', 0, 2.25, -5.62, 1.18, 0.12, [Math.PI / 2, 0, 0]);
+    b.cyl('dark', 0, 2.25, -5.48, 0.82, 0.10, [Math.PI / 2, 0, 0]);
+    b.cyl('gold', 0, 2.25, -5.34, 0.18, 0.16, [Math.PI / 2, 0, 0]);
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; b.cyl('metal', Math.cos(a) * 0.95, 2.25 + Math.sin(a) * 0.95, -5.25, 0.075, 0.72, [Math.PI / 2, 0, a]); }
+    for (const x of [-6.4, 6.4]) {
+      b.shelf(x, -1.9, 2.0, 3.6);
+      for (let row = 0; row < 3; row++) for (let col = 0; col < 2; col++) b.box(row === 1 ? 'gold' : 'accent', [x - 0.48 + col * 0.96, 0.5 + row * 0.95, -1.62], [0.72, 0.42, 0.35]);
+    }
+    b.block('darkwood', 0, 1.8, 3.2, 0.92, 1.1); b.box('gold', [0, 1.42, 1.8], [2.8, 0.06, 0.85]);
+    b.lamp(-5.2, 4.2, -1.2, '#ffd98b', 7); b.lamp(5.2, 4.2, -1.2, '#ffd98b', 7);
+    return { entry: [0, 0, 4.7], center: [0, 0, 3.1], vaultDoor: [0, 0, -3.5], cashLeft: [-3.7, 0, -0.3], cashRight: [3.7, 0, -0.3] };
+  } },
 };
 
 export type CineEntry = { template: string; params?: Params; description?: string };

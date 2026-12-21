@@ -6,7 +6,7 @@
   "scripts": {
     "studio": "remotion studio",
     "typecheck": "tsc -p .",
-    "test": "node tools/qc/wardrobe-selftest.mjs && node tools/qc/character-style-selftest.mjs && node tools/qc/procedural-asset-selftest.mjs && node tools/qc/world-expansion-static-selftest.mjs && node tools/qc/cine-environments-selftest.mjs && node tools/qc/smart-layout-selftest.cjs && node tools/qc/seated-ik-static-selftest.mjs && node tools/qa.cjs selftest && node tools/qc/camera-plan-selftest.cjs && node tools/qc/crowd-layout-selftest.cjs && node tools/qc/universal-library-selftest.mjs && node tools/qc/world-pack-selftest.mjs && node tools/qc/asset-catalog-selftest.mjs && node tools/qc/episode-repair-selftest.mjs && node tools/qc/production-engine-selftest.mjs && node tools/qc/story-director-selftest.mjs && node tools/qc/room-aware-director-selftest.mjs && node tools/qc/episode-registry-validate.mjs --selftests && node tools/qc/cinematic-world-selftest.cjs && node tools/ai/pipeline-selftest.mjs",
+    "test": "node tools/qc/cine-toon-style-selftest.mjs && node tools/qc/wardrobe-selftest.mjs && node tools/qc/character-style-selftest.mjs && node tools/qc/procedural-asset-selftest.mjs && node tools/qc/world-expansion-static-selftest.mjs && node tools/qc/cine-environments-selftest.mjs && node tools/qc/smart-layout-selftest.cjs && node tools/qc/seated-ik-static-selftest.mjs && node tools/qa.cjs selftest && node tools/qc/camera-plan-selftest.cjs && node tools/qc/crowd-layout-selftest.cjs && node tools/qc/universal-library-selftest.mjs && node tools/qc/world-pack-selftest.mjs && node tools/qc/asset-catalog-selftest.mjs && node tools/qc/episode-repair-selftest.mjs && node tools/qc/production-engine-selftest.mjs && node tools/qc/story-director-selftest.mjs && node tools/qc/room-aware-director-selftest.mjs && node tools/qc/episode-registry-validate.mjs --selftests && node tools/qc/cinematic-world-selftest.cjs && node tools/ai/pipeline-selftest.mjs",
     "episode:build": "node tools/build-episode.mjs",
     "episode:preview": "node tools/production/preview-render.mjs",
     "episode:preflight": "node tools/production/pre-render-gate.mjs",
@@ -42,7 +42,8 @@
     "ai:repair-plan": "node tools/ai/plan-targeted-repair.mjs",
     "ai:rerender-shot": "node tools/ai/rerender-shot.mjs",
     "ai:apply-shot-repair": "node tools/ai/apply-shot-repair.mjs",
-    "qc:wardrobe": "node tools/qc/wardrobe-selftest.mjs"
+    "qc:wardrobe": "node tools/qc/wardrobe-selftest.mjs",
+    "qc:cine-toon": "node tools/qc/cine-toon-style-selftest.mjs"
   },
   "dependencies": {
     "@react-three/fiber": "9.8.2",

@@ -1,6 +1,6 @@
 {
   "$schema": "oddchaser-universal-library-v1",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "purpose": "Single source of truth for capabilities actually registered in the ODDCHASER runtime. The runtime catalogue and procedural pack source are cross-checked in CI.",
   "renderProfile": {
     "width": 1920,
@@ -1421,6 +1421,138 @@
       "status": "registered",
       "renderMode": "procedural-3d",
       "qualityNote": "Data-driven procedural environment; visual composition and asset detail require human review."
+    },
+    {
+      "id": "cine_jewelryStore",
+      "family": "commercial",
+      "displayName": "Jewellery Boutique",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "jewellery shop",
+        "jewellery display",
+        "gold shop",
+        "jewelry retail"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Purpose-built cartoon 3D environment on the shared ODDCHASER toon shading pipeline; rendered composition remains subject to visual review."
+    },
+    {
+      "id": "cine_electronicsStore",
+      "family": "commercial",
+      "displayName": "Electronics Store",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "electronics shop",
+        "phone store",
+        "computer shop",
+        "device retail"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Purpose-built cartoon 3D environment on the shared ODDCHASER toon shading pipeline; rendered composition remains subject to visual review."
+    },
+    {
+      "id": "cine_fashionBoutique",
+      "family": "commercial",
+      "displayName": "Fashion Boutique",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "clothing boutique",
+        "fashion store",
+        "garment shop",
+        "clothing retail"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Purpose-built cartoon 3D environment on the shared ODDCHASER toon shading pipeline; rendered composition remains subject to visual review."
+    },
+    {
+      "id": "cine_carShowroom",
+      "family": "transport",
+      "displayName": "Car Showroom",
+      "defaultPalette": "interior",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "car dealer showroom",
+        "vehicle display",
+        "luxury car showroom",
+        "automotive retail"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Purpose-built cartoon 3D environment on the shared ODDCHASER toon shading pipeline; rendered composition remains subject to visual review."
+    },
+    {
+      "id": "cine_policeInterrogation",
+      "family": "law-enforcement",
+      "displayName": "Police Interrogation Room",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "police questioning room",
+        "detective interview",
+        "suspect interview"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Purpose-built cartoon 3D environment on the shared ODDCHASER toon shading pipeline; rendered composition remains subject to visual review."
+    },
+    {
+      "id": "cine_subwayCarriage",
+      "family": "transport",
+      "displayName": "Subway Carriage",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "inside metro train",
+        "metro carriage interior",
+        "subway train interior",
+        "commuter train cabin"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Purpose-built cartoon 3D environment on the shared ODDCHASER toon shading pipeline; rendered composition remains subject to visual review."
+    },
+    {
+      "id": "cine_bankVault",
+      "family": "financial",
+      "displayName": "Bank Vault",
+      "defaultPalette": "interiorNight",
+      "palettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "useCases": [
+        "secure vault",
+        "bank safe room",
+        "vault interior",
+        "cash reserve room"
+      ],
+      "status": "registered",
+      "renderMode": "procedural-3d",
+      "qualityNote": "Purpose-built cartoon 3D environment on the shared ODDCHASER toon shading pipeline; rendered composition remains subject to visual review."
     }
   ],
   "palettes": [

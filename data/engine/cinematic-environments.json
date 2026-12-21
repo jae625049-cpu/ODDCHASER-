@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "environments": {
     "downtown": {
       "template": "city"
@@ -169,6 +169,129 @@
         "seed": 67,
         "density": 0.9,
         "palette": "interior"
+      }
+    },
+    "jewelryStore": {
+      "template": "retail",
+      "description": "Warm luxury jewellery boutique with illuminated glass counters, gold accents and velvet display pads.",
+      "params": {
+        "style": "jewelry",
+        "palette": "interior",
+        "colors": {
+          "wall": "#d7e1e3",
+          "accent": "#426c79",
+          "trim": "#f6f0e5",
+          "wood": "#77513d",
+          "darkwood": "#49352f",
+          "metal": "#78919a",
+          "gold": "#d5a747",
+          "glass": "#a8dbe7",
+          "fabric": "#4c394f"
+        }
+      }
+    },
+    "electronicsStore": {
+      "template": "retail",
+      "description": "Modern electronics shop with glowing device screens, demo products, counters and cool teal accents.",
+      "params": {
+        "style": "electronics",
+        "palette": "interior",
+        "colors": {
+          "wall": "#dce5e4",
+          "accent": "#347d88",
+          "trim": "#eff4f1",
+          "wood": "#8a684d",
+          "metal": "#687e88",
+          "glass": "#a9d8e4",
+          "screen": "#55c9d9",
+          "fabric": "#3b596b"
+        }
+      }
+    },
+    "fashionBoutique": {
+      "template": "retail",
+      "description": "Colourful clothing boutique with garment rails, layered displays and contemporary warm finishes.",
+      "params": {
+        "style": "fashion",
+        "palette": "interior",
+        "colors": {
+          "wall": "#e8dce1",
+          "accent": "#557b78",
+          "trim": "#f7efe6",
+          "wood": "#936b52",
+          "metal": "#7b858c",
+          "fabric": "#b75f79",
+          "glass": "#b7d8d8"
+        }
+      }
+    },
+    "carShowroom": {
+      "template": "showroom",
+      "description": "Spacious automotive showroom with three differently coloured display cars, full-height glazing and a sales desk.",
+      "params": {
+        "palette": "interior",
+        "colors": {
+          "wall": "#d8e1e4",
+          "accent": "#307c91",
+          "trim": "#f5f2e9",
+          "marble": "#e9e3d8",
+          "glass": "#9ccbd8",
+          "metal": "#75848e",
+          "fabric": "#be5d55",
+          "gold": "#d0a34e"
+        }
+      }
+    },
+    "policeInterrogation": {
+      "template": "interrogation",
+      "description": "Compact police interview room with opposing seats, a bolted interview table and one-way observation window.",
+      "params": {
+        "palette": "interiorNight",
+        "colors": {
+          "wall": "#566975",
+          "accent": "#334d5c",
+          "trim": "#bac5c7",
+          "tile": "#7c8587",
+          "dark": "#202b34",
+          "glass": "#739bad",
+          "wood": "#594538",
+          "fabric": "#455a6c"
+        }
+      }
+    },
+    "subwayCarriage": {
+      "template": "carriage",
+      "description": "Inside a modern metro carriage with a long aisle, side seating, windows, sliding doors and grab rails.",
+      "params": {
+        "palette": "interiorNight",
+        "colors": {
+          "wall": "#aebbc0",
+          "accent": "#287f8a",
+          "trim": "#e5e9e4",
+          "tile": "#737d82",
+          "metal": "#8b9ca3",
+          "glass": "#8bc7d5",
+          "fabric": "#3c7781",
+          "dark": "#26333a"
+        }
+      }
+    },
+    "bankVault": {
+      "template": "vault",
+      "description": "Secure bank vault room with a heavy circular locking door, reinforced frame and organized gold storage.",
+      "params": {
+        "palette": "interiorNight",
+        "colors": {
+          "wall": "#58636c",
+          "accent": "#354754",
+          "trim": "#bdc6c7",
+          "concrete": "#747d81",
+          "metal": "#8e9ca4",
+          "stainless": "#bdc6ca",
+          "gold": "#d2a74e",
+          "dark": "#222d35",
+          "wood": "#73543c"
+        }
       }
     }
   }

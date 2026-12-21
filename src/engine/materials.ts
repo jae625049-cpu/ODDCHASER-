@@ -29,7 +29,7 @@ export function toonGradient(levels: number[]): THREE.DataTexture {
   return tex;
 }
 
-type RimOpts = { rim?: number; width?: number; soft?: number; levels?: number[]; emissive?: string; spec?: number };
+type RimOpts = { rim?: number; width?: number; soft?: number; levels?: number[]; emissive?: string; spec?: number; map?: THREE.Texture };
 
 function patch(mat: THREE.Material, o: { rim: number; width: number; soft: number; spec: number }) {
   mat.onBeforeCompile = (shader) => {
@@ -76,10 +76,10 @@ const cache = new Map<string, THREE.Material>();
 export function toon(color: string, opts: RimOpts = {}): THREE.MeshToonMaterial {
   const o = { rim: opts.rim ?? 0.55, width: opts.width ?? 0.7, soft: opts.soft ?? 0.06, spec: opts.spec ?? 0 };
   const levels = opts.levels ?? [120, 255];
-  const key = `t|${color}|${o.rim}|${o.width}|${o.soft}|${o.spec}|${levels}|${opts.emissive ?? ''}`;
+  const key = `t|${color}|${o.rim}|${o.width}|${o.soft}|${o.spec}|${levels}|${opts.emissive ?? ''}|${opts.map?.uuid ?? ''}`;
   let m = cache.get(key) as THREE.MeshToonMaterial | undefined;
   if (!m) {
-    m = new THREE.MeshToonMaterial({ color, gradientMap: toonGradient(levels) });
+    m = new THREE.MeshToonMaterial({ color, gradientMap: toonGradient(levels), ...(opts.map ? { map: opts.map } : {}) });
     if (opts.emissive) {
       m.emissive = new THREE.Color(opts.emissive);
       m.emissiveIntensity = 1;
@@ -103,6 +103,11 @@ export function clothMaterial(color: string): THREE.MeshToonMaterial {
 /** Environment surfaces: three soft bands, a faint edge highlight. */
 export function envMaterial(color: string, emissive?: string): THREE.MeshToonMaterial {
   return toon(color, { rim: 0.18, width: 0.8, soft: 0.1, levels: [110, 190, 255], emissive });
+}
+
+/** Textured toon environment surface: same stepped shading and rim treatment as the character world. */
+export function envTexturedMaterial(color: string, map?: THREE.Texture | null): THREE.MeshToonMaterial {
+  return toon(color, { rim: 0.18, width: 0.8, soft: 0.1, levels: [110, 190, 255], map: map ?? undefined });
 }
 
 /** Unlit flat colour (faces, windows, signage, glows). */

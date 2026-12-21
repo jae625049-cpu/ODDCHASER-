@@ -1,9 +1,9 @@
-// Renderer for cinematic layouts: one merged mesh per material (few draw calls), world-scaled
-// procedural textures, PBR reflections from a generated environment map, contact shading and particles.
+// Renderer for cinematic layouts: one merged toon-shaded mesh per material with subtle procedural
+// surface textures, contact shading and deterministic atmospheric particles.
 import React, { useLayoutEffect, useMemo } from 'react';
 import * as THREE from 'three';
-import { useThree } from '@react-three/fiber';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { envTexturedMaterial, flat } from '../../engine/materials';
 import { MATERIALS, type Layout, type Prim } from './layout';
 
 const GEO = {
@@ -87,42 +87,23 @@ function contactTexture() {
 }
 
 export const CineWorld: React.FC<{ layout: Layout; colors?: Record<string, string>; t: number }> = ({ layout, colors, t }) => {
-  const { gl } = useThree();
-  // A small generated studio used only for reflections (no HDR download).
-  const env = useMemo(() => {
-    const pm = new THREE.PMREMGenerator(gl);
-    const room = new THREE.Scene();
-    room.background = new THREE.Color('#77808c');
-    const panel = (c: string, p: [number, number, number], s: [number, number, number]) => {
-      const mesh = new THREE.Mesh(GEO.box, new THREE.MeshBasicMaterial({ color: c }));
-      mesh.position.set(...p); mesh.scale.set(...s); room.add(mesh);
-    };
-    panel('#ffffff', [0, 6, 0], [6, 0.2, 6]); panel('#ffd9a8', [-7, 1, 0], [0.2, 3, 5]);
-    panel('#a8ccff', [7, 1, 0], [0.2, 3, 5]); panel('#403830', [0, -6, 0], [14, 0.2, 14]);
-    const rt = pm.fromScene(room, 0.03);
-    pm.dispose();
-    return rt.texture;
-  }, [gl]);
-
   const meshes = useMemo(() => {
     const groups = new Map<string, Prim[]>();
     layout.prims.forEach(p => { if (!groups.has(p.m)) groups.set(p.m, []); groups.get(p.m)!.push(p); });
     return [...groups].map(([key, prims]) => {
-      const [base, tex, roughness, metalness] = MATERIALS[key];
+      const [base, tex] = MATERIALS[key];
       const color = colors?.[key] || base;
-      const material = tex === 'glow'
-        ? new THREE.MeshBasicMaterial({ color, toneMapped: false })
-        : new THREE.MeshStandardMaterial({ color, map: texture(tex), bumpMap: texture(tex), bumpScale: tex === 'none' ? 0 : (tex === 'metalgrain' ? 0.012 : 0.025), roughness, metalness, envMap: env, envMapIntensity: roughness < 0.4 ? 0.85 : 0.2 });
+      // Glow surfaces stay unlit; opaque architecture and props use the shared toon shader.
+      const material = tex === 'glow' ? flat(color) : envTexturedMaterial(color, texture(tex));
       return { key, geometry: mergePrims(prims), material, glow: tex === 'glow' };
     });
-  }, [layout, colors, env]);
-  useLayoutEffect(() => () => meshes.forEach(m => { m.geometry.dispose(); m.material.dispose(); }), [meshes]);
+  }, [layout, colors]);
+  // Materials are globally cached by the central toon factory. Dispose only per-layout geometry.
+  useLayoutEffect(() => () => meshes.forEach(m => m.geometry.dispose()), [meshes]);
 
   const contacts = layout.solids.filter(s => s.center[1] - s.halfExtents[1] < 0.05 && s.halfExtents[0] < 8);
   return (
     <group>
-      {/* Soft neutral fill keeps dark materials and character-facing surfaces readable;
-          authored practical lights below remain responsible for the scene's mood. */}
       <hemisphereLight args={['#dce8ff', '#493b30', 0.28]} />
       <ambientLight intensity={0.12} />
       {meshes.map(m => <mesh key={m.key} geometry={m.geometry} material={m.material} castShadow={!m.glow && m.key !== 'trim'} receiveShadow={!m.glow} />)}

@@ -1,6 +1,6 @@
 {
   "schema": "oddchaser-asset-library-v1",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "policy": {
     "externalDownloads": false,
     "paidAssetServices": false,
@@ -920,6 +920,83 @@
       "variantMode": "deterministic",
       "runtimeStatus": "registered",
       "qualityTier": "stylised-procedural",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_jewelryStore",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven procedural layout",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-toon-3d",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_electronicsStore",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven procedural layout",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-toon-3d",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_fashionBoutique",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven procedural layout",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-toon-3d",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_carShowroom",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven procedural layout",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-toon-3d",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_policeInterrogation",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven procedural layout",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-toon-3d",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_subwayCarriage",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven procedural layout",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-toon-3d",
+      "marketplaceModelIncluded": false
+    },
+    {
+      "id": "cine_bankVault",
+      "assetType": "procedural-3d-environment",
+      "source": "src/sets/cine/index.tsx",
+      "registry": "src/sets/index.ts",
+      "builder": "CINE_SETS / data-driven procedural layout",
+      "variantMode": "deterministic",
+      "runtimeStatus": "registered",
+      "qualityTier": "stylised-toon-3d",
       "marketplaceModelIncluded": false
     }
   ],

@@ -1,6 +1,6 @@
 {
   "schema": "oddchaser-environment-presets-v1",
-  "version": "4.0.0",
+  "version": "4.1.0",
   "coordinateSystem": "metres; y-up; floor at mark height",
   "selectionPolicy": "The director may choose only registered environment IDs; explicit authored set IDs always take precedence.",
   "environments": [
@@ -1053,6 +1053,97 @@
       "defaultPalette": "interior",
       "supportedPalettes": [
         "interior"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_jewelryStore",
+      "defaultMark": "entry",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_electronicsStore",
+      "defaultMark": "entry",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_fashionBoutique",
+      "defaultMark": "entry",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_carShowroom",
+      "defaultMark": "entry",
+      "defaultPalette": "interior",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_policeInterrogation",
+      "defaultMark": "suspect",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_subwayCarriage",
+      "defaultMark": "aisle",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
+      ],
+      "renderMode": "procedural-3d",
+      "variantPolicy": "deterministic-indexed",
+      "setSource": "src/sets/cine/index.tsx",
+      "reviewRequired": true
+    },
+    {
+      "id": "cine_bankVault",
+      "defaultMark": "vaultDoor",
+      "defaultPalette": "interiorNight",
+      "supportedPalettes": [
+        "interior",
+        "interiorNight"
       ],
       "renderMode": "procedural-3d",
       "variantPolicy": "deterministic-indexed",
