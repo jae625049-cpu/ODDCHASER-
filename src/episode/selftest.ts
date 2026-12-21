@@ -227,11 +227,12 @@ export function runSelfTests(): TestResult[] {
     const hipY = at(st.bones.hips).y;
     const rest = resolvePose('sit');
     if (Math.abs(hipY - 0.50) > 0.01) return `hips drifted to ${hipY.toFixed(3)} m while waving`;
-    // The seat IK (solveSeatedFeet) legitimately adjusts knee flexion so the soles meet the floor, so the invariant is:
-    // the wave key leaves the legs identical to the plain seated actor, and the hip direction stays the authored seated one.
+    // Seat IK may adjust both thigh pitch and knee flexion to keep differently sized actors grounded.
+    // The expressive wave key must not alter either leg compared with the same actor seated without that key.
     const seatedBase = evalActor({ id:'hero', pos:[0,0,0], pose:'sit', support:{ furnitureId:'chair', kind:'chair', seatHeight:0.50 } }, cast.hero, 1.2, 21).pose;
-    if (Math.abs(st.pose.legL[0] - rest.legL[0]) > 0.01 || Math.abs(st.pose.legL[2] - seatedBase.legL[2]) > 0.01 || Math.abs(st.pose.legR[2] - seatedBase.legR[2]) > 0.01) return 'leg pose changed during seated wave';
-    if (Math.abs(st.pose.legR[2] - rest.legR[2]) > 55.01) return 'seated knee IK left its allowed range';
+    const sameLeg = (a:number[], b:number[]) => a.every((v,i) => Math.abs(v - b[i]) < 0.01);
+    if (!sameLeg(st.pose.legL, seatedBase.legL) || !sameLeg(st.pose.legR, seatedBase.legR)) return 'leg pose changed during seated wave';
+    if (Math.abs(st.pose.legR[2] - st.pose.legR[0] - (rest.legR[2] - rest.legR[0])) > 55.01) return 'seated knee IK left its allowed range';
     return true;
   }));
 
@@ -239,10 +240,9 @@ export function runSelfTests(): TestResult[] {
     const st = evalActor({ id:'hero', pos:[0,0,0], path:[{t:0.5,pos:[2,0,1]},{t:2.0,pos:[3,0,2]}], pose:'sit', support:{furnitureId:'chair',kind:'chair',seatHeight:0.50} }, cast.hero, 1.2, 28);
     if (st.moving) return 'supported actor still reports locomotion while seated';
     if (Math.hypot(st.pos[0], st.pos[2]) > 0.01) return `supported actor drifted to (${st.pos[0].toFixed(2)}, ${st.pos[2].toFixed(2)})`;
-    const rest = resolvePose('sit');
     const seatedBase = evalActor({ id:'hero', pos:[0,0,0], pose:'sit', support:{furnitureId:'chair',kind:'chair',seatHeight:0.50} }, cast.hero, 1.2, 28).pose;
-    if (Math.abs(st.pose.legL[0]-rest.legL[0]) > 0.01 || Math.abs(st.pose.legL[2]-seatedBase.legL[2]) > 0.01 || Math.abs(st.pose.legR[2]-seatedBase.legR[2]) > 0.01) return 'seat legs were overridden by locomotion';
-    if (Math.abs(st.pose.legR[2]-rest.legR[2]) > 55.01) return 'seated knee IK left its allowed range';
+    const sameLeg = (a:number[], b:number[]) => a.every((v,i) => Math.abs(v - b[i]) < 0.01);
+    if (!sameLeg(st.pose.legL, seatedBase.legL) || !sameLeg(st.pose.legR, seatedBase.legR)) return 'seat legs were overridden by locomotion';
     return true;
   }));
 
