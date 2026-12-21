@@ -9,7 +9,7 @@ export const CAST: Record<string, CastMember> = {
     bottom: 'none',
     hair: 'none',
   },
-  // Supporting cast uses varied muted colours; the hero remains a pure black silhouette.
+  // Supporting cast uses distinct coordinated palettes; black heads and limbs stay consistent.
   bestie: { name: 'Best friend', top: 'jacket', topColor: '#3f9a5c', accent: '#f4ead6', bottom: 'pants', bottomColor: '#2d3550', shoes: '#f2b632', hat: 'cap', hatColor: '#f2b632' },
   sister: { name: 'Sister', top: 'hoodie', topColor: '#e8735a', accent: '#ffd2c2', bottom: 'pants', bottomColor: '#2c3e63', shoes: '#ffffff', hair: 'long', height: 0.82 },
   mom: { name: 'Mom', top: 'jacket', topColor: '#2f8f8a', accent: '#e9f4f2', bottom: 'skirt', bottomColor: '#3b4a6b', shoes: '#7a4a3a', hair: 'bun' },
