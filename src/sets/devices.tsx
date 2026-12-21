@@ -2,29 +2,18 @@
 // These are deterministic Three.js primitive assemblies, not flat icons or external model placeholders.
 import React from 'react';
 import type { PropSpec } from '../types';
-import { At, Ball, Box, Cone, Cyl, Plane } from './kit';
+import { At, Ball, Box, Cone, Cyl, Plane, Sign } from './kit';
 
 type DeviceProps = { type: string; spec: PropSpec };
 const value = (spec: PropSpec, key: string, fallback: string) =>
   typeof spec[key] === 'string' ? (spec[key] as string) : fallback;
 const flag = (spec: PropSpec, key: string) => spec[key] === true;
-const num = (spec: PropSpec, key: string, fallback: number) =>
-  typeof spec[key] === 'number' && Number.isFinite(spec[key]) ? (spec[key] as number) : fallback;
-
 /** Front-facing screen assembly; device front is +Z. */
 const Screen: React.FC<{ p: [number, number, number]; w: number; h: number; color: string; frame?: string; depth?: number }> =
   ({ p, w, h, color, frame = '#20242c', depth = 0.055 }) => (
     <At p={p}>
       <Box s={[w, h, depth]} c={frame} />
       <Plane p={[0, 0, depth / 2 + 0.006]} s={[w * 0.91, h * 0.88, 1]} c={color} glow />
-    </At>
-  );
-
-const DeviceBase: React.FC<{ p?: [number, number, number]; w: number; h: number; d: number; c: string; foot?: boolean }> =
-  ({ p = [0, 0, 0], w, h, d, c, foot = false }) => (
-    <At p={p}>
-      <Box p={[0, h / 2, 0]} s={[w, h, d]} c={c} />
-      {foot && <Box p={[0, -h * 0.18, 0]} s={[w * 0.76, h * 0.16, d * 0.8]} c="#30343b" />}
     </At>
   );
 
@@ -337,6 +326,7 @@ export const DeviceProp: React.FC<DeviceProps> = ({ type, spec }) => {
         <Box p={[0, 0.39, 0]} s={[0.58, 0.06, 0.34]} c={dark} />
         <Box p={[0, 0.43, 0.12]} s={[0.38, 0.02, 0.1]} c={metal} />
         <Screen p={[0, 0.62, -0.03]} w={0.42} h={0.2} color={screen} depth={0.035} />
+        <Sign p={[0, 0.62, -0.006]} w={0.37} h={0.16} text={displayText} bg="#182329" fg="#9fe2c1" />
         <Box p={[0, 0.11, 0.21]} s={[0.28, 0.05, 0.02]} c={accent} glow={lit} />
       </At>;
     case 'portableRadio':
@@ -397,6 +387,7 @@ export const DeviceProp: React.FC<DeviceProps> = ({ type, spec }) => {
       return <At>
         <Box p={[0, 0.2, 0]} s={[0.38, 0.34, 0.24]} c={dark} />
         <Screen p={[0, 0.27, 0.13]} w={0.29} h={0.16} color={lit ? '#7be1a1' : screen} depth={0.02} />
+        <Sign p={[0, 0.27, 0.153]} w={0.26} h={0.13} text={displayText} bg="#17211f" fg={lit ? '#7be1a1' : '#a6d6bd'} />
         <Box p={[-0.1, 0.045, 0.13]} s={[0.08, 0.035, 0.02]} c={accent} />
         <Box p={[0.1, 0.045, 0.13]} s={[0.08, 0.035, 0.02]} c={metal} />
       </At>;
