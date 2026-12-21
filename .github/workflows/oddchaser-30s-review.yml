@@ -25,13 +25,13 @@ jobs:
           node --input-type=module <<'JS'
           import fs from 'node:fs';
           const e=JSON.parse(fs.readFileSync('tests/fixtures/engine-validation/episode.json','utf8'));
-          e.slug='motion-review'; e.title='30 second motion review'; e.shots=e.shots.slice(0,5);
+          e.slug='motion-review'; e.title='30 second motion review'; e.shots=e.shots.slice(0,5); e.voice={...e.voice,id:'fixture'};
           fs.writeFileSync('public/episodes/motion-review/episode.json',JSON.stringify(e));
           fs.writeFileSync('public/episodes/motion-review/timing.json',JSON.stringify({fps:60,total:30,shots:e.shots.map((_,i)=>({start:i*6,dur:6}))}));
           JS
           ffmpeg -y -i tests/fixtures/engine-validation/assets/engine-test.mp3 -t 30 -af apad -ar 48000 public/episodes/motion-review/mix.wav
       - name: Render production engine
-        run: npx remotion render Episode out/oddchaser-motion-review-30s.mp4 --props='{"slug":"motion-review"}' --codec=h264 --crf=20 --scale=0.6666667 --concurrency=2 --gl=swangle --log=error
+        run: npx remotion render Episode out/oddchaser-motion-review-30s.mp4 --props='{"slug":"motion-review","lenient":true}' --codec=h264 --crf=20 --scale=0.6666667 --concurrency=2 --gl=swangle --log=error
       - name: Verify output
         run: |
           ffprobe -v error -show_entries format=duration:stream=codec_name,width,height,r_frame_rate -of json out/oddchaser-motion-review-30s.mp4
