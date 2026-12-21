@@ -1,0 +1,56 @@
+name: ODDCHASER — Core Production Engine CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/cast.ts"
+      - "src/engine/wardrobe.ts"
+      - "src/episode/resolve.ts"
+      - "tools/qc/wardrobe-selftest.mjs"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/ODDCHASER_CORE_ENGINE_CI.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "tools/qc/**"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oddchaser-core-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  production-engine:
+    name: Typecheck and production regression suites
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout production main
+        uses: actions/checkout@v4
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install FFmpeg for media regression fixtures
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Install pinned production dependencies
+        run: npm ci
+      - name: Verify dependency manifest and lockfile
+        run: npm run deps:verify
+      - name: Semantic TypeScript project check
+        run: npm run typecheck
+      - name: Complete production engine self-tests
+        run: npm test
+      - name: Confirm wardrobe suite independently
+        run: npm run qc:wardrobe
