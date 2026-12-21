@@ -60,14 +60,19 @@ export function createCrowdLayout(input?: CrowdSpec): CrowdPerson[] {
   const people: CrowdPerson[] = [];
   for (let i = 0; i < spec.count; i++) {
     const paletteIndex = Math.floor(random() * spec.palette.length);
+    const topColor = spec.palette[paletteIndex];
+    let bottomColor = DEFAULT_BOTTOM_PALETTE[(i * 3 + paletteIndex) % DEFAULT_BOTTOM_PALETTE.length];
+    if (bottomColor.toLowerCase() === topColor.toLowerCase()) {
+      bottomColor = DEFAULT_BOTTOM_PALETTE[(i * 3 + paletteIndex + 1) % DEFAULT_BOTTOM_PALETTE.length];
+    }
     people.push({
       x: spec.center[0] + (random() - 0.5) * spec.width,
       z: spec.center[2] + (random() - 0.5) * spec.depth,
       height: (0.76 + random() * 0.30) * spec.scale,
       yaw: (random() - 0.5) * Math.PI * 2,
       phase: random() * Math.PI * 2,
-      color: spec.palette[paletteIndex],
-      bottomColor: DEFAULT_BOTTOM_PALETTE[(i * 3 + paletteIndex) % DEFAULT_BOTTOM_PALETTE.length],
+      color: topColor,
+      bottomColor,
       stride: 0.7 + random() * 0.75,
     });
   }
