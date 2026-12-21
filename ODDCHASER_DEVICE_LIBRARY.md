@@ -40,7 +40,7 @@ Devices are authored as normal `props` on a 3D shot:
 }
 ```
 
-Most device props support `color`, `screen`, `accent`, `text`, and `active`/`on` overrides. These alter the procedural appearance; they do not imply a simulated operating system or working electronics.
+Most device props support `color`, `screen`, `accent`, and `active`/`on` overrides. Digital readout props such as `taximeter` and `cashCounter` also support `text`. These alter the procedural appearance; they do not imply a simulated operating system or working electronics.
 
 Props can use the existing `attachTo` actor-hand attachment contract for prop-in-hand shots and timed hand-offs. Use a keyed attachment timeline to pass an item between characters. The hand attachment controls placement; it is not a full physical grasp simulation.
 
