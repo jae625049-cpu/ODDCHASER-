@@ -140,7 +140,7 @@ export const MountainWorld: React.FC<SetProps> = ({ variant }) => (
   </group>
 );
 
-export const FarmWorld: React.FC<SetProps> = ({ variant }) => (
+export const FarmWorld: React.FC<SetProps> = ({ variant, t }) => (
   <group>
     <Ground c="#82945b" size={170}/>
     <At p={[0,0,-9]}>
@@ -153,7 +153,7 @@ export const FarmWorld: React.FC<SetProps> = ({ variant }) => (
     <Cyl p={[7,2.4,-10]} s={[1.55,4.8,1.55]} c="#b9b7a2"/>
     <Cone p={[7,5.0,-10]} s={[1.7,0.65,1.7]} c="#8d4540"/>
     {Array.from({length:9},(_,i)=><group key={i}>
-      {Array.from({length:10},(_,j)=><group key={j} position={[-13+i*3.2,0,1+j*2.8]}>
+      {Array.from({length:10},(_,j)=><group key={j} position={[-13+i*3.2,0,1+j*2.8]} rotation={[0,0,Math.sin(t*0.82+i*1.17+j*0.63)*0.035]}>
         <Box p={[0,0.45,0]} s={[0.08,0.9,0.08]} c="#5f854a"/>
         <Ball p={[0,0.85,0]} s={[0.28,0.22,0.28]} c="#c4a74f"/>
       </group>)}
