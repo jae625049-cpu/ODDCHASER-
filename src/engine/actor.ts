@@ -385,8 +385,8 @@ export function evalActor(
 
   // Re-solve wrist targets after idle, speech and head-look layers have changed the torso/head pose.
   // This keeps a phone-to-ear, hand-to-mouth or point-at-object action locked to its final target.
-  if (pose.reachL || pose.reachR) pose = withReach(pose);
-  return composeState(a, cast, renderPos, loco.rot, scale, headScale, pose, face, mouthOpen, loco.moving, loco.speed, supportActive);
+  const finalPose = pose.reachL || pose.reachR ? withReach(pose) : pose;
+  return composeState(a, cast, renderPos, loco.rot, scale, headScale, finalPose, face, mouthOpen, loco.moving, loco.speed, supportActive);
 }
 
 /** Build a full ActorState (bones + anchors) from a pose; used directly to blend across shots. */
