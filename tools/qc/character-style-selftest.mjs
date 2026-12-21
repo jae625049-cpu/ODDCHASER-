@@ -13,7 +13,9 @@ const types = read('src/types.ts');
 const crowd = read('src/engine/CrowdField.tsx');
 const cast = read('src/cast.ts');
 
-const dims = Object.fromEntries([...actor.matchAll(/^\s*(thigh|shin|foot|torso|headR|shoulderW|hipW|upperArm|forearm|limbR):\s*([0-9.]+)/gm)].map(m => [m[1], Number(m[2])]));
+const dimBlock = actor.match(/export const DIM = \{([\s\S]*?)\};/);
+assert.ok(dimBlock, 'actor skeleton dimension block was not found');
+const dims = Object.fromEntries([...dimBlock[1].matchAll(/\b(thigh|shin|foot|torso|headR|shoulderW|hipW|upperArm|forearm|limbR)\s*:\s*([0-9.]+)/g)].map(m => [m[1], Number(m[2])]));
 for (const key of ['thigh','shin','foot','torso','headR','shoulderW','hipW','upperArm','forearm','limbR']) assert.ok(Number.isFinite(dims[key]), `missing actor dimension ${key}`);
 const standingHeight = dims.thigh + dims.shin + dims.foot + dims.torso + dims.headR * 1.84;
 const headShare = (dims.headR * 2) / standingHeight;
