@@ -12,6 +12,7 @@ export const CAST: Record<string, CastMember> = {
     bottomColor: '#24243B',
     shoes: '#F5F0E5',
     hair: 'none',
+    hairColor: '#211F2C',
   },
   bestie: {
     name: 'Best friend',
@@ -24,6 +25,7 @@ export const CAST: Record<string, CastMember> = {
     hat: 'cap',
     hatColor: '#E9BA55',
     hair: 'spiky',
+    hairColor: '#242C3B',
   },
   sister: {
     name: 'Sister',
@@ -35,6 +37,7 @@ export const CAST: Record<string, CastMember> = {
     shoes: '#FFFFFF',
     hair: 'long',
     height: 0.82,
+    hairColor: '#5B3158',
   },
   mom: {
     name: 'Mom',
@@ -45,6 +48,7 @@ export const CAST: Record<string, CastMember> = {
     bottomColor: '#574268',
     shoes: '#D7B18A',
     hair: 'bun',
+    hairColor: '#39282E',
   },
   dad: {
     name: 'Dad',
@@ -56,6 +60,7 @@ export const CAST: Record<string, CastMember> = {
     shoes: '#B78A62',
     glasses: true,
     glassesColor: '#9FD3F2',
+    hairColor: '#292D38',
   },
   teacher: {
     name: 'Teacher',
@@ -68,6 +73,7 @@ export const CAST: Record<string, CastMember> = {
     glasses: true,
     glassesColor: '#9FD3F2',
     hair: 'bob',
+    hairColor: '#33243A',
   },
   coach: {
     name: 'Coach',
@@ -79,6 +85,7 @@ export const CAST: Record<string, CastMember> = {
     shoes: '#FFFFFF',
     hat: 'cap',
     hatColor: '#2F3548',
+    hairColor: '#68412A',
   },
   rival: {
     name: 'Rival',
@@ -89,6 +96,7 @@ export const CAST: Record<string, CastMember> = {
     bottomColor: '#252A33',
     shoes: '#E8E4DA',
     hair: 'spiky',
+    hairColor: '#3D3151',
   },
   scientist: {
     name: 'Scientist',
@@ -101,6 +109,7 @@ export const CAST: Record<string, CastMember> = {
     glasses: true,
     glassesColor: '#7FC3F0',
     hair: 'curly',
+    hairColor: '#514238',
   },
   kid: {
     name: 'Kid',
@@ -112,6 +121,7 @@ export const CAST: Record<string, CastMember> = {
     shoes: '#FFFFFF',
     height: 0.66,
     hair: 'spiky',
+    hairColor: '#62402B',
   },
   extraA: {
     name: 'Guest A',
@@ -122,6 +132,7 @@ export const CAST: Record<string, CastMember> = {
     bottomColor: '#263A53',
     shoes: '#FFFFFF',
     hair: 'afro',
+    hairColor: '#282D36',
   },
   extraB: {
     name: 'Guest B',
@@ -132,6 +143,7 @@ export const CAST: Record<string, CastMember> = {
     bottomColor: '#46302A',
     shoes: '#E9CFAB',
     hair: 'bun',
+    hairColor: '#653B2F',
   },
   extraC: {
     name: 'Guest C',
@@ -142,5 +154,7 @@ export const CAST: Record<string, CastMember> = {
     bottomColor: '#3C355B',
     shoes: '#FFFFFF',
     hair: 'ponytail',
+    hairColor: '#49304E',
+    headphones: '#30394A',
   },
 };

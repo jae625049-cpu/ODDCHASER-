@@ -267,7 +267,7 @@ const Top: React.FC<{ s: ActorState; ink: Mat; ghost?: Mat }> = ({ s, ink, ghost
   const len = L + 0.02;
   return (
     <group>
-      <O g={hoodieGeo(len)} m={cloth} s={[build, 1, 0.74]} />
+      <O g={hoodieGeo(len)} m={cloth} s={[build * 1.08, 1, 0.78]} />
       {top === 'hoodie' && (
         <>
           {/* hood resting on the shoulders behind the neck */}
@@ -295,19 +295,27 @@ const HeadGear: React.FC<{ s: ActorState; ink: Mat; ghost?: Mat }> = ({ s, ink, 
   const r = DIM.headR;
   const out: React.ReactNode[] = [];
   const hair = c.hair ?? 'none';
+  const hairMat = ghost || clothMaterial(c.hairColor || '#25212e');
   if (hair === 'spiky')
-    for (let i = 0; i < 6; i++) {
-      const a = -0.8 + (i / 5) * 1.6;
-      out.push(<O key={'h' + i} g={memo('cone', () => new THREE.ConeGeometry(1, 1, 12))} m={ink} p={[Math.sin(a) * r * 0.62, r * 0.9, -0.04]} r={[-0.5, 0, -a * 0.7]} s={[0.065, 0.2, 0.065]} />);
+    for (let i = 0; i < 7; i++) {
+      const a = -0.9 + (i / 6) * 1.8;
+      out.push(<O key={'h' + i} g={memo('cone', () => new THREE.ConeGeometry(1, 1, 12))} m={hairMat} p={[Math.sin(a) * r * 0.62, r * 0.91, -0.035]} r={[-0.5, 0, -a * 0.7]} s={[r * 0.31, r * 0.94, r * 0.31]} />);
     }
-  if (hair === 'bun') out.push(<O key="bun" g={sphere} m={ink} p={[0, r * 0.7, -r * 0.72]} s={0.1} />);
-  if (hair === 'afro') out.push(<O key="afro" g={sphere} m={ink} p={[0, r * 0.15, -r * 0.1]} s={[r * 1.3, r * 1.2, r * 1.22]} />);
+  if (hair === 'bun') out.push(<O key="bun" g={sphere} m={hairMat} p={[0, r * 0.7, -r * 0.72]} s={r * 0.46} />);
+  if (hair === 'afro') out.push(<O key="afro" g={sphere} m={hairMat} p={[0, r * 0.15, -r * 0.1]} s={[r * 1.3, r * 1.2, r * 1.22]} />);
   if (hair === 'long' || hair === 'bob') {
-    out.push(<O key="hc" g={memo('hairCap', () => new THREE.SphereGeometry(r * 1.06, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.56))} m={ink} p={[0, 0, -0.015]} />);
+    out.push(<O key="hc" g={memo('hairCap', () => new THREE.SphereGeometry(r * 1.06, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.56))} m={hairMat} p={[0, 0, -0.015]} />);
     const len = hair === 'long' ? 0.4 : 0.18;
-    out.push(<O key="hb" g={capsule(len, r * 0.9)} m={ink} p={[0, -len * 0.5, -r * 0.42]} s={[1, 1, 0.55]} />);
+    out.push(<O key="hb" g={capsule(len, r * 0.9)} m={hairMat} p={[0, -len * 0.5, -r * 0.42]} s={[1, 1, 0.55]} />);
   }
-  if (hair === 'ponytail') out.push(<O key="pt" g={capsule(0.2, 0.045)} m={ink} p={[0, r * 0.1, -r * 1.12]} r={[0.45, 0, 0]} />);
+  if (hair === 'ponytail') out.push(<O key="pt" g={capsule(0.2, 0.045)} m={hairMat} p={[0, r * 0.1, -r * 1.12]} r={[0.45, 0, 0]} />);
+  if (hair === 'curly') {
+    out.push(<O key="curly-cap" g={sphere} m={hairMat} p={[0, r * 0.48, -0.015]} s={[r * 1.02, r * 0.68, r * 0.96]} />);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      out.push(<O key={'curl-' + i} g={sphere} m={hairMat} p={[Math.cos(a) * r * 0.67, r * 0.78, Math.sin(a) * r * 0.58]} s={r * 0.29} />);
+    }
+  }
   if (c.hat === 'cap') {
     const hm = ghost || clothMaterial(c.hatColor || '#f2b632');
     out.push(<O key="cap" g={memo('capDome', () => new THREE.SphereGeometry(r * 1.04, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.43))} m={hm} r={[-0.1, 0, 0]} />);
@@ -322,18 +330,23 @@ const HeadGear: React.FC<{ s: ActorState; ink: Mat; ghost?: Mat }> = ({ s, ink, 
   }
   if (c.hat === 'beanie') out.push(<O key="bn" g={memo('beanie', () => new THREE.SphereGeometry(r * 1.06, 48, 24, 0, Math.PI * 2, 0, Math.PI * 0.47))} m={ghost || clothMaterial(c.hatColor || '#6f45b8')} />);
   if (c.hat === 'headband') out.push(<O key="hb2" g={cyl} m={ghost || clothMaterial(c.hatColor || '#c8402f')} p={[0, r * 0.45, 0]} r={[-0.12, 0, 0]} s={[r * 0.93, 0.04, r * 0.93]} />);
+  if (c.headphones) {
+    const hm = ghost || clothMaterial(c.headphones);
+    out.push(<O key="headphone-band" g={memo(`headphoneBand|${r}`, () => new THREE.TorusGeometry(r * 0.88, r * 0.075, 10, 40, Math.PI))} m={hm} p={[0, r * 0.1, -r * 0.04]} outline={false} />);
+    for (const side of [-1, 1]) out.push(<O key={'headphone-cup-' + side} g={sphere} m={hm} p={[side * r * 0.86, -r * 0.02, 0]} s={[r * 0.34, r * 0.43, r * 0.28]} />);
+  }
   if (c.glasses) {
     // IFOLOGY-style round glasses: tinted lens, white rim, a highlight streak
     const lens = ghost || flat(c.glassesColor || '#8fd0f5', 0.92);
     const rim = ghost || flat('#f4f1ea');
     for (const k of [-1, 1]) {
-      const px = k * 0.052, py = -0.008, pz = r * 0.985;
+      const px = k * r * 0.245, py = -r * 0.038, pz = r * 0.985;
       const ry = k * 0.24;
-      out.push(<O key={'gl' + k} g={memo('lensDisc', () => new THREE.CircleGeometry(1, 40))} m={lens} p={[px, py, pz]} r={[0, ry, 0]} s={0.04} outline={false} shadow={false} />);
-      out.push(<O key={'gr' + k} g={memo('lensRim', () => new THREE.TorusGeometry(1, 0.1, 8, 40))} m={rim} p={[px, py, pz + 0.002]} r={[0, ry, 0]} s={0.041} outline={false} shadow={false} />);
-      out.push(<O key={'gh' + k} g={memo('lensHi', () => new THREE.PlaneGeometry(1, 1))} m={ghost || flat('#ffffff', 0.85)} p={[px - 0.008, py + 0.012, pz + 0.004]} r={[0, ry, 0.7]} s={[0.032, 0.006, 1]} outline={false} shadow={false} />);
+      out.push(<O key={'gl' + k} g={memo('lensDisc', () => new THREE.CircleGeometry(1, 40))} m={lens} p={[px, py, pz]} r={[0, ry, 0]} s={r * 0.19} outline={false} shadow={false} />);
+      out.push(<O key={'gr' + k} g={memo('lensRim', () => new THREE.TorusGeometry(1, 0.1, 8, 40))} m={rim} p={[px, py, pz + 0.002]} r={[0, ry, 0]} s={r * 0.195} outline={false} shadow={false} />);
+      out.push(<O key={'gh' + k} g={memo('lensHi', () => new THREE.PlaneGeometry(1, 1))} m={ghost || flat('#ffffff', 0.85)} p={[px - 0.008, py + 0.012, pz + 0.004]} r={[0, ry, 0.7]} s={[r * 0.15, r * 0.028, 1]} outline={false} shadow={false} />);
     }
-    out.push(<O key="gb" g={memo('box', () => new THREE.BoxGeometry(1, 1, 1))} m={rim} p={[0, -0.0, r * 1.0]} s={[0.026, 0.006, 0.006]} outline={false} />);
+    out.push(<O key="gb" g={memo('box', () => new THREE.BoxGeometry(1, 1, 1))} m={rim} p={[0, -0.0, r * 1.0]} s={[r * 0.12, r * 0.028, r * 0.028]} outline={false} />);
   }
   if (c.mask) {
     // breathing-apparatus face mask: a tinted visor over the face (features show through), dark rim, respirator
@@ -344,20 +357,21 @@ const HeadGear: React.FC<{ s: ActorState; ink: Mat; ghost?: Mat }> = ({ s, ink, 
   return <>{out}</>;
 };
 
-const Mitten: React.FC<{ kind?: string; ink: Mat; side: 1 | -1 }> = ({ kind, ink, side }) => {
-  if (kind === 'point')
-    return (
-      <group>
-        <O g={sphere} m={ink} s={[0.042, 0.045, 0.036]} p={[0, -0.03, 0]} />
-        <O g={capsule(0.06, 0.012)} m={ink} p={[0, -0.085, 0.01]} />
-      </group>
-    );
+const CartoonHand: React.FC<{ kind?: string; ink: Mat; side: 1 | -1 }> = ({ kind, ink, side }) => {
   const open = kind === 'open';
+  const pointing = kind === 'point';
+  const fingerX = [-0.034, -0.012, 0.012, 0.034];
   return (
     <group>
-      <O g={sphere} m={ink} s={open ? [0.05, 0.062, 0.026] : [0.046, 0.05, 0.04]} p={[0, -0.04, 0]} />
-      {/* thumb */}
-      <O g={capsule(0.03, 0.014)} m={ink} p={[side * -0.005, -0.03, 0.03]} r={[0.9, 0, side * 0.5]} />
+      <O g={sphere} m={ink} s={[0.055, 0.06, 0.042]} p={[0, -0.04, 0.012]} />
+      {fingerX.map((x, i) => {
+        const extended = open || (pointing && i === 3);
+        const len = extended ? (pointing && i === 3 ? 0.075 : 0.052 - Math.abs(1.5 - i) * 0.004) : 0.026;
+        return extended
+          ? <O key={'finger-' + i} g={capsule(len, 0.011)} m={ink} p={[x, -0.075 - len * 0.48, 0.018]} r={[0, 0, (i - 1.5) * (open ? 0.12 : 0.035)]} />
+          : <O key={'knuckle-' + i} g={sphere} m={ink} p={[x, -0.071, 0.022]} s={[0.014, 0.019, 0.014]} />;
+      })}
+      <O g={capsule(0.038, 0.014)} m={ink} p={[side * -0.048, -0.035, 0.027]} r={[0.75, 0, side * 0.85]} />
     </group>
   );
 };
@@ -438,14 +452,16 @@ const StickmanBody: React.FC<{ s: ActorState; shadowBlob?: boolean; faceGlow?: s
     return (
       <group key={side}>
         <Bone m={up}>
-          {sleeve ? <Seg len={DIM.upperArm} r={0.054} mat={sleeve} from={0.06} to={c.top === 'tee' ? 0.5 : 1.02} outline={ol} /> : <Seg len={DIM.upperArm} r={R} mat={ink} outline={ol} />}
+          {sleeve && <O g={sphere} m={sleeve} p={[0, -0.025, 0]} s={[0.068, 0.068, 0.066]} outline={ol} />}
+          {sleeve ? <Seg len={DIM.upperArm} r={0.062} mat={sleeve} from={0.06} to={c.top === 'tee' ? 0.5 : 1.02} outline={ol} /> : <Seg len={DIM.upperArm} r={R} mat={ink} outline={ol} />}
           {sleeve && c.top === 'tee' && <Seg len={DIM.upperArm} r={R} mat={ink} from={0.5} outline={ol} />}
         </Bone>
         <Bone m={fo}>
+          <O g={sphere} m={sleeve && longSleeve ? sleeve : ink} s={[0.057, 0.057, 0.057]} outline={ol} />
           {sleeve && longSleeve ? (
             <>
-              <Seg len={DIM.forearm} r={0.05} mat={sleeve} to={0.78} outline={ol} />
-              <O g={cyl} m={cuff!} p={[0, -DIM.forearm * 0.8, 0]} s={[0.047, 0.05, 0.047]} outline={ol} />
+              <Seg len={DIM.forearm} r={0.058} mat={sleeve} to={0.78} outline={ol} />
+              <O g={cyl} m={cuff!} p={[0, -DIM.forearm * 0.8, 0]} s={[0.054, 0.055, 0.054]} outline={ol} />
               <Seg len={DIM.forearm} r={R} mat={ink} from={0.8} outline={ol} />
             </>
           ) : (
@@ -453,7 +469,7 @@ const StickmanBody: React.FC<{ s: ActorState; shadowBlob?: boolean; faceGlow?: s
           )}
         </Bone>
         <Bone m={ha}>
-          <Mitten kind={held ? 'fist' : kind} ink={ink} side={side === 'L' ? 1 : -1} />
+          <CartoonHand kind={held ? 'fist' : kind} ink={ink} side={side === 'L' ? 1 : -1} />
           {held && !ghostMat && <HandProp type={held} />}
         </Bone>
       </group>
@@ -463,11 +479,12 @@ const StickmanBody: React.FC<{ s: ActorState; shadowBlob?: boolean; faceGlow?: s
     const th = side === 'L' ? b.thighL : b.thighR, sh = side === 'L' ? b.shinL : b.shinR, ft = side === 'L' ? b.footL : b.footR;
     return (
       <group key={side}>
-        <Bone m={th}>{pants ? <Seg len={DIM.thigh} r={0.042} mat={pants} from={-0.04} to={1.03} outline={ol} /> : <Seg len={DIM.thigh} r={R + 0.004} mat={ink} outline={ol} />}</Bone>
+        <Bone m={th}>{pants ? <Seg len={DIM.thigh} r={0.05} mat={pants} from={-0.04} to={1.03} outline={ol} /> : <Seg len={DIM.thigh} r={R + 0.006} mat={ink} outline={ol} />}</Bone>
         <Bone m={sh}>
+          <O g={sphere} m={pants || ink} s={[0.058, 0.06, 0.058]} outline={ol} />
           {pants && c.bottom === 'pants' ? (
             <>
-              <Seg len={DIM.shin} r={0.038} mat={pants} to={0.86} outline={ol} />
+              <Seg len={DIM.shin} r={0.047} mat={pants} to={0.86} outline={ol} />
               <Seg len={DIM.shin} r={R} mat={ink} from={0.85} outline={ol} />
             </>
           ) : (
@@ -475,8 +492,9 @@ const StickmanBody: React.FC<{ s: ActorState; shadowBlob?: boolean; faceGlow?: s
           )}
         </Bone>
         <Bone m={ft}>
-          <O g={sphere} m={shoe} p={[0, 0.0, 0.05]} s={[0.052, 0.042, 0.1]} outline={ol} />
-          <O g={capsule(0.13, 0.03)} m={sole} p={[0, -0.03, 0.05]} r={[Math.PI / 2, 0, 0]} s={[1.75, 1, 0.45]} outline={ol} />
+          <O g={sphere} m={shoe} p={[0, 0.0, 0.05]} s={[0.064, 0.05, 0.115]} outline={ol} />
+          <O g={capsule(0.14, 0.032)} m={sole} p={[0, -0.035, 0.05]} r={[Math.PI / 2, 0, 0]} s={[1.8, 1, 0.48]} outline={ol} />
+          <O g={memo('shoeLace', () => new THREE.BoxGeometry(1, 1, 1))} m={ghostMat || flat('#F4F0E7')} p={[0, 0.043, 0.09]} s={[0.044, 0.009, 0.024]} outline={false} shadow={false} />
         </Bone>
       </group>
     );
@@ -486,11 +504,11 @@ const StickmanBody: React.FC<{ s: ActorState; shadowBlob?: boolean; faceGlow?: s
     <OutlineCtx.Provider value={!ghostMat}>
     <group>
       <Bone m={b.hips}>
-        <O g={sphere} m={pants || ink} s={[0.09, 0.06, 0.065]} outline={ol} />
+        <O g={sphere} m={pants || ink} s={[0.105, 0.07, 0.075]} outline={ol} />
         {hasTop && c.top !== 'tee' && (
           <>
             <O g={c.top === 'coat' ? coatTailGeo : c.top === 'dress' ? dressGeo : hemSkirtGeo} m={sleeve!} s={[c.build ?? 1, 1, c.top === 'dress' ? 0.85 : 0.74]} outline={ol} />
-            <O g={hemGeo} m={cuff!} p={[0, -0.11, 0]} r={[Math.PI / 2, 0, 0]} s={[0.168 * (c.build ?? 1), 0.168 * 0.74, 0.16]} outline={ol} />
+            <O g={hemGeo} m={cuff!} p={[0, -0.11, 0]} r={[Math.PI / 2, 0, 0]} s={[0.178 * (c.build ?? 1), 0.178 * 0.78, 0.16]} outline={ol} />
           </>
         )}
       </Bone>

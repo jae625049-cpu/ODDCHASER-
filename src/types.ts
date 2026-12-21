@@ -14,10 +14,11 @@ export type Outfit = {
   hat?: 'cap' | 'beanie' | 'headband' | 'helmet' | 'none';
   hatColor?: string;
   hair?: 'none' | 'spiky' | 'bun' | 'afro' | 'long' | 'ponytail' | 'bob' | 'curly';
+  hairColor?: string; // hair colour; skin and exposed limbs remain matte black
   glasses?: boolean;
   glassesColor?: string;
   mask?: string; // breathing-apparatus visor tint (firefighters, divers)
-  headphones?: string;
+  headphones?: string; // headset shell/band colour
   backpack?: string;
 };
 

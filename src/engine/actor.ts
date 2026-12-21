@@ -12,8 +12,10 @@ export type FullFace = typeof FACE_BASE;
 
 // Skeleton dimensions for an adult (height 1). Kids scale down and get bigger heads.
 export const DIM = {
-  thigh: 0.43, shin: 0.43, foot: 0.045, torso: 0.46, neck: 0.0, headR: 0.212,
-  shoulderW: 0.135, hipW: 0.075, upperArm: 0.31, forearm: 0.29, limbR: 0.03,
+  // Reference-inspired compact cartoon proportions: a large head, shorter legs, broad shoulders,
+  // and rounded limbs. Standing adult height remains approximately 1.73 m.
+  thigh: 0.37, shin: 0.37, foot: 0.045, torso: 0.43, neck: 0.0, headR: 0.28,
+  shoulderW: 0.15, hipW: 0.09, upperArm: 0.31, forearm: 0.29, limbR: 0.04,
 };
 export const HIP_H = DIM.thigh + DIM.shin + DIM.foot;
 
