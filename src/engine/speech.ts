@@ -35,7 +35,7 @@ export function buildSpeechVisemes(words: SpeechWordCue[] | undefined, windows: 
     const active = spans.find(([a, b]) => start < b && end > a);
     if (!active) continue;
     const [windowStart, windowEnd] = active;
-    const localEnd = Math.min(windowEnd, end);
+    const localStart = Math.max(windowStart, start), localEnd = Math.min(windowEnd, end);
     if (localEnd <= localStart) continue;
     keys.push({ t: Math.max(windowStart, start - 0.025), open: 0 });
     for (let ci = 0; ci < chars.length; ci++) {
