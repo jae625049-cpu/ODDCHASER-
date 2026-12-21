@@ -6,8 +6,11 @@ on:
     paths:
       - "src/cast.ts"
       - "src/engine/wardrobe.ts"
+      - "src/engine/crowd-layout.ts"
+      - "src/engine/CrowdField.tsx"
       - "src/episode/resolve.ts"
       - "tools/qc/wardrobe-selftest.mjs"
+      - "tools/qc/crowd-layout-selftest.cjs"
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/ODDCHASER_CORE_ENGINE_CI.yml"
