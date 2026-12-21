@@ -283,6 +283,25 @@ const Top: React.FC<{ s: ActorState; ink: Mat; ghost?: Mat }> = ({ s, ink, ghost
           <O g={pocketGeo} m={ghost || clothMaterial(shade(c.topColor || '#6f45b8', 0.8))} p={[0, 0.0, 0.112]} r={[-0.06, 0, 0]} s={[build, 1, 1]} />
         </>
       )}
+      {/* Role-specific tailoring, kept on the torso so it follows the spine. */}
+      {(top === 'jacket' || top === 'suit' || top === 'coat') && (
+        <group>
+          {[-1, 1].map(side => (
+            <React.Fragment key={side}>
+              <O g={memo('tailorLapel', () => new THREE.BoxGeometry(1, 1, 1))} m={trim}
+                p={[side * 0.045, L - 0.085, 0.12]} r={[0, 0, side * 0.38]}
+                s={[0.035, 0.14, 0.009]} outline={false} />
+              <O g={memo('tailorPocket', () => new THREE.BoxGeometry(1, 1, 1))} m={trim}
+                p={[side * 0.095 * build, 0.11, 0.105]} r={[0, side * 0.15, 0]}
+                s={[0.07, 0.012, 0.008]} outline={false} />
+            </React.Fragment>
+          ))}
+          {top === 'suit' && <O g={memo('tie', () => new THREE.BoxGeometry(1, 1, 1))} m={trim}
+            p={[0, L - 0.14, 0.128]} s={[0.027, 0.23, 0.009]} outline={false} />}
+          {top === 'coat' && [0.1, 0.2, 0.3].map(y =>
+            <O key={y} g={sphere} m={trim} p={[0.025, y, 0.128]} s={0.009} outline={false} />)}
+        </group>
+      )}
       {top === 'jacket' && (
         <O g={memo('placket', () => new THREE.BoxGeometry(1, 1, 1))} m={ghost || flat(c.accent || '#f4ead6')} p={[0, L * 0.42, 0.122]} s={[0.016, L * 0.86, 0.008]} outline={false} />
       )}
