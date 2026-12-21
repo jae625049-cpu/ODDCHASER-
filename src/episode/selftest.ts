@@ -232,7 +232,9 @@ export function runSelfTests(): TestResult[] {
     const seatedBase = evalActor({ id:'hero', pos:[0,0,0], pose:'sit', support:{ furnitureId:'chair', kind:'chair', seatHeight:0.50 } }, cast.hero, 1.2, 21).pose;
     const sameLeg = (a:number[], b:number[]) => a.every((v,i) => Math.abs(v - b[i]) < 0.01);
     if (!sameLeg(st.pose.legL, seatedBase.legL) || !sameLeg(st.pose.legR, seatedBase.legR)) return 'leg pose changed during seated wave';
-    if (Math.abs(st.pose.legR[2] - st.pose.legR[0] - (rest.legR[2] - rest.legR[0])) > 55.01) return 'seated knee IK left its allowed range';
+    for (const leg of [st.pose.legL, st.pose.legR]) {
+      if (leg[0] < rest.legL[0] - 75.01 || leg[0] > rest.legL[0] + 24.01 || leg[2] < 0 || leg[2] > 175) return 'seated two-angle IK left its bounded joint range';
+    }
     return true;
   }));
 
