@@ -104,7 +104,8 @@ export type ActorInShot = {
   gait?: Gait; // default gait for path segments
   strafe?: boolean; // keep facing `rot` while moving along the path (rolling backwards, side-steps)
   look?: string | Vec3 | 'camera'; // head looks at actor id / point
-  talk?: [number, number][]; // mouth flaps during these intervals
+  talk?: [number, number][]; // optional explicit speaking windows
+  visemes?: { t: number; open: number }[]; // generated from aligned word cues; shot-local seconds
   hold?: { L?: string; R?: string }; // props in hands
   scale?: number;
   support?: ActorSupport; // explicit seat/bed support; prevents pose tracks from standing inside furniture

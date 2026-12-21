@@ -2,9 +2,10 @@
 // The renderer and the camera solver both use this, so framing always matches what is drawn.
 import * as THREE from 'three';
 import type { ActorInShot, CastMember, Gait, Vec3 } from '../types';
+import { sampleSpeechViseme } from './speech';
 import {
   blendFace, blendPose, deg, ease, FACE_BASE, full, gaitPose, GAIT_STRIDE, idleOffset,
-  resolveFace, resolvePose, talkOffset, track,
+  resolveFace, resolvePose, secondaryMotion, talkOffset, track,
 } from './rig';
 
 export type FullPose = ReturnType<typeof full>;
@@ -328,6 +329,7 @@ export function evalActor(
     const phase = loco.dist / GAIT_STRIDE[g];
     const gp = gaitPose(g, phase);
     pose = blendPose(pose, gp, ease(Math.min(1, loco.w)));
+    pose = secondaryMotion(pose, phase, loco.speed, loco.w);
   }
 
   pose = idleOffset(pose, clock, seed, loco.moving ? 0 : supportActive ? 0.025 : sitting ? 0.04 : 0.07);
@@ -350,6 +352,8 @@ export function evalActor(
   if (bp < 0.13 && face.eyes > 0.2) face.eyes *= 0.08;
   let mouthOpen = face.open;
   if (talkW > 0) mouthOpen = Math.max(mouthOpen, talkW * (0.15 + 0.35 * Math.abs(Math.sin(clock * 11 + seed) * Math.sin(clock * 4.3))));
+  const visemeOpen = sampleSpeechViseme(a.visemes, t);
+  if (visemeOpen !== undefined) mouthOpen = Math.max(mouthOpen, visemeOpen);
 
   let renderPos: Vec3 = loco.pos;
   if (support && restPose) {

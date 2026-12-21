@@ -4,6 +4,7 @@
 // call evalShot, so what gets checked is exactly what gets drawn.
 import * as THREE from 'three';
 import { blendStates, evalActor, type ActorState } from '../engine/actor';
+import { buildSpeechVisemes } from '../engine/speech';
 import { project, pxPerMetre, shake, type CamState } from '../engine/cam';
 import { ease } from '../engine/rig';
 import { SETS, type SetDef } from '../sets';
@@ -62,6 +63,11 @@ function prepareShotActors(shot: Shot3D, words: Words, setKey: string, duration:
   }, setKey));
   actors = directActorStaging(actors, SETS[setKey]).actors;
   actors = directActorPerformance(shot, actors, duration);
+  actors = actors.map(actor => {
+    const windows = actor.talk?.length ? actor.talk : actor.id === 'hero' && words?.length ? [[0, duration] as [number, number]] : [];
+    const visemes = buildSpeechVisemes(words, windows, duration);
+    return visemes.length ? { ...actor, visemes } : actor;
+  });
   preparedActorCache.set(shot, { setKey, words, duration, actors });
   return actors;
 }

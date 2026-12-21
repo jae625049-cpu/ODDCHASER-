@@ -12,6 +12,7 @@ const stickman = read('src/engine/Stickman.tsx');
 const types = read('src/types.ts');
 const crowd = read('src/engine/CrowdField.tsx');
 const cast = read('src/cast.ts');
+const materials = read('src/engine/materials.ts');
 
 const dimBlock = actor.match(/export const DIM = \{([\s\S]*?)\};/);
 assert.ok(dimBlock, 'actor skeleton dimension block was not found');
@@ -26,6 +27,8 @@ assert.ok(dims.limbR >= 0.038 && dims.shoulderW >= 0.145, 'limbs or shoulder spa
 for (const marker of ['const CartoonHand', 'finger-', 'knuckle-', 'headphone-band', "hair === 'curly'", 'sleeve && <O g={sphere}', 's={[0.058, 0.06, 0.058]}']) {
   assert.ok(stickman.includes(marker), `missing articulated cartoon feature: ${marker}`);
 }
+assert.ok(materials.includes("return toon('#020203'"), 'the production skin/ink material must remain near-pure black');
+assert.ok(stickman.includes('const ink = ghostMat || inkMaterial();'), 'head, body and exposed limbs must keep using the black ink material');
 assert.ok(types.includes('hairColor?: string') && types.includes('headphones?: string'), 'cast type does not expose hair colour and headset options');
 assert.ok(cast.includes("headphones: '#30394A'"), 'production cast has no headset-equipped identity');
 assert.ok(crowd.includes('SphereGeometry(0.205') && crowd.includes('CapsuleGeometry(0.032'), 'background crowd silhouettes no longer share the large-head rounded-limb style');

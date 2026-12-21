@@ -311,3 +311,17 @@ export function deg(v: number) {
 export function v3(a: Vec3 | undefined, d: Vec3 = [0, 0, 0]): Vec3 {
   return a ? a : d;
 }
+
+
+/** Phase-locked, low-amplitude locomotion response for the head and torso. */
+export function secondaryMotion(p: FullPose, phase: number, speed: number, weight = 1): FullPose {
+  const amp = Math.min(1, Math.max(0, speed / 4)) * Math.max(0, Math.min(1, weight));
+  if (amp < 0.001) return p;
+  const cycle = phase * Math.PI * 2;
+  const bounce = Math.sin(cycle * 2), sway = Math.sin(cycle + 0.55), counter = Math.cos(cycle);
+  return {
+    ...p,
+    spine: [p.spine[0] + bounce * 1.05 * amp, p.spine[1] + sway * 0.5 * amp, p.spine[2] + counter * 0.75 * amp],
+    head: [p.head[0] - bounce * 0.62 * amp, p.head[1] - sway * 0.28 * amp, p.head[2] - counter * 0.4 * amp],
+  };
+}
