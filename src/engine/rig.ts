@@ -137,6 +137,10 @@ export function blendPose(a: FullPose, b: FullPose, k: number): FullPose {
     legR: lerpArr(a.legR, b.legR, k),
     handL: k < 0.5 ? a.handL : b.handL,
     handR: k < 0.5 ? a.handR : b.handR,
+    // Keep the active IK target through pose interpolation; actor evaluation re-solves
+    // the wrist after all breathing/talk/look offsets have been applied.
+    reachL: k < 0.5 ? a.reachL : b.reachL,
+    reachR: k < 0.5 ? a.reachR : b.reachR,
   };
 }
 
