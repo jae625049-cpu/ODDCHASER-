@@ -220,26 +220,29 @@ export const Plant: React.FC<{ p?: Vec3; s?: number; pot?: string; leaf?: string
   </At>
 );
 
-export const Tree: React.FC<{ p?: Vec3; s?: number; kind?: 'round' | 'pine' | 'autumn' | 'bare'; leaf?: string }> = ({ p, s = 1, kind = 'round', leaf }) => (
+export const Tree: React.FC<{ p?: Vec3; s?: number; kind?: 'round' | 'pine' | 'autumn' | 'bare'; leaf?: string; t?: number }> = ({ p, s = 1, kind = 'round', leaf, t = 0 }) => (
   <At p={p} s={s}>
     <Cyl p={[0, 0.9, 0]} s={[0.1, 1.8, 0.1]} c="#5b3d2e" seg8 />
-    {kind === 'pine' ? (
-      <>
-        <Cone p={[0, 2.2, 0]} s={[0.9, 1.6, 0.9]} c={leaf || '#2f6b4f'} />
-        <Cone p={[0, 3.0, 0]} s={[0.65, 1.3, 0.65]} c={leaf || '#2f6b4f'} />
-      </>
-    ) : kind === 'bare' ? (
-      <>
-        <Cyl p={[0.2, 2.0, 0]} r={[0, 0, -0.6]} s={[0.04, 0.8, 0.04]} c="#5b3d2e" />
-        <Cyl p={[-0.2, 2.1, 0]} r={[0, 0, 0.7]} s={[0.04, 0.8, 0.04]} c="#5b3d2e" />
-      </>
-    ) : (
-      <>
-        <Ball p={[0, 2.3, 0]} s={[1.0, 0.95, 1.0]} c={leaf || (kind === 'autumn' ? '#e39b3a' : '#4f9a52')} ico />
-        <Ball p={[0.45, 2.0, 0.2]} s={0.6} c={leaf || (kind === 'autumn' ? '#d9822b' : '#468c4a')} ico />
-        <Ball p={[-0.4, 2.1, -0.2]} s={0.62} c={leaf || (kind === 'autumn' ? '#eab04a' : '#56a35a')} ico />
-      </>
-    )}
+    {/* Keep the trunk rooted and sway only the crown, with a deterministic per-time breeze phase. */}
+    <group position={[0, 1.8, 0]} rotation={[0, 0, Math.sin(t * 0.68) * 0.02]}>
+      {kind === 'pine' ? (
+        <>
+          <Cone p={[0, 0.4, 0]} s={[0.9, 1.6, 0.9]} c={leaf || '#2f6b4f'} />
+          <Cone p={[0, 1.2, 0]} s={[0.65, 1.3, 0.65]} c={leaf || '#2f6b4f'} />
+        </>
+      ) : kind === 'bare' ? (
+        <>
+          <Cyl p={[0.2, 0.2, 0]} r={[0, 0, -0.6]} s={[0.04, 0.8, 0.04]} c="#5b3d2e" />
+          <Cyl p={[-0.2, 0.3, 0]} r={[0, 0, 0.7]} s={[0.04, 0.8, 0.04]} c="#5b3d2e" />
+        </>
+      ) : (
+        <>
+          <Ball p={[0, 0.5, 0]} s={[1.0, 0.95, 1.0]} c={leaf || (kind === 'autumn' ? '#e39b3a' : '#4f9a52')} ico />
+          <Ball p={[0.45, 0.2, 0.2]} s={0.6} c={leaf || (kind === 'autumn' ? '#d9822b' : '#468c4a')} ico />
+          <Ball p={[-0.4, 0.3, -0.2]} s={0.62} c={leaf || (kind === 'autumn' ? '#eab04a' : '#56a35a')} ico />
+        </>
+      )}
+    </group>
   </At>
 );
 
