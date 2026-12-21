@@ -82,7 +82,7 @@ const P0 = () => new THREE.Vector3();
 // --- two-bone arm IK ------------------------------------------------------------------------
 const LANDMARK: Record<string, { bone: 'head' | 'chest' | 'hips'; p: [number, number, number] }> = {
   // head-local points (head centre origin, face toward +z); the wrist sits a fist below/in front
-  mouth: { bone: 'head', p: [0, -0.165, DIM.headR + 0.075] },
+  mouth: { bone: 'head', p: [0, -0.165, 0.212 + 0.075] }, // match the projected face-shell surface, not the full sphere radius
   chin: { bone: 'head', p: [0, -0.17, DIM.headR - 0.02] },
   face: { bone: 'head', p: [0, -0.06, DIM.headR + 0.07] },
   forehead: { bone: 'head', p: [0, 0.02, DIM.headR + 0.06] },
@@ -256,17 +256,24 @@ function solveSeatedFeet(pose: FullPose, seatHeight: number, scale: number, head
   for (const side of ['L', 'R'] as const) {
     const key = side === 'L' ? 'legL' : 'legR';
     const base = solved[key];
-    let bestAngle = base[2], bestScore = Number.POSITIVE_INFINITY;
-    // Keep the knee within a natural seated range and prefer the smallest change that
-    // places the rendered sole on the floor. A 1-degree deterministic search is stable.
-    for (let angle = Math.max(0, base[2] - 55); angle <= Math.min(175, base[2] + 55); angle += 1) {
-      const candidate: FullPose = { ...solved, [key]: [base[0], base[1], angle] as [number, number, number] };
+    let bestPitch = base[0], bestKnee = base[2], bestScore = Number.POSITIVE_INFINITY;
+    // Tall actors on high seats and children on low seats need a little thigh pitch adjustment:
+    // knee-only IK cannot reach the floor when the thigh is almost horizontal. Preserve the
+    // authored knee-to-thigh angle relationship, and search a bounded pitch range at 1° steps.
+    const kneeOffset = base[2] - base[0];
+    const pitchMin = Math.max(8, base[0] - 75);
+    const pitchMax = Math.min(150, base[0] + 24);
+    for (let pitch = pitchMin; pitch <= pitchMax; pitch += 1) {
+      const knee = Math.max(0, Math.min(175, pitch + kneeOffset));
+      const candidate: FullPose = { ...solved, [key]: [pitch, base[1], knee] as [number, number, number] };
       const bones = skeleton([0, rootY, 0], 0, scale, headScale, candidate);
       const soleY = at(side === 'L' ? bones.footL : bones.footR).y - 0.045 * scale;
-      const score = Math.abs(soleY - targetSoleY) + Math.abs(angle - base[2]) * 0.00015;
-      if (score < bestScore) { bestScore = score; bestAngle = angle; }
+      const score = Math.abs(soleY - targetSoleY)
+        + Math.abs(pitch - base[0]) * 0.00045
+        + Math.abs(knee - base[2]) * 0.00015;
+      if (score < bestScore) { bestScore = score; bestPitch = pitch; bestKnee = knee; }
     }
-    solved = { ...solved, [key]: [base[0], base[1], bestAngle] as [number, number, number] };
+    solved = { ...solved, [key]: [bestPitch, base[1], bestKnee] as [number, number, number] };
   }
   return solved;
 }
@@ -376,7 +383,10 @@ export function evalActor(
     }
   }
 
-  return composeState(a, cast, renderPos, loco.rot, scale, headScale, pose, face, mouthOpen, loco.moving, loco.speed, supportActive);
+  // Re-solve wrist targets after idle, speech and head-look layers have changed the torso/head pose.
+  // This keeps a phone-to-ear, hand-to-mouth or point-at-object action locked to its final target.
+  const finalPose = pose.reachL || pose.reachR ? withReach(pose) : pose;
+  return composeState(a, cast, renderPos, loco.rot, scale, headScale, finalPose, face, mouthOpen, loco.moving, loco.speed, supportActive);
 }
 
 /** Build a full ActorState (bones + anchors) from a pose; used directly to blend across shots. */
@@ -418,7 +428,9 @@ export function blendStates(a: ActorState, b: ActorState, k: number): ActorState
   // already-lifted pos[1] would count each lift twice (soles floating mid-blend).
   const pos: Vec3 = [a.pos[0] + (b.pos[0] - a.pos[0]) * k, a.groundY + (b.groundY - a.groundY) * k, a.pos[2] + (b.pos[2] - a.pos[2]) * k];
   const d = ((b.rot - a.rot + 540) % 360) - 180;
-  return composeState(b.spec, b.cast, pos, a.rot + d * k, b.scale, b.headScale, blendPose(a.pose, b.pose, k), blendFace(a.face, b.face, k), a.mouthOpen + (b.mouthOpen - a.mouthOpen) * k, b.moving, b.speed, b.supportActive);
+  const pose = blendPose(a.pose, b.pose, k);
+  const finalPose = pose.reachL || pose.reachR ? withReach(pose) : pose;
+  return composeState(b.spec, b.cast, pos, a.rot + d * k, b.scale, b.headScale, finalPose, blendFace(a.face, b.face, k), a.mouthOpen + (b.mouthOpen - a.mouthOpen) * k, b.moving, b.speed, b.supportActive);
 }
 
 export { P0 };

@@ -12,6 +12,7 @@ import { solveCamera } from './camsolve';
 import { cue, type Words } from './cue';
 import { place, resolveActor } from './resolve';
 import { directActorPerformance, directActorStaging, directCameraPlacement } from './director';
+import { resolveHandAttachment } from '../engine/world/prop-attachment';
 import { resolveCameraMove } from './camera-plan';
 
 const W = 1920, H = 1080;
@@ -305,17 +306,30 @@ export function evalShot(ctx: ShotCtx, t: number, cast: Record<string, CastMembe
   states.forEach(s => { if (!byId[s.spec.id]) byId[s.spec.id] = s; });
   const props = (shot.props || []).map(p => {
     let pos = place(p.pos, setKey);
+    let rot = p.rot;
     if (p.follow) {
-      // ride along under an actor (e.g. a skateboard), optionally switching actor at given times
+      // Ride along beneath an actor (e.g. a skateboard), optionally switching actor at a word cue.
       const keys = typeof p.follow === 'string' ? [{ t: 0, id: p.follow }] : p.follow.map(k => ({ ...k, t: cue(k.t as number | string, words, 0) }));
       const cur = [...keys].reverse().find(k => worldTime >= k.t) || keys[0];
       const st = byId[cur.id];
       if (st) pos = [st.pos[0], st.pos[1] - 0.1, st.pos[2]];
     }
+    const attachmentKeys = p.attachTo
+      ? (typeof p.attachTo === 'string'
+        ? [{ t: 0, id: p.attachTo, hand: 'R' as const }]
+        : p.attachTo.map(k => ({ ...k, t: cue(k.t as number | string, words, 0) })))
+      : undefined;
+    const attachment = attachmentKeys ? resolveHandAttachment(attachmentKeys, worldTime, byId) : undefined;
+    if (attachment) {
+      pos = attachment.pos;
+      rot = attachment.rot;
+    }
     const ignite = (p as { ignite?: number | string }).ignite;
-    // prop paths take word cues too ("@stops-0.2"), so moving props stay on the narration after re-voicing
-    const path = p.follow || !p.path ? undefined : p.path.map(k => ({ ...k, t: cue(k.t as number | string, words, 0) }));
-    return { ...p, pos, path, ...(ignite !== undefined ? { ignite: cue(ignite, words, 0) } : {}) } as PropSpec;
+    // Prop paths take word cues too ("@stops-0.2"), so moving props stay aligned after re-voicing.
+    const path = p.follow || attachmentKeys?.length || !p.path
+      ? undefined
+      : p.path.map(k => ({ ...k, t: cue(k.t as number | string, words, 0) }));
+    return { ...p, pos, rot, path, ...(ignite !== undefined ? { ignite: cue(ignite, words, 0) } : {}) } as PropSpec;
   });
   return { setKey, def, palKey, actors, states, byId, cam, swap, frozen, worldTime, worldClock, props, flow, camOut, cameraAdjusted: directedCamera.adjusted, cameraCorrection: directedCamera.correction, cameraBlocker: directedCamera.unresolved };
 }

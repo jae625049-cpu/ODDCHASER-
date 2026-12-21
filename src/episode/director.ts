@@ -213,18 +213,22 @@ function segmentHitsBox(a: THREE.Vector3, b: THREE.Vector3, box: CameraBlocker, 
   return hi >= Math.max(lo, 0.025) && lo <= 0.90;
 }
 
-function framePenalty(cam: CamState, states: Record<string, ActorState>, spec?: CameraSpec): number {
+export function framePenalty(cam: CamState, states: Record<string, ActorState>, spec?: CameraSpec): number {
   if (Array.isArray(spec?.target) && typeof spec.target[0] === 'number') return 0; // point-of-interest / insert shot
   // An explicitly authored lens (pos+look, or a keyframed path) is a deliberate composition, e.g. a pan that
   // leaves the hero to reveal something. Subject-safe-frame must not override it; collision blockers still apply.
   if ((spec?.pos && spec?.look) || spec?.path?.length) return 0;
   const requested = Array.isArray(spec?.target) ? spec!.target.filter((x): x is string => typeof x === 'string') : typeof spec?.target === 'string' ? [spec.target] : [];
-  const targets: ActorState[] = requested.length
-    ? requested.map(id => states[id]).filter((state): state is ActorState => Boolean(state))
-    : Object.values(states).slice(0, 1);
+  const fullBody = spec?.shot === 'full' || spec?.shot === 'wide' || spec?.shot === 'establishing';
+  // Wide/full shots are group compositions: a shorthand target like "hero" must not crop supporting cast.
+  // Tighter coverage continues to honour its explicitly requested subject.
+  const targets: ActorState[] = fullBody
+    ? Object.values(states).slice(0, 6)
+    : requested.length
+      ? requested.map(id => states[id]).filter((state): state is ActorState => Boolean(state))
+      : Object.values(states).slice(0, 1);
   if (!targets.length) return 0;
   let penalty = 0;
-  const fullBody = spec?.shot === 'full' || spec?.shot === 'wide' || spec?.shot === 'establishing';
   for (const actor of targets) {
     const points = [actor.anchors.head];
     if (fullBody) points.push(actor.anchors.feet);

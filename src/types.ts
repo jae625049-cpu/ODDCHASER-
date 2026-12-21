@@ -199,8 +199,18 @@ export type EpisodeActor = Omit<ActorInShot, 'pos' | 'path' | 'look'> & {
   look?: string | Place | 'camera';
 };
 
-export type EpisodeProp = { type: string; pos?: Place; follow?: string | { t: number | string; id: string }[]; // ride on an actor's feet (skateboards); switch actor at t
-  rot?: number | Vec3; scale?: number; color?: string; text?: string; path?: { t: number | string; pos: Vec3; rot?: Vec3 }[]; [k: string]: unknown }; // path t may be a word cue
+export type EpisodeProp = {
+  type: string;
+  pos?: Place;
+  follow?: string | { t: number | string; id: string }[]; // ride along beneath an actor, optionally switching actor at t
+  attachTo?: string | { t: number | string; id: string; hand?: 'L' | 'R'; offset?: Vec3 }[]; // attach to a hand; timed keys support visible hand-offs
+  rot?: number | Vec3;
+  scale?: number;
+  color?: string;
+  text?: string;
+  path?: { t: number | string; pos: Vec3; rot?: Vec3 }[];
+  [k: string]: unknown;
+}; // path/attachment key times may be word cues
 
 export type Shot3D = {
   kind?: '3d';
