@@ -1,6 +1,6 @@
 import type { CastMember } from '../types';
 
-type WardrobePalette = Pick<CastMember, 'top' | 'topColor' | 'accent' | 'bottom' | 'bottomColor' | 'shoes' | 'hair' | 'hat' | 'hatColor'>;
+type WardrobePalette = Pick<CastMember, 'top' | 'topColor' | 'accent' | 'bottom' | 'bottomColor' | 'shoes' | 'hair' | 'hat' | 'hatColor' | 'glasses' | 'glassesColor'>;
 
 // Stable identity palettes: deterministic across renders, devices and out-of-order frame evaluation.
 const PALETTES: WardrobePalette[] = [
@@ -8,7 +8,7 @@ const PALETTES: WardrobePalette[] = [
   { top: 'jacket', topColor: '#249B70', accent: '#C9F3DE', bottom: 'pants', bottomColor: '#243F38', shoes: '#E7F2E9', hair: 'spiky', hat: 'cap', hatColor: '#E9BA55' },
   { top: 'hoodie', topColor: '#E66E58', accent: '#FFD1C1', bottom: 'pants', bottomColor: '#34466F', shoes: '#FFFFFF', hair: 'long' },
   { top: 'jacket', topColor: '#168B95', accent: '#BCE9E3', bottom: 'skirt', bottomColor: '#574268', shoes: '#D7B18A', hair: 'bun' },
-  { top: 'jacket', topColor: '#3972B8', accent: '#D6E5F6', bottom: 'pants', bottomColor: '#3A4152', shoes: '#B78A62', hair: 'short' as CastMember['hair'], glasses: true, glassesColor: '#9FD3F2' } as WardrobePalette,
+  { top: 'jacket', topColor: '#3972B8', accent: '#D6E5F6', bottom: 'pants', bottomColor: '#3A4152', shoes: '#B78A62', hair: 'none', glasses: true, glassesColor: '#9FD3F2' },
   { top: 'suit', topColor: '#88516E', accent: '#EBD2E0', bottom: 'pants', bottomColor: '#3C334A', shoes: '#2B2622', hair: 'bob' },
   { top: 'jacket', topColor: '#B9782D', accent: '#FFE2A3', bottom: 'pants', bottomColor: '#2F3548', shoes: '#FFFFFF', hat: 'cap', hatColor: '#2F3548' },
   { top: 'jacket', topColor: '#56636D', accent: '#D6DADF', bottom: 'pants', bottomColor: '#252A33', shoes: '#E8E4DA', hair: 'spiky' },
