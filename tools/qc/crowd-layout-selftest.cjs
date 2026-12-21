@@ -25,7 +25,7 @@ assert(JSON.stringify(a) === JSON.stringify(b), 'crowd layout is not determinist
 assert(a.every(p => Number.isFinite(p.x) && Number.isFinite(p.z) && Number.isFinite(p.height) && Number.isFinite(p.yaw)), 'crowd contains non-finite transforms');
 assert(a.every(p => ['#112233', '#aabbcc'].includes(p.color)), 'crowd top-clothing colour escaped configured palette');
 assert(a.every(p => /^#[0-9a-f]{6}$/i.test(p.bottomColor) && p.bottomColor !== p.color), 'crowd members must have a separate valid trouser colour');
-assert(a.every(p => p.bottomColor === createCrowdLayout(spec).find(q => q.x === p.x && q.z === p.z)?.bottomColor), 'crowd outfit colors are not deterministic');
+assert(a.every((p, i) => p.bottomColor === b[i].bottomColor), 'crowd outfit colors are not deterministic');
 const capped = normalizeCrowdSpec({ count: 999999, width: 999, depth: -9, scale: 9, palette: ['bad', '#ffffff'] });
 assert(capped.count === 120, 'crowd count is not safely capped at 120');
 assert(capped.width === 80 && capped.depth === 0.5 && capped.scale === 1.4, 'crowd dimensions/scale are not clamped');
