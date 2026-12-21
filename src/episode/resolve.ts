@@ -1,5 +1,6 @@
 // Turns episode.json shapes into engine shapes: set marks → coordinates, cast merge.
 import { CAST } from '../cast';
+import { completeWardrobe } from '../engine/wardrobe';
 import { SETS } from '../sets';
 import type { ActorInShot, CastMember, Episode, EpisodeActor, Place, Vec3 } from '../types';
 
@@ -54,5 +55,9 @@ export function resolveActor(a: EpisodeActor, set: string): ActorInShot {
 }
 
 export function castOf(ep: Episode): Record<string, CastMember> {
-  return { ...CAST, ...(ep.cast || {}) };
+  const overrides = ep.cast || {};
+  const ids = new Set([...Object.keys(CAST), ...Object.keys(overrides)]);
+  return Object.fromEntries(
+    [...ids].map((id) => [id, completeWardrobe(id, CAST[id], overrides[id])]),
+  );
 }
