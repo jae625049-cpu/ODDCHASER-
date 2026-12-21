@@ -40,15 +40,19 @@ const RoomShell: React.FC<{ w: number; d: number; h: number; floor: string; wall
 );
 
 // ------------------------------------ OUTDOOR WORLDS ------------------------------------
-export const ForestWorld: React.FC<SetProps> = ({ variant }) => {
+export const ForestWorld: React.FC<SetProps> = ({ variant, t }) => {
   const rand = rng(31 + variant * 97);
   const trees = Array.from({ length: 34 }, (_, i) => {
     const x = (rand() - 0.5) * 42, z = -18 + rand() * 38;
     const h = 3.8 + rand() * 3.8, r = 0.42 + rand() * 0.38;
+    const breeze = Math.sin(t * 0.72 + i * 1.73) * 0.022;
     return <group key={i} position={[x, 0, z]}>
       <Cyl p={[0, h * 0.36, 0]} s={[r * 0.34, h * 0.72, r * 0.34]} c={i % 3 ? '#694631' : '#77523a'} />
-      <Ball p={[0, h * 0.82, 0]} s={[r * 2.6, h * 0.31, r * 2.3]} c={['#315d42','#3d704b','#527b4e','#2c563d'][i % 4]} />
-      <Ball p={[r * 0.9, h * 0.9, 0.12]} s={[r * 1.5, h * 0.23, r * 1.4]} c={['#3d704b','#527b4e','#315d42'][i % 3]} />
+      {/* The trunk stays rooted; only the canopy leans gently in the shared breeze. */}
+      <group position={[0, h * 0.82, 0]} rotation={[0, 0, breeze]}>
+        <Ball p={[0, 0, 0]} s={[r * 2.6, h * 0.31, r * 2.3]} c={['#315d42','#3d704b','#527b4e','#2c563d'][i % 4]} />
+        <Ball p={[r * 0.9, h * 0.08, 0.12]} s={[r * 1.5, h * 0.23, r * 1.4]} c={['#3d704b','#527b4e','#315d42'][i % 3]} />
+      </group>
     </group>;
   });
   return <group>
@@ -69,11 +73,19 @@ export const BeachWorld: React.FC<SetProps> = ({ t }) => (
   <group>
     <Ground c="#d9c18d" size={180} />
     <Box p={[0,-0.02,-18]} s={[180,0.06,36]} c="#277a9a" />
-    {[-15,-13.8,-12.5].map((z,i)=><Box key={z} p={[0,0.035+i*0.004,z]} s={[180,0.025,0.12]} c={i===0?'#e8e6d4':'#8fc6ca'}/>)}
+    {/* Layered foam crests travel slowly toward shore instead of reading as a frozen ocean decal. */}
+    {Array.from({ length: 7 }, (_, i) => {
+      const phase = t * 0.72 + i * 0.88;
+      const z = -15.2 + i * 0.67 + Math.sin(phase) * 0.24;
+      const width = 0.075 + (0.035 * (0.5 + 0.5 * Math.sin(phase * 0.8)));
+      return <Box key={i} p={[0, 0.038 + Math.sin(phase) * 0.003, z]} s={[180, 0.018, width]} c={i % 3 === 0 ? '#e8e6d4' : '#8fc6ca'} opacity={0.68} shadow={false} />;
+    })}
     {[-1,1].map((side)=> <At key={side} p={[side*8,0,3]}>
       <Cyl p={[0,2.0,0]} r={[0,0,-side*0.12]} s={[0.19,4.1,0.19]} c="#8b6746" />
-      {[-1,0,1].map((i)=><Cone key={i} p={[side*(0.7+Math.abs(i)*0.15),4.0+i*0.12,0]} r={[0,0,-side*0.8+i*0.25]} s={[0.55,2.2,0.24]} c="#34734d"/>)}
-      <Cone p={[0,4.25,0]} s={[0.4,1.3,0.4]} c="#3d8157" />
+      <group position={[0, 4.0, 0]} rotation={[0, 0, Math.sin(t * 0.68 + side) * 0.025]}>
+        {[-1,0,1].map((i)=><Cone key={i} p={[side*(0.7+Math.abs(i)*0.15),i*0.12,0]} r={[0,0,-side*0.8+i*0.25]} s={[0.55,2.2,0.24]} c="#34734d"/>)}
+        <Cone p={[0,0.25,0]} s={[0.4,1.3,0.4]} c="#3d8157" />
+      </group>
     </At>)}
     <At p={[-3,0,4]}>
       <Cyl p={[0,1.0,0]} s={[0.06,2,0.06]} c="#f2f0e8" />
@@ -128,7 +140,7 @@ export const MountainWorld: React.FC<SetProps> = ({ variant }) => (
   </group>
 );
 
-export const FarmWorld: React.FC<SetProps> = ({ variant }) => (
+export const FarmWorld: React.FC<SetProps> = ({ variant, t }) => (
   <group>
     <Ground c="#82945b" size={170}/>
     <At p={[0,0,-9]}>
@@ -141,7 +153,7 @@ export const FarmWorld: React.FC<SetProps> = ({ variant }) => (
     <Cyl p={[7,2.4,-10]} s={[1.55,4.8,1.55]} c="#b9b7a2"/>
     <Cone p={[7,5.0,-10]} s={[1.7,0.65,1.7]} c="#8d4540"/>
     {Array.from({length:9},(_,i)=><group key={i}>
-      {Array.from({length:10},(_,j)=><group key={j} position={[-13+i*3.2,0,1+j*2.8]}>
+      {Array.from({length:10},(_,j)=><group key={j} position={[-13+i*3.2,0,1+j*2.8]} rotation={[0,0,Math.sin(t*0.82+i*1.17+j*0.63)*0.035]}>
         <Box p={[0,0.45,0]} s={[0.08,0.9,0.08]} c="#5f854a"/>
         <Ball p={[0,0.85,0]} s={[0.28,0.22,0.28]} c="#c4a74f"/>
       </group>)}
@@ -271,7 +283,7 @@ export const UnderwaterWorld: React.FC<SetProps> = ({ t, variant }) => {
   const rand = rng(93 + variant * 19);
   const corals = Array.from({length:18},(_,i)=>{
     const x=(rand()-0.5)*30,z=-12+rand()*28,h=0.8+rand()*2.4;
-    return <At key={i} p={[x,0,z]}>
+    return <At key={i} p={[x,0,z]} r={[0,0,Math.sin(t * 0.55 + i * 1.4) * 0.025]}>
       <Cyl p={[0,h/2,0]} s={[0.16,h,0.16]} c={['#d35e70','#d58c51','#8b79b4','#df9a70'][i%4]}/>
       <Cyl p={[0.25,h*0.55,0]} r={[0,0,-0.6]} s={[0.12,h*0.6,0.12]} c={['#d35e70','#d58c51','#8b79b4'][i%3]}/>
       <Ball p={[0,h,0]} s={[0.35,0.35,0.35]} c="#e6aa83"/>
@@ -282,10 +294,12 @@ export const UnderwaterWorld: React.FC<SetProps> = ({ t, variant }) => {
     <Box p={[0,-0.03,-20]} s={[140,0.06,36]} c="#235d7d"/>
     {corals}
     {Array.from({length:14},(_,i)=><Ball key={i} p={[(i%4-1.5)*3,1.2+(i%5)*0.8,-8+i*1.8+Math.sin(t+i)*0.15]} s={[0.07,0.07,0.07]} c="#a6dce7" glow/>)}
-    {[-1,1].map((s)=><At key={s} p={[s*8,0,-4]}>
-      <Ball p={[0,1.2,0]} s={[1.5,0.55,0.5]} c="#e6a74f"/>
-      <Cone p={[s*1.5,1.2,0]} r={[0,0,-s*1.35]} s={[0.55,0.45,0.35]} c="#e6a74f"/>
-      <Ball p={[s*0.35,1.3,0.43]} s={0.08} c="#101b22"/>
+    {[-1,1].map((s)=><At key={s} p={[s*8 + Math.sin(t * 0.34 + s) * 1.1,0,-4 + Math.cos(t * 0.28 + s) * 0.45]}>
+      <group rotation={[0, Math.sin(t * 0.8 + s) * 0.07, 0]}>
+        <Ball p={[0,1.2 + Math.sin(t * 0.9 + s) * 0.12,0]} s={[1.5,0.55,0.5]} c="#e6a74f"/>
+        <Cone p={[s*1.5,1.2,0]} r={[0,0,-s*1.35 + Math.sin(t * 3.2 + s) * 0.12]} s={[0.55,0.45,0.35]} c="#e6a74f"/>
+        <Ball p={[s*0.35,1.3 + Math.sin(t * 0.9 + s) * 0.12,0.43]} s={0.08} c="#101b22"/>
+      </group>
     </At>)}
     <Ball p={[-12,0.65,3]} s={[2.3,0.8,1.4]} c="#526f77"/>
     <Ball p={[12,0.5,10]} s={[1.8,0.6,2.1]} c="#476974"/>

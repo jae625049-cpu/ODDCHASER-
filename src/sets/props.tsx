@@ -239,7 +239,7 @@ export const WorldProp: React.FC<{ spec: PropSpec; t: number }> = ({ spec, t }) 
       case 'window': return <Window glass={S(spec.glass, spec.lit ? '#ffd27e' : '#9fc6e8')} lit={!!spec.lit} w={N(spec.w, 1.2)} h={N(spec.h, 1.4)} />;
       case 'shelf': return <Shelf c={c} />;
       case 'plant': return <Plant leaf={c} />;
-      case 'tree': return <Tree kind={(spec.kind as 'round') || 'round'} leaf={c} />;
+      case 'tree': return <Tree kind={(spec.kind as 'round') || 'round'} leaf={c} t={t} />;
       case 'bush': return <Bush c={c} />;
       case 'lamp': return <StreetLamp on={!!spec.on} />;
       case 'fence': return <Fence len={N(spec.len, 4)} c={c} />;
