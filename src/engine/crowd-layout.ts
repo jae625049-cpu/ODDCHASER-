@@ -17,11 +17,13 @@ export type CrowdPerson = {
   height: number;
   yaw: number;
   phase: number;
-  color: string;
+  color: string; // top / jacket color
+  bottomColor: string; // trousers / skirt color
   stride: number;
 };
 
 const DEFAULT_PALETTE = ['#3979a8', '#c58b32', '#4b8c69', '#8a5e9e', '#a94f4f', '#71808e'];
+const DEFAULT_BOTTOM_PALETTE = ['#27344a', '#443545', '#4a3c2e', '#273b39', '#39414b', '#343052'];
 
 function seeded(seed: number) {
   let state = (seed >>> 0) || 1;
@@ -57,13 +59,15 @@ export function createCrowdLayout(input?: CrowdSpec): CrowdPerson[] {
   const random = seeded(spec.seed);
   const people: CrowdPerson[] = [];
   for (let i = 0; i < spec.count; i++) {
+    const paletteIndex = Math.floor(random() * spec.palette.length);
     people.push({
       x: spec.center[0] + (random() - 0.5) * spec.width,
       z: spec.center[2] + (random() - 0.5) * spec.depth,
       height: (0.76 + random() * 0.30) * spec.scale,
       yaw: (random() - 0.5) * Math.PI * 2,
       phase: random() * Math.PI * 2,
-      color: spec.palette[Math.floor(random() * spec.palette.length)],
+      color: spec.palette[paletteIndex],
+      bottomColor: DEFAULT_BOTTOM_PALETTE[(i * 3 + paletteIndex) % DEFAULT_BOTTOM_PALETTE.length],
       stride: 0.7 + random() * 0.75,
     });
   }
