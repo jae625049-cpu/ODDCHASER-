@@ -27,6 +27,7 @@ export const CrowdField: React.FC<{ spec?: CrowdSpec; t: number }> = ({ spec, t 
     if (!head || !body || !arms || !legs) return;
     const dummy = new THREE.Object3D();
     const tempColor = new THREE.Color();
+    const pantsColor = new THREE.Color();
     people.forEach((person, i) => {
       const walk = cfg.activity === 'walk';
       const phase = t * (walk ? 3.8 * person.stride : 1.15) + person.phase;
@@ -50,6 +51,7 @@ export const CrowdField: React.FC<{ spec?: CrowdSpec; t: number }> = ({ spec, t 
       dummy.updateMatrix();
       body.setMatrixAt(i, dummy.matrix);
       tempColor.set(person.color);
+      pantsColor.set(person.bottomColor);
       body.setColorAt(i, tempColor);
 
       for (const side of [-1, 1]) {
@@ -67,7 +69,7 @@ export const CrowdField: React.FC<{ spec?: CrowdSpec; t: number }> = ({ spec, t 
         dummy.scale.set(h, h, h);
         dummy.updateMatrix();
         legs.setMatrixAt(i * 2 + (side === 1 ? 1 : 0), dummy.matrix);
-        legs.setColorAt(i * 2 + (side === 1 ? 1 : 0), tempColor);
+        legs.setColorAt(i * 2 + (side === 1 ? 1 : 0), pantsColor);
       }
     });
     head.instanceMatrix.needsUpdate = true;
