@@ -7,6 +7,7 @@ import type { PropSpec, Vec3 } from '../types';
 import { At, Ball, Bed, Box, Building, Car, Chair, Cone, Cyl, Desk, DeskLamp, Door, Fence, G, House, Plane, Plant, Rug, Shelf, Sign, StreetLamp, Table, Tree, Bush, WallClock, Window, Crowd, mix } from './kit';
 import { envMaterial } from '../engine/materials';
 import { TrafficLight } from './outdoorKit';
+import { DeviceProp } from './devices';
 
 /** Small object in a fist. Local frame: palm centre at origin, fingers toward -Y, front +Z. */
 export const HandProp: React.FC<{ type: string }> = ({ type }) => {
@@ -90,6 +91,62 @@ export const HandProp: React.FC<{ type: string }> = ({ type }) => {
     case 'torch':
     case 'flashlight':
       return <At p={[0, -0.03, 0.06]} r={[-1.4, 0, 0]}><Cyl s={[0.025, 0.18, 0.025]} c="#2b2d36" /><Cyl p={[0, 0.095, 0]} s={[0.03, 0.01, 0.03]} c="#fff5c8" glow /></At>;
+    case 'tablet':
+      return <At p={[0, -0.07, 0.04]} r={[-1.2, 0, 0]}>
+        <Box s={[0.23, 0.31, 0.012]} c="#20242c" />
+        <Plane p={[0, 0, 0.007]} s={[0.21, 0.285, 1]} c="#75bfe8" glow />
+      </At>;
+    case 'smartwatch':
+      return <At p={[0, -0.05, 0.04]} r={[-1.2, 0, 0]}>
+        <Box s={[0.065, 0.19, 0.018]} c="#26313c" />
+        <Box p={[0, 0, 0.014]} s={[0.105, 0.095, 0.025]} c="#8995a2" />
+        <Plane p={[0, 0, 0.028]} s={[0.085, 0.075, 1]} c="#6cc5e8" glow />
+      </At>;
+    case 'camera':
+      return <At p={[0, -0.07, 0.05]}>
+        <Box s={[0.19, 0.14, 0.11]} c="#3a424c" />
+        <Cyl p={[0, 0, 0.065]} r={[Math.PI / 2, 0, 0]} s={[0.055, 0.035, 0.055]} c="#8fc2ff" glow />
+      </At>;
+    case 'microphone':
+      return <At p={[0, -0.06, 0.04]} r={[-0.5, 0, 0]}>
+        <Cyl s={[0.025, 0.16, 0.025]} c="#343943" />
+        <Ball p={[0, 0.09, 0]} s={[0.045, 0.055, 0.045]} c="#aeb7c2" />
+      </At>;
+    case 'calculator':
+      return <At p={[0, -0.07, 0.04]}>
+        <Box s={[0.12, 0.19, 0.018]} c="#252a32" />
+        <Plane p={[0, 0.04, 0.011]} s={[0.095, 0.05, 1]} c="#8fc2a7" glow />
+        {[-0.035, 0, 0.035].map(x => [-0.035, 0, 0.035].map(y => <Ball key={x + ':' + y} p={[x, y - 0.045, 0.012]} s={0.009} c="#aeb6c0" />))}
+      </At>;
+    case 'thermometer':
+      return <At p={[0, -0.08, 0.04]} r={[-1.2, 0, 0]}>
+        <Box s={[0.035, 0.19, 0.018]} c="#e6e8eb" />
+        <Box p={[0, -0.045, 0.012]} s={[0.008, 0.09, 0.009]} c="#e45252" />
+        <Ball p={[0, -0.105, 0.012]} s={0.024} c="#e45252" />
+      </At>;
+    case 'remoteControl':
+      return <At p={[0, -0.08, 0.04]}>
+        <Box s={[0.065, 0.21, 0.02]} c="#252a32" />
+        {[-0.06, -0.015, 0.03, 0.075].map((y, i) => <Ball key={y} p={[0, y, 0.012]} s={0.012} c={i === 0 ? '#d9534f' : '#c3cad2'} />)}
+      </At>;
+    case 'walkieTalkie':
+      return <At p={[0, -0.07, 0.04]}>
+        <Box p={[0, -0.025, 0]} s={[0.09, 0.16, 0.045]} c="#344b42" />
+        <Cyl p={[0, 0.09, -0.005]} r={[0, 0, -0.08]} s={[0.008, 0.12, 0.008]} c="#252a32" />
+        <Plane p={[0, 0.005, 0.024]} s={[0.05, 0.035, 1]} c="#8fc2a7" glow />
+      </At>;
+    case 'cardTerminal':
+      return <At p={[0, -0.07, 0.04]} r={[-1.1, 0, 0]}>
+        <Box s={[0.13, 0.19, 0.045]} c="#252a32" />
+        <Plane p={[0, 0.055, 0.024]} s={[0.095, 0.05, 1]} c="#75bfe8" glow />
+        {[-0.035, 0, 0.035].map(x => [-0.025, 0.015].map(y => <Ball key={x + ':' + y} p={[x, y - 0.055, 0.026]} s={0.009} c="#aeb6c0" />))}
+      </At>;
+    case 'barcodeScanner':
+      return <At p={[0, -0.07, 0.04]} r={[-0.4, 0, 0]}>
+        <Box p={[0, 0.04, 0]} s={[0.13, 0.09, 0.11]} c="#252a32" />
+        <Box p={[0, -0.05, 0.015]} r={[0, 0, -0.35]} s={[0.075, 0.16, 0.08]} c="#414a56" />
+        <Plane p={[0, 0.04, 0.06]} s={[0.09, 0.025, 1]} c="#e34e4e" glow />
+      </At>;
     default:
       return <Box p={[0, -0.06, 0.04]} s={0.08} c="#e8b84a" />;
   }
@@ -263,15 +320,52 @@ export const WorldProp: React.FC<{ spec: PropSpec; t: number }> = ({ spec, t }) 
         <Box p={[0, 0.09, 0]} s={[0.3, 0.08, 0.2]} c="#f0d5a6" />
       </At>;
       case 'paperStar': return <mesh geometry={paperStarGeometry} material={envMaterial(c || '#f6e6b4')} position={[0, 0.08, 0]} rotation={[-Math.PI / 2, 0, 0]} />;
-      case 'phone': return <At p={[0, 0.006, 0]} r={[-Math.PI / 2, 0, 0]}><Box s={[0.075, 0.15, 0.012]} c="#17181e" /><Plane p={[0, 0, 0.007]} s={[0.064, 0.135, 1]} c={c || '#8fc2ff'} glow /></At>;
+      case 'phone': return <DeviceProp type="phone" spec={spec} />;
       case 'book': return <Box p={[0, 0.02, 0]} s={[0.17, 0.04, 0.23]} c={c || '#c8402f'} />;
-      case 'laptop': return (
-        <At>
-          <Box p={[0, 0.01, 0]} s={[0.36, 0.02, 0.25]} c="#c9ccd4" />
-          <Box p={[0, 0.13, -0.12]} r={[-0.25, 0, 0]} s={[0.36, 0.24, 0.015]} c="#c9ccd4" />
-          <Plane p={[0, 0.13, -0.11]} r={[-0.25, 0, 0]} s={[0.32, 0.2, 1]} c={c || '#8fc2ff'} glow />
-        </At>
-      );
+      case 'laptop': return <DeviceProp type="laptop" spec={spec} />;
+      case 'tablet': return <DeviceProp type="tablet" spec={spec} />;
+      case 'smartwatch': return <DeviceProp type="smartwatch" spec={spec} />;
+      case 'desktopComputer': return <DeviceProp type="desktopComputer" spec={spec} />;
+      case 'television': return <DeviceProp type="television" spec={spec} />;
+      case 'camera': return <DeviceProp type="camera" spec={spec} />;
+      case 'securityCamera': return <DeviceProp type="securityCamera" spec={spec} />;
+      case 'printer': return <DeviceProp type="printer" spec={spec} />;
+      case 'router': return <DeviceProp type="router" spec={spec} />;
+      case 'gameConsole': return <DeviceProp type="gameConsole" spec={spec} />;
+      case 'microwave': return <DeviceProp type="microwave" spec={spec} />;
+      case 'refrigerator': return <DeviceProp type="refrigerator" spec={spec} />;
+      case 'oven': return <DeviceProp type="oven" spec={spec} />;
+      case 'washingMachine': return <DeviceProp type="washingMachine" spec={spec} />;
+      case 'coffeeMachine': return <DeviceProp type="coffeeMachine" spec={spec} />;
+      case 'blender': return <DeviceProp type="blender" spec={spec} />;
+      case 'toaster': return <DeviceProp type="toaster" spec={spec} />;
+      case 'electricKettle': return <DeviceProp type="electricKettle" spec={spec} />;
+      case 'cashRegister': return <DeviceProp type="cashRegister" spec={spec} />;
+      case 'cardTerminal': return <DeviceProp type="cardTerminal" spec={spec} />;
+      case 'barcodeScanner': return <DeviceProp type="barcodeScanner" spec={spec} />;
+      case 'atm': return <DeviceProp type="atm" spec={spec} />;
+      case 'vendingMachine': return <DeviceProp type="vendingMachine" spec={spec} />;
+      case 'calculator': return <DeviceProp type="calculator" spec={spec} />;
+      case 'projector': return <DeviceProp type="projector" spec={spec} />;
+      case 'speaker': return <DeviceProp type="speaker" spec={spec} />;
+      case 'microphone': return <DeviceProp type="microphone" spec={spec} />;
+      case 'headphones': return <DeviceProp type="headphones" spec={spec} />;
+      case 'patientMonitor': return <DeviceProp type="patientMonitor" spec={spec} />;
+      case 'ivStand': return <DeviceProp type="ivStand" spec={spec} />;
+      case 'defibrillator': return <DeviceProp type="defibrillator" spec={spec} />;
+      case 'digitalScale': return <DeviceProp type="digitalScale" spec={spec} />;
+      case 'thermometer': return <DeviceProp type="thermometer" spec={spec} />;
+      case 'ticketMachine': return <DeviceProp type="ticketMachine" spec={spec} />;
+      case 'parkingMeter': return <DeviceProp type="parkingMeter" spec={spec} />;
+      case 'cashCounter': return <DeviceProp type="cashCounter" spec={spec} />;
+      case 'portableRadio': return <DeviceProp type="portableRadio" spec={spec} />;
+      case 'walkieTalkie': return <DeviceProp type="walkieTalkie" spec={spec} />;
+      case 'fan': return <DeviceProp type="fan" spec={spec} />;
+      case 'airConditioner': return <DeviceProp type="airConditioner" spec={spec} />;
+      case 'vacuumCleaner': return <DeviceProp type="vacuumCleaner" spec={spec} />;
+      case 'drill': return <DeviceProp type="drill" spec={spec} />;
+      case 'toolbox': return <DeviceProp type="toolbox" spec={spec} />;
+      case 'taximeter': return <DeviceProp type="taximeter" spec={spec} />;
       case 'glow': return <Ball p={[0, N(spec.y, 1), 0]} s={N(spec.size, 0.3)} c={c || '#ffe08a'} glow />;
       case 'pillar': return <Cyl p={[0, N(spec.h, 3) / 2, 0]} s={[N(spec.w, 0.3), N(spec.h, 3), N(spec.w, 0.3)]} c={c || '#d8d2c4'} />;
       case 'wall': return <Box p={[0, N(spec.h, 3) / 2, 0]} s={[N(spec.w, 4), N(spec.h, 3), 0.15]} c={c || '#d8cfc0'} />;
