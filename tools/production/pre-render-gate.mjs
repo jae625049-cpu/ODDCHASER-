@@ -39,6 +39,7 @@ const suites = [
   ['smart-layout', 'tools/qc/smart-layout-selftest.cjs'],
   ['seated-ik-static', 'tools/qc/seated-ik-static-selftest.mjs'],
   ['speech-visemes-and-secondary-motion', 'tools/qc/speech-selftest.mjs'],
+  ['grounded-gait-foot-plant', 'tools/qc/gait-foot-plant-selftest.mjs'],
   ['camera-plan', 'tools/qc/camera-plan-selftest.cjs'],
   ['crowd-layout', 'tools/qc/crowd-layout-selftest.cjs'],
   ['universal-library', 'tools/qc/universal-library-selftest.mjs'],

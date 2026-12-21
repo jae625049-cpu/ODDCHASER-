@@ -5,7 +5,7 @@ import type { ActorInShot, CastMember, Gait, Vec3 } from '../types';
 import { sampleSpeechViseme } from './speech';
 import {
   blendFace, blendPose, deg, ease, FACE_BASE, full, gaitPose, GAIT_STRIDE, idleOffset,
-  resolveFace, resolvePose, secondaryMotion, talkOffset, track,
+  resolveFace, resolvePose, secondaryMotion, solveLegPitchToTarget, talkOffset, track,
 } from './rig';
 
 export type FullPose = ReturnType<typeof full>;
@@ -279,6 +279,45 @@ function solveSeatedFeet(pose: FullPose, seatHeight: number, scale: number, head
   return solved;
 }
 
+
+/**
+ * Plant the stance foot in shot-local world space for grounded walking gaits.
+ * The root rises/falls only enough to keep the support sole on the floor. Running,
+ * sprinting and turning are intentionally excluded until they have dedicated tests.
+ */
+function solveWalkingFootPlant(
+  pose: FullPose, gait: Gait, phase: number, scale: number,
+): { pose: FullPose; rootOffset: number } | undefined {
+  if (gait !== 'walk' && gait !== 'sneak' && gait !== 'jog') return undefined;
+  const cycle = ((phase % 1) + 1) % 1;
+  const leftStance = cycle < 0.5;
+  const stanceProgress = leftStance ? cycle * 2 : (cycle - 0.5) * 2;
+  const reach = GAIT_STRIDE[gait] * 0.25;
+  const stanceZ = reach * (1 - 2 * stanceProgress);
+  const totalLength = (DIM.thigh + DIM.shin) * scale - 0.005 * scale;
+  const forward = Math.abs(stanceZ) * scale;
+  if (forward >= totalLength) return undefined;
+  const down = Math.sqrt(Math.max(1e-6, totalLength * totalLength - forward * forward));
+  const hipHeight = (HIP_H + pose.hipY) * scale;
+  const rootOffset = 0.045 * scale + down - hipHeight;
+  const swingY = 0.045 + 0.12 * Math.sin(Math.PI * stanceProgress);
+
+  const targetLeg = (base: [number, number, number], z: number, y: number): [number, number, number] => {
+    const targetDown = hipHeight + rootOffset - y * scale;
+    const ik = solveLegPitchToTarget(targetDown, z * scale, DIM.thigh * scale, DIM.shin * scale);
+    return ik ? [ik[0], base[1], ik[1]] : base;
+  };
+  const plantedPose: FullPose = { ...pose, legL: [...pose.legL], legR: [...pose.legR] };
+  if (leftStance) {
+    plantedPose.legL = targetLeg(pose.legL, stanceZ, 0.045);
+    plantedPose.legR = targetLeg(pose.legR, -stanceZ, swingY);
+  } else {
+    plantedPose.legR = targetLeg(pose.legR, stanceZ, 0.045);
+    plantedPose.legL = targetLeg(pose.legL, -stanceZ, swingY);
+  }
+  return { pose: plantedPose, rootOffset };
+}
+
 /**
  * Evaluate an actor at shot time `t`. `clock` (default t) drives the always-on motion — breathing,
  * blinks, talk gestures — so pass absolute episode time to keep it continuous across shot boundaries.
@@ -323,13 +362,22 @@ export function evalActor(
   }
   const sitting = supportActive || pose.hipY < -0.3 || Math.abs(pose.body[0]) > 45;
 
-  // locomotion cycle overrides the body while moving, blending out at the end ('carried' keeps the keyed pose)
+  // Locomotion cycle overrides the body while moving; grounded gaits also solve stance-foot contact.
+  let gaitRootOffset = 0;
   if (loco.w > 0 && loco.gait !== 'carried') {
     const g = loco.gait;
     const phase = loco.dist / GAIT_STRIDE[g];
     const gp = gaitPose(g, phase);
     pose = blendPose(pose, gp, ease(Math.min(1, loco.w)));
     pose = secondaryMotion(pose, phase, loco.speed, loco.w);
+    if (loco.moving && !a.strafe) {
+      const planted = solveWalkingFootPlant(pose, g, phase, scale);
+      if (planted) {
+        const contactWeight = ease(Math.min(1, loco.w));
+        pose = blendPose(pose, planted.pose, contactWeight);
+        gaitRootOffset = planted.rootOffset * contactWeight;
+      }
+    }
   }
 
   pose = idleOffset(pose, clock, seed, loco.moving ? 0 : supportActive ? 0.025 : sitting ? 0.04 : 0.07);
@@ -355,7 +403,7 @@ export function evalActor(
   const visemeOpen = sampleSpeechViseme(a.visemes, t);
   if (visemeOpen !== undefined) mouthOpen = Math.max(mouthOpen, visemeOpen);
 
-  let renderPos: Vec3 = loco.pos;
+  let renderPos: Vec3 = [loco.pos[0], loco.pos[1] + gaitRootOffset, loco.pos[2]];
   if (support && restPose) {
     const defaults = support.kind ? SUPPORT_DEFAULTS[support.kind] : SUPPORT_DEFAULTS.chair;
     const seatHeight = support.seatHeight ?? defaults.seatHeight;

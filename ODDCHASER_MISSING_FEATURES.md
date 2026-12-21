@@ -27,7 +27,7 @@ The current source tree has evolved beyond parts of the earlier audit. The follo
 | Black character identity | **Preserved and regression-tested** | Head/body/exposed limbs continue to use the near-black ink material; role-specific wardrobe remains a separate, distinct layer. |
 
 Still open and not to be described as completed:
-- Full two-foot contact IK during walking/running and foot-slide acceptance testing.
+- Full two-foot contact IK for running/sprinting, sharp turns and direction changes; walking, sneak and jog now have deterministic sagittal-plane stance-foot solving, but still require motion playback acceptance testing.
 - True audio phoneme forced alignment and robust audio↔subtitle speech-boundary verification.
 - Automated perceptual review of character proportions, facial acting, staging, prop contact, camera composition and visual story continuity.
 - A tested automated repair-and-rerender loop for image-level defects.

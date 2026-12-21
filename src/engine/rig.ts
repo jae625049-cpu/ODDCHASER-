@@ -325,3 +325,27 @@ export function secondaryMotion(p: FullPose, phase: number, speed: number, weigh
     head: [p.head[0] - bounce * 0.62 * amp, p.head[1] - sway * 0.28 * amp, p.head[2] - counter * 0.4 * amp],
   };
 }
+
+
+/**
+ * Analytic two-bone leg IK in the sagittal plane.
+ * Returns [thigh pitch, knee flex] in degrees for a target below the hip.
+ * Angles follow the same convention as the actor FK leg chain.
+ */
+export function solveLegPitchToTarget(
+  down: number,
+  forward: number,
+  upperLength = 0.37,
+  lowerLength = 0.37,
+): [number, number] | undefined {
+  if (![down, forward, upperLength, lowerLength].every(Number.isFinite) || upperLength <= 0 || lowerLength <= 0) return undefined;
+  const d = Math.hypot(down, forward);
+  const minReach = Math.abs(upperLength - lowerLength) + 1e-5;
+  const maxReach = upperLength + lowerLength - 1e-5;
+  if (d < minReach || d > maxReach || down <= 0) return undefined;
+  const alpha = Math.acos(Math.max(-1, Math.min(1, (upperLength * upperLength + d * d - lowerLength * lowerLength) / (2 * upperLength * d))));
+  const beta = Math.acos(Math.max(-1, Math.min(1, (lowerLength * lowerLength + d * d - upperLength * upperLength) / (2 * lowerLength * d))));
+  const gamma = Math.atan2(forward, down);
+  const toDegrees = (r: number) => r * 180 / Math.PI;
+  return [toDegrees(gamma + alpha), toDegrees(alpha + beta)];
+}
