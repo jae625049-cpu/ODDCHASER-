@@ -7,7 +7,7 @@ const audit = fs.readFileSync(path.join(root, 'src/episode/audit.ts'), 'utf8');
 const episode = JSON.parse(fs.readFileSync(path.join(root, 'tests/fixtures/engine-validation/episode.json'), 'utf8'));
 const checks = [
   ['seat-aware FK knee solver exists', /function solveSeatedFeet\(/.test(actor)],
-  ['solver searches deterministic bounded knee range', /base\[2\] - 55/.test(actor) && /base\[2\] \+ 55/.test(actor)],
+  ['solver searches deterministic bounded pitch range and preserves the knee-to-thigh relation', /base\[0\] - 75/.test(actor) && /base\[0\] \+ 24/.test(actor) && /kneeOffset = base\[2\] - base\[0\]/.test(actor) && /pitch \+= 1/.test(actor)],
   ['solver preserves authored seat hip anchor', /restHipY/.test(actor) && /seatHeight - \(HIP_H \+ restHipY\) \* scale/.test(actor)],
   ['solver runs only while fully seated', /supportActive && support && restPose && releaseK === 0/.test(actor)],
   ['dynamic FK regression test covers varied seat heights and body scales', /seat-aware knee IK keeps tall and short actors grounded/.test(tests)],
